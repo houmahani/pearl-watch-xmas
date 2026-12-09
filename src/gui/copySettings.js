@@ -1,8 +1,9 @@
 import { STAR } from "../config/star.js";
+import { darkBias, faintestGrain } from "../scene/grainVariety.js";
 import { SETTINGS } from "../config/settings.js";
 import { DOTS, FLOOR, VOLUME } from "../config/look.js";
 import { hit, slideChance } from "../sand/grid.js";
-import { centreWash, dotContrast, dotCrispness, dotJitter, dotSize, dotSpread, dotStrength, edgeTranslucency, volumeDepth } from "../scene/sandDots.js";
+import { centreWash, dotCrispness, dotJitter, dotSize, dotSpread, dotStrength, edgeTranslucency, volumeDepth } from "../scene/sandDots.js";
 import { paperFibres, paperGrain } from "../scene/paper.js";
 import { centreLight, edgeVeil, hazeSaturation, hazeStrength } from "../scene/haze.js";
 import { gui } from "./gui.js";
@@ -20,8 +21,7 @@ export function collectSettings() {
     paintTime: SETTINGS.paintTime,
     elfScale: ELF.scale,
     dotSize: dotSize.value, bigDots: dotSpread.value, scatter: dotJitter.value,
-    floatHeight: DOTS.hover, floatSpeed: DOTS.hoverSpeed,
-    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, grainContrast: dotContrast.value, centreDensity: STAR.centreBoost, overallDensity: STAR.densityGain, dotDarkness: dotStrength.value, turnAmount: VOLUME.sway, mouseTurn: VOLUME.mouseTurn, starShadow: FLOOR.shadow, mouseTilt: VOLUME.mouseTilt, mouseFollow: VOLUME.mouseFollow, turnSpeed: VOLUME.swaySpeed,
+    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, darkBias: darkBias.value, faintestGrain: faintestGrain.value, centreDensity: STAR.centreBoost, overallDensity: STAR.densityGain, dotDarkness: dotStrength.value, starShadow: FLOOR.shadow,
   };
 }
 export const copiedText = { value: "" };

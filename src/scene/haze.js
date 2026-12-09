@@ -1,15 +1,18 @@
 import * as THREE from "three/webgpu";
-import { Fn, If, instanceIndex, uniform, uint, int, float, vec2, vec3, vec4, uvec2, uv, pow, texture, textureStore, mix, color, select, Loop } from "three/tsl";
+import { Fn, If, instanceIndex, uniform, uint, int, float, vec2, vec3, vec4, uvec2, uv, pow, texture, textureStore, mix, color, select, Loop, smoothstep, positionWorld } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
-import { HAZE } from "../config/look.js";
+import { COOL_EDGE, CORE_LIGHT, HAZE, REGION_COLOURS } from "../config/look.js";
+import { computeRegionColour } from "./regionColour.js";
+import { SHAPE } from "../config/shapes.js";
 import { scene } from "../render/renderer.js";
+import { breath } from "./twinkle.js";
+import { computeCoolEdge } from "./coolEdge.js";
+import { hazeTexture } from "./hazeTexture.js";
+
+const FLOOR_EDGE_SOFTNESS = 0.01;   // world units over which the glow fades in above the ground line
 import { cells, starMask } from "../sand/grid.js";
 import { closenessToCentre, starPivotY } from "./sandDots.js";
 
-// The coloured glow, taken from the style frame with the specks blurred away (see data/README.md).
-export const hazeGlowUrl = new URL("../data/hazeGlow.png", import.meta.url);
-export const hazeTexture = await new THREE.TextureLoader().loadAsync(hazeGlowUrl);
-hazeTexture.colorSpace = THREE.SRGBColorSpace;
 
 // presence: for each block of cells, the share of the star's grains still in place (1 = whole, 0 = all gone)
 export const presenceWidth = Math.ceil(GRID.width / HAZE.block), presenceHeight = Math.ceil(GRID.height / HAZE.block);
@@ -50,13 +53,20 @@ export const centreLight = uniform(HAZE.centreLight);
 export const edgeVeil = uniform(HAZE.edgeVeil);
 export const lightCore = pow(hazeCloseness, float(2.5));                  // 1 at the centre, gone halfway out
 export const richHaze = mix(vec3(hazeGrey), hazeSample.rgb, hazeSaturation);  // above 1 = richer colours
-hazeMaterial.colorNode = mix(richHaze, color(HAZE.cream), lightCore.mul(0.6));
+export const regionTint = uniform(SHAPE.regionTint);
+export const tintedHaze = mix(richHaze, computeRegionColour(hazeCell.x, hazeCell.y, REGION_COLOURS.glow), regionTint);
+// the core's light: vivid gold, almost white at its heart
+hazeMaterial.colorNode = mix(mix(mix(tintedHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(0.7)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)));
 // strength: a thin veil at the edges, the slider's value in the body, full light at the centre
-export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1)).add(lightCore.mul(centreLight)).min(1);
-hazeMaterial.opacityNode = hazeSample.a.mul(presenceHere).mul(hazeAmount);
+export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1)).add(lightCore.mul(centreLight).mul(breath)).min(1);
+// cut at the floor: the glow never shows below the ground line
+export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + FLOOR_EDGE_SOFTNESS), positionWorld.y);
+// tight to the shape: the glow's soft outer edge is pulled in, so no coloured veil around it
+hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(presenceHere).mul(hazeAmount).mul(aboveFloor);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(0, WORLD.bottom + WORLD.height / 2 - starPivotY, 0);   // so it turns around the star's centre
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);
 hazeSheet.renderOrder = 0;   // drawn first, the specks go on top
 hazeSheet.visible = HAZE.show;
+hazeSheet.position.y = starPivotY;
 scene.add(hazeSheet);
