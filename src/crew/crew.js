@@ -1,8 +1,13 @@
-import { GRID, inCells } from "../config/grid.js";
+import { GRID } from "../config/grid.js";
 import { SETTINGS } from "../config/settings.js";
 import { pseudoRandom } from "../helpers/math.js";
 import { cellToScreen } from "../world/screenMapping.js";
 import { CORE_PERSONALITIES } from "./personalities.js";
+import { starGeometry } from "../star/starGeometry.js";
+
+import { SHAPE } from "../config/shapes.js";
+
+const HOME_SPOTS = SHAPE.homeSpots;   // where the crew lives (see config/shapes.js)
 
 export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before working without sand
 export function createElf(elfIndex, extra = {}) { return {
@@ -32,7 +37,8 @@ export function placeCrewAtHome() {
   for (const elf of crew) {
     if (elf.helper) continue;
     const side = elf.index % 2 === 0 ? -1 : 1;
-    const spot = GRID.width / 2 + side * (GRID.width * 0.28 + Math.floor(elf.index / 2) * inCells(34));
+    const homeShare = HOME_SPOTS[Math.min(Math.floor(elf.index / 2), HOME_SPOTS.length - 1)];
+    const spot = starGeometry().centreX + side * homeShare * starGeometry().width / 2;
     elf.home = cellToScreen(spot, GRID.height).x;
     if (!elf.x) elf.x = elf.home;
   }

@@ -15,11 +15,7 @@ export const BRAVO_POSES = { eager: "cheer", clumsy: "clap", sleepy: "slowClap",
 export const FINALE = { minimumDamage: inGrains(200), climbBoost: 2, placeTime: 0.6, twinkleTime: 1.3, cheerTime: 1.6 };
 export const finale = { episodePeak: 0, elf: null, twinkleStart: -Infinity, cheerUntil: 0, quietSince: null };
 export const FINALE_QUIET = 0.8;   // seconds the work must stay done (readings can flicker)
-export function computeTopTip() {
-  const { centreX, centreY, outerRadius } = starGeometry();
-  return { x: centreX, y: centreY - outerRadius };
-}
-export const topTipCell = computeTopTip();
+export const topTipCell = starGeometry().topTip;
 
 export function checkForFinale(seconds) {
   if (finale.elf) return;

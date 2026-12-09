@@ -1,5 +1,5 @@
-// paper and ink, measured from the style frame
-$paper: #F6EEE7;
+// paper and ink (paper measured from the tree reference)
+$paper: #F6E8DC;
 $ink: #2F2823;
 
 html, body { margin: 0; height: 100%; background: $paper; overflow: hidden; }
@@ -8,6 +8,10 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; c
 #status { position: fixed; left: 16px; bottom: 16px; font: 12px/1.4 ui-monospace, monospace; color: $ink; background: rgba(255,255,255,.6); padding: 6px 10px; border-radius: 4px; }
 #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; }
 #controls button { font: 12px ui-monospace, monospace; color: $ink; background: rgba(255,255,255,.7); border: 1px solid #d9d0c3; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+.shape-switch { display: flex; }
+#controls .shape-switch button:first-child { border-radius: 4px 0 0 4px; }
+#controls .shape-switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+#controls .shape-switch button[aria-pressed="true"] { color: $paper; background: $ink; border-color: $ink; cursor: default; }
 
 // small screens: the labels get out of the star's way
 @media (max-width: 600px) {

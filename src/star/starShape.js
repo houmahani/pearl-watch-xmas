@@ -1,5 +1,6 @@
 import { GRID } from "../config/grid.js";
 import { starGeometry } from "./starGeometry.js";
+import { measuredThickness } from "./measuredThickness.js";
 
 export function buildStarPolygon(centreX, centreY, outerRadius) {
   const corners = [];
@@ -38,6 +39,7 @@ export function distanceToEdges(pointX, pointY, polygon) {
 
 // the star's thickness at each cell (0 → 1): thin at the edges, a ridge down each arm, fattest in the centre
 export function buildThickness() {
+  if (measuredThickness) return Float32Array.from(measuredThickness, (value) => value / 255);
   const thickness = new Float32Array(GRID.width * GRID.height);
   const { centreX, centreY, outerRadius } = starGeometry();
   const polygon = buildStarPolygon(centreX, centreY, outerRadius);
