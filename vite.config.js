@@ -5,4 +5,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   build: { target: "es2022" },
+  // checks files on a timer: the folder's change notifications don't reach Vite here, so the page wouldn't reload
+  server: { watch: { usePolling: true, interval: 200 } },
 });
