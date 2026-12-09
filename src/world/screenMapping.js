@@ -1,20 +1,27 @@
+import * as THREE from "three/webgpu";
 import { GRID, WORLD } from "../config/grid.js";
-import { hoverWorld } from "../scene/sandDots.js";
-import { view } from "./view.js";
+import { camera } from "../render/renderer.js";
 
-// world ↔ screen ↔ cell conversions
-const worldToScreenX = (worldX) => innerWidth / 2 + worldX * view.pixelsPerWorld;
-const worldToScreenY = (worldY) => innerHeight / 2 - worldY * view.pixelsPerWorld;
-export const screenToWorldX = (screenX) => (screenX - innerWidth / 2) / view.pixelsPerWorld;
-export const screenToWorldY = (screenY) => (innerHeight / 2 - screenY) / view.pixelsPerWorld;
-// how many screen pixels the star is lifted right now (the elves on it move with it)
-export const hoverScreen = () => hoverWorld.value * view.pixelsPerWorld;
-export function cellToScreen(cellX, cellY) {
-  const worldX = cellX / GRID.width * WORLD.width - WORLD.width / 2;
-  const worldY = WORLD.bottom + WORLD.height - cellY / GRID.height * WORLD.height;
-  return { x: worldToScreenX(worldX), y: worldToScreenY(worldY) };
+// world ↔ screen ↔ cell conversions, through the real camera (it looks up at the shape)
+const projected = new THREE.Vector3();
+const rayDirection = new THREE.Vector3();
+export function worldToScreen(worldX, worldY) {
+  projected.set(worldX, worldY, 0).project(camera);
+  return { x: (projected.x + 1) / 2 * innerWidth, y: (1 - projected.y) / 2 * innerHeight };
 }
-export function screenXToCell(screenX) {
-  return (screenToWorldX(screenX) + WORLD.width / 2) / WORLD.width * GRID.width;
+// where the line of sight through this screen point meets the grains' plane (z = 0)
+export function screenToWorld(screenX, screenY) {
+  rayDirection.set(screenX / innerWidth * 2 - 1, 1 - screenY / innerHeight * 2, 0.5).unproject(camera).sub(camera.position);
+  const distance = -camera.position.z / rayDirection.z;
+  return { x: camera.position.x + rayDirection.x * distance, y: camera.position.y + rayDirection.y * distance };
+}
+export const worldToCell = (world) => ({
+  x: (world.x + WORLD.width / 2) / WORLD.width * GRID.width,
+  y: (WORLD.bottom + WORLD.height - world.y) / WORLD.height * GRID.height,
+});
+export function cellToScreen(cellX, cellY) {
+  return worldToScreen(cellX / GRID.width * WORLD.width - WORLD.width / 2, WORLD.bottom + WORLD.height - cellY / GRID.height * WORLD.height);
 }
 export const groundScreenY = () => cellToScreen(0, GRID.height).y;
+// the column under this screen x, read along the ground line
+export const screenXToCell = (screenX) => worldToCell(screenToWorld(screenX, groundScreenY())).x;

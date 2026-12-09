@@ -10,16 +10,18 @@ document.body.prepend(renderer.domElement);
 await renderer.init();
 
 export const scene = new THREE.Scene();
-// perspective camera placed so the z = 0 plane is framed exactly like before (2 units tall):
-// the ground, the elves and the sand rules don't change, but the star now has real depth
-export const CAMERA_DISTANCE = 4;
+// perspective camera: at zoom 1 the z = 0 plane (the grains) shows 2 units tall
+export const CAMERA_DISTANCE = 2.5;   // close, with a wide lens: stronger perspective, the shape towers
 export const camera = new THREE.PerspectiveCamera(2 * Math.atan(1 / CAMERA_DISTANCE) * 180 / Math.PI, innerWidth / innerHeight, 0.1, 100);   // far limit: past the end of the floor
 camera.position.z = CAMERA_DISTANCE;
-// zooms out on narrow windows so the whole grid stays on screen
+// a low camera looking up at the shape, framed by view (zooms out on narrow windows)
 export function fitCamera() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.zoom = 1 / view.halfHeight;
+  camera.position.set(0, view.eyeY, CAMERA_DISTANCE);
+  camera.lookAt(0, view.lookY, 0);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
 }
 fitCamera();

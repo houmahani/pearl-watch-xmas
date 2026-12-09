@@ -1,6 +1,6 @@
 import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
-import { cellToScreen, groundScreenY, hoverScreen } from "../world/screenMapping.js";
+import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { surfaceScreenY } from "./senseSand.js";
 import { REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
@@ -45,7 +45,6 @@ export function drawOneElf(elf, seconds) {
   }
   const ladderHeight = elf.hole ? Math.max(30, (ground - cellToScreen(elf.hole.x, elf.hole.y).y) / ELF.scale) : 0;
   const perchScreen = cellToScreen(perchCell.x, perchCell.y);
-  perchScreen.y -= hoverScreen();
   const perchLadderHeight = (ground - perchScreen.y) / ELF.scale;
   if (elf.task === "finaleWalk") {
     drawElf(elf.x, elf.y, "carry", elfSeconds, react);
