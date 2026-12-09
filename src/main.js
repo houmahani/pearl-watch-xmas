@@ -7,7 +7,7 @@ import "./star/starGeometry.js";
 import "./config/settings.js";
 import "./config/look.js";
 import "./star/starShape.js";
-import "./data/speckPalette.js";
+import "./star/speckPalette.js";
 import "./star/styleDensity.js";
 import "./star/buildStarGrid.js";
 import "./render/renderer.js";
@@ -22,6 +22,7 @@ import "./scene/sandDots.js";
 import "./scene/paper.js";
 import "./scene/floor.js";
 import "./scene/haze.js";
+import "./dust/dust.js";
 import "./input/drag.js";
 import "./gui/gui.js";
 import "./config/elf.js";
@@ -47,20 +48,19 @@ import "./crew/play.js";
 import "./crew/drawCrew.js";
 import "./gui/copySettings.js";
 import "./star/rebuildStar.js";
-import "./input/mouseLean.js";
+import "./input/shapeSwitch.js";
 
 import * as THREE from "three/webgpu";
 import { GRID } from "./config/grid.js";
 import { SETTINGS } from "./config/settings.js";
-import { DOTS, FLOOR, VOLUME } from "./config/look.js";
+import { DOTS, FLOOR } from "./config/look.js";
 import { camera, renderer, scene } from "./render/renderer.js";
 import { hit, initialStar } from "./sand/grid.js";
 import { sandSteps } from "./sand/stepSand.js";
 import { knockLoose } from "./sand/knockLoose.js";
 import { armNextJobs, runArmedJobs } from "./sand/elfGpuWork.js";
 import { paintSand } from "./sand/paintSand.js";
-import { hoverWorld, starPivotY, swayAngle, tiltAngle } from "./scene/sandDots.js";
-import { shadowStrength, starShadow } from "./scene/floor.js";
+import { shadowStrength } from "./scene/floor.js";
 import { hazeSheet, measurePresence } from "./scene/haze.js";
 import { pointer, screenToCell } from "./input/drag.js";
 import { lerp } from "./helpers/math.js";
@@ -73,7 +73,6 @@ import { checkForHelp, updateHelpersLeaving } from "./crew/help.js";
 import { checkForFinale } from "./crew/finale.js";
 import { updateElf } from "./crew/updateElf.js";
 import { drawCrew } from "./crew/drawCrew.js";
-import { mouseLean } from "./input/mouseLean.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -98,19 +97,7 @@ renderer.setAnimationLoop(() => {
     renderer.compute(sandSteps[0]);
     renderer.compute(sandSteps[1]);
   }
-  hoverWorld.value = Math.sin(clock.elapsedTime * DOTS.hoverSpeed) * DOTS.hover * (DOTS.show ? 1 : 0);
-  // the star leans towards the mouse, slowly catching up; the gentle sway stays underneath
-  const follow = 1 - Math.exp(-VOLUME.mouseFollow * deltaSeconds);
-  mouseLean.turn += (mouseLean.targetX * VOLUME.mouseTurn - mouseLean.turn) * follow;
-  mouseLean.tilt += (mouseLean.targetY * VOLUME.mouseTilt - mouseLean.tilt) * follow;
-  swayAngle.value = Math.sin(clock.elapsedTime * VOLUME.swaySpeed) * VOLUME.sway + mouseLean.turn;
-  tiltAngle.value = mouseLean.tilt;
-  hazeSheet.position.y = starPivotY + hoverWorld.value;   // floats with the star
-  hazeSheet.rotation.y = swayAngle.value;                 // and turns and tilts with it
-  hazeSheet.rotation.x = tiltAngle.value;
-  starShadow.position.x = Math.sin(swayAngle.value) * 0.12;                    // slides a little as the star turns
-  const floatAmount = DOTS.hover > 0 ? hoverWorld.value / DOTS.hover : 0;      // -1 (low) → 1 (high)
-  shadowStrength.value = FLOOR.shadow * (1 - floatAmount * 0.15);              // higher star, fainter shadow
+  shadowStrength.value = FLOOR.shadow;
   if (hazeSheet.visible) renderer.compute(measurePresence);
   if (!DOTS.show) renderer.compute(paintSand);
   renderer.render(scene, camera);
