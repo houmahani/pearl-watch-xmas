@@ -1,0 +1,24 @@
+import { context } from "../draw/overlay.js";
+import { setBoilFrame } from "../draw/ink.js";
+import { crew, updateCalmTime } from "./crew.js";
+import { gaspAmount } from "./gasp.js";
+import { drawTwinkle, finale } from "./finale.js";
+import { REST_TASKS } from "./updateElf.js";
+import { drawOneElf } from "./drawOneElf.js";
+import { updateIdles } from "./idles.js";
+import { drawTossedGrain } from "./play.js";
+
+export function drawCrew(seconds, deltaSeconds) {
+  context.clearRect(0, 0, innerWidth, innerHeight);
+  setBoilFrame(seconds);
+  const everyoneHome = crew.every((elf) => elf.helper || (REST_TASKS.has(elf.task) && !(elf.task === "rest" && elf.hole)));
+  const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
+  updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
+  updateIdles(seconds);
+  for (const elf of crew) {
+    elf.surprise = gaspAmount(elf, seconds);
+    drawOneElf(elf, seconds);
+  }
+  drawTossedGrain(seconds);
+  drawTwinkle(seconds);
+}

@@ -1,0 +1,82 @@
+import { ELF } from "../config/elf.js";
+import { drawElf } from "../elf/drawElf.js";
+import { cellToScreen, groundScreenY, hoverScreen } from "../world/screenMapping.js";
+import { surfaceScreenY } from "./senseSand.js";
+import { REST_DELAY, calmTime } from "./crew.js";
+import { traitsOf } from "./personalities.js";
+import { drawSoundArcs } from "./help.js";
+import { BRAVO_POSES, finale, topTipCell } from "./finale.js";
+import { drawLeaningLadder, perchCell } from "./perch.js";
+import { elfScale } from "./updateElf.js";
+import { drawPlayingElf, drawSleepBubbles } from "./play.js";
+
+export function drawOneElf(elf, seconds) {
+  // ease the feet onto the sand surface, so it walks up and down the piles
+  const surface = surfaceScreenY(elf.x);
+  elf.y = elf.y ? elf.y + (surface - elf.y) * 0.2 : surface;
+  const baseScale = ELF.scale;
+  ELF.scale = elfScale(elf);
+  ELF.facing = elf.facing;
+  const elfSeconds = seconds + elf.phase;
+  const ground = groundScreenY();
+  const react = { surprise: elf.surprise, reaction: elf.personality };
+  if (seconds < elf.callingUntil) {
+    drawElf(elf.x, elf.y, "call", elfSeconds, react);
+    drawSoundArcs(elf, seconds);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (seconds < elf.tripUntil) {
+    drawElf(elf.x, elf.y, "trip", elfSeconds, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (seconds < elf.admireUntil) {
+    ELF.facing = Math.sign(innerWidth / 2 - elf.x) || 1;
+    drawElf(elf.x, elf.y, "admire", elfSeconds, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (seconds < elf.wavingUntil) {
+    ELF.facing = Math.sign(innerWidth / 2 - elf.x) || 1;
+    drawElf(elf.x, elf.y, "wave", elfSeconds, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  const ladderHeight = elf.hole ? Math.max(30, (ground - cellToScreen(elf.hole.x, elf.hole.y).y) / ELF.scale) : 0;
+  const perchScreen = cellToScreen(perchCell.x, perchCell.y);
+  perchScreen.y -= hoverScreen();
+  const perchLadderHeight = (ground - perchScreen.y) / ELF.scale;
+  if (elf.task === "finaleWalk") {
+    drawElf(elf.x, elf.y, "carry", elfSeconds, react);
+  } else if (elf.task === "finaleClimb" || elf.task === "finalePlace") {
+    drawElf(elf.x, ground, elf.task === "finalePlace" ? "paint" : "climb", elfSeconds,
+      { climbHeight: elf.climb, ladderHeight, prop: elf.task === "finalePlace" ? "brush" : "ladder", ...react });
+  } else if (seconds < finale.cheerUntil && elf.task === "rest") {
+    ELF.facing = Math.sign(cellToScreen(topTipCell.x, 0).x - elf.x) || 1;
+    drawElf(elf.x, elf.y, BRAVO_POSES[elf.personality] ?? "cheer", elfSeconds, react);
+  } else if (elf.task === "perched") {
+    drawLeaningLadder(perchScreen.x, ground, ELF.scale, 1, perchLadderHeight);
+    ELF.facing = 1;
+    drawElf(perchScreen.x + 6, perchScreen.y, "dangle", elfSeconds, react);
+    const scale = ELF.scale;
+    drawSleepBubbles(elf, seconds, perchScreen.x + 6 + ELF.facing * 6 * scale, perchScreen.y - (ELF.bodyHeight + ELF.headRadius * 2 - ELF.legLength) * scale);
+  } else if (elf.task === "climbPerch") {
+    drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: perchLadderHeight, prop: "ladder", ...react });
+  } else if (elf.task === "toPerch") {
+    drawElf(elf.x, elf.y, "walk", elfSeconds, react);
+  } else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
+  else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
+    const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
+    drawElf(elf.x, ground, elf.task === "paint" ? "paint" : sliding ? "slide" : "climb", elfSeconds,
+      { climbHeight: elf.climb, ladderHeight, prop: elf.task === "paint" ? "brush" : "ladder", ...react });
+  } else {
+    const atHome = Math.abs(elf.x - elf.home) < 2;
+    if (elf.task === "rest" && atHome && calmTime > REST_DELAY) drawPlayingElf(elf, elfSeconds, seconds);
+    else {
+      const poseName = elf.task === "rest" ? (atHome ? "sit" : "walk") : elf.carrying > 0 ? "carry" : "walk";
+      drawElf(elf.x, elf.y, poseName, elfSeconds, react);
+    }
+  }
+  ELF.scale = baseScale;
+}

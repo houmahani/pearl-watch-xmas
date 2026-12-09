@@ -1,0 +1,39 @@
+import { GRID, inCells } from "../config/grid.js";
+import { SETTINGS } from "../config/settings.js";
+import { pseudoRandom } from "../helpers/math.js";
+import { cellToScreen } from "../world/screenMapping.js";
+import { CORE_PERSONALITIES } from "./personalities.js";
+
+export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before working without sand
+export function createElf(elfIndex, extra = {}) { return {
+  index: elfIndex,
+  x: 0, y: 0, home: 0,
+  speed: 0.85 + pseudoRandom(elfIndex + 1) * 0.3,       // ±15 %
+  size: 0.92 + pseudoRandom(elfIndex + 11) * 0.16,      // ±8 %
+  phase: pseudoRandom(elfIndex + 21) * 10,              // its own rhythm
+  task: "rest", carrying: 0, climb: 0, timer: 0, facing: 1, hole: null, onLadder: false, pileColumn: null, waited: 0,
+  // what it does when there is nothing to repair: the left pair tosses a grain, on the right one lies down, one sits
+  restStyle: elfIndex % 4 === 1 ? "perch" : "idle",
+  perched: false,
+  surprise: 0, frozenUntil: 0, gaspStart: null,
+  helper: false, callingUntil: 0, wavingUntil: 0, saidGoodbye: false,
+  personality: CORE_PERSONALITIES[elfIndex % 4],
+  idle: null, lastIdle: null, tripUntil: 0, admireUntil: 0, willTrip: false,
+  ...extra,
+}; }
+export const crew = Array.from({ length: SETTINGS.crewSize }, (_, elfIndex) => createElf(elfIndex));
+export const REST_DELAY = 1.2;   // seconds after the work is done before they start playing
+export const TOSS = { period: 1.8, height: 70 };   // seconds for a return trip of the grain, arc height in px
+export let calmTime = 0;
+
+// how long everyone has been home with nothing to do (idles and the perch wait for it)
+export function updateCalmTime(isCalm, deltaSeconds) { calmTime = isCalm ? calmTime + deltaSeconds : 0; }
+export function placeCrewAtHome() {
+  for (const elf of crew) {
+    if (elf.helper) continue;
+    const side = elf.index % 2 === 0 ? -1 : 1;
+    const spot = GRID.width / 2 + side * (GRID.width * 0.28 + Math.floor(elf.index / 2) * inCells(34));
+    elf.home = cellToScreen(spot, GRID.height).x;
+    if (!elf.x) elf.x = elf.home;
+  }
+}

@@ -1,0 +1,126 @@
+import { GRID, inGrains } from "../config/grid.js";
+import { inPixels, view } from "../world/view.js";
+import { SETTINGS } from "../config/settings.js";
+import { placeJobs, scoopJobs } from "../sand/elfGpuWork.js";
+import { ELF } from "../config/elf.js";
+import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
+import { holes } from "./holes.js";
+import { sensingIsLive, totalMissing } from "./senseSand.js";
+import { findPileNear, findTopGap, isClaimedByAnother } from "./claims.js";
+import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
+import { traitsOf } from "./personalities.js";
+import { updateFinaleElf } from "./finale.js";
+import { perchCell, updatePerch } from "./perch.js";
+import { clock } from "../main.js";
+export const LADDER_TOP_GAP = 30;   // px between the top of the ladder and the gap it reaches
+
+export const REST_TASKS = new Set(["rest", "toPerch", "climbPerch", "perched"]);
+export const DONE_THRESHOLD = inGrains(30);   // grains: below this the star counts as whole (a few stragglers are not worth a trip)
+export function hasWork() {
+  return sensingIsLive() ? totalMissing() > DONE_THRESHOLD : holes.length > 0;
+}
+export function walkTowards(elf, targetScreenX, deltaSeconds) {
+  const distance = targetScreenX - elf.x;
+  elf.facing = Math.sign(distance) || elf.facing;
+  const stepLength = Math.min(Math.abs(distance), inPixels(SETTINGS.walkSpeed) * elf.speed * traitsOf(elf).speed * deltaSeconds);
+  elf.x += Math.sign(distance) * stepLength;
+  return Math.abs(distance) < 1;
+}
+export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows and shrinks with the star
+
+export function updateElf(elf, deltaSeconds) {
+  if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
+  // playing on the star: if there is work, climb back down first
+  if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
+    if (hasWork()) {
+      if (elf.task === "toPerch") { elf.task = "rest"; }
+      else { elf.hole = { x: perchCell.x, y: perchCell.y }; elf.onLadder = true; elf.perched = false; elf.task = "climbDown"; return; }
+    } else {
+      updatePerch(elf, deltaSeconds);
+      return;
+    }
+  }
+  if (elf.task === "rest") {
+    if (sensingIsLive()) {
+      if (totalMissing() > DONE_THRESHOLD) {
+        const gap = findTopGap(elf);
+        if (gap) {
+          elf.hole = gap;
+          elf.pileColumn = findPileNear(gap.x);
+          if (elf.pileColumn !== null) {
+            elf.task = "toPile"; elf.waited = 0;
+            elf.willTrip = Math.random() < traitsOf(elf).tripChance;   // the clumsy one sometimes trips on the way
+            return;
+          }
+          elf.waited += deltaSeconds;
+          if (elf.waited > PILE_WAIT) { elf.carrying = 0; elf.task = "toStar"; elf.waited = 0; }
+          return;
+        }
+      } else holes.length = 0;
+    } else {
+      // sensing not available: take a place the visitor hit that nobody else has
+      const hole = holes.find((candidate) => !isClaimedByAnother(candidate.x, elf));
+      if (hole) {
+        elf.hole = hole;
+        elf.pileColumn = Math.min(GRID.width - 1, Math.round(hole.x + 8));
+        elf.task = "toPile";
+        return;
+      }
+    }
+    elf.hole = null;
+    const atHome = walkTowards(elf, elf.home, deltaSeconds);   // nothing to do: go back to its spot and sit
+    if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY) elf.task = "toPerch";
+    return;
+  }
+  const holeScreen = cellToScreen(elf.hole.x, elf.hole.y);
+  if (elf.task === "toPile") {
+    const pileX = cellToScreen(elf.pileColumn, GRID.height).x;
+    if (elf.willTrip && Math.abs(pileX - elf.x) < 120) {
+      elf.willTrip = false;
+      elf.tripUntil = clock.elapsedTime + 0.8;
+      elf.frozenUntil = elf.tripUntil;
+      return;
+    }
+    if (walkTowards(elf, pileX, deltaSeconds)) {
+      scoopJobs.push({ column: elf.pileColumn, elfIndex: elf.index });
+      elf.carrying = SETTINGS.bowlSize;   // only used to choose the "carry" pose
+      elf.task = "toStar";
+    }
+  } else if (elf.task === "toStar") {
+    if (walkTowards(elf, holeScreen.x, deltaSeconds)) {
+      // within arm's reach: paint from the ground; otherwise fetch the ladder
+      const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);
+      elf.onLadder = groundScreenY() - holeScreen.y > reach;
+      elf.climb = 0;
+      if (elf.onLadder) elf.task = "climbUp";
+      else { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
+    }
+  } else if (elf.task === "climbUp") {
+    const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
+    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * deltaSeconds / elfScale(elf));
+    if (elf.climb >= ladderTop) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
+  } else if (elf.task === "paint") {
+    elf.timer -= deltaSeconds;
+    if (elf.timer <= 0) {
+      placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index, pocket: elf.carrying === 0 });
+      if (!sensingIsLive() && elf.hole.estimate !== undefined) {
+        elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;
+        if (elf.carrying === 0 || elf.hole.estimate <= 0) holes.splice(holes.indexOf(elf.hole), 1);
+      }
+      elf.carrying = 0;
+      elf.task = elf.onLadder ? "climbDown" : "rest";
+      if (!elf.onLadder) admireIfPerfectionist(elf);
+    }
+  } else if (elf.task === "climbDown") {
+    const slideBoost = traitsOf(elf).slides ? 3 : 1;   // the eager one slides down
+    elf.climb = Math.max(0, elf.climb - inPixels(SETTINGS.climbSpeed) * 1.5 * slideBoost * elf.speed * deltaSeconds / elfScale(elf));
+    if (elf.climb <= 0) { elf.task = "rest"; admireIfPerfectionist(elf); }
+  }
+}
+
+// the perfectionist steps back to look at the work before the next job
+export function admireIfPerfectionist(elf) {
+  if (!traitsOf(elf).admires) return;
+  elf.admireUntil = clock.elapsedTime + 0.7;
+  elf.frozenUntil = elf.admireUntil;
+}
