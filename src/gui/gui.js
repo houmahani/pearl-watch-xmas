@@ -11,6 +11,7 @@ import { shadowStrength } from "../scene/groundShadow.js";
 import { centreLight, edgeVeil, hazeSaturation, hazeSheet, hazeStrength } from "../scene/haze.js";
 import { ELF } from "../config/elf.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
+import { senseView } from "../senses/drawSenses.js";
 
 export const gui = new GUI({ title: "sand" });
 const SMALL_SCREEN_WIDTH = 600;   // px: below this the panel starts folded, out of the tree's way
@@ -43,4 +44,6 @@ looks.add(floorSheet, "visible").name("floor");
 looks.add(floorDistanceFade, "value", 0, 1.5, 0.01).name("floor fade to horizon");
 
 gui.add(ELF, "scale", 0.6, 5, 0.05).name("elf size");
+export const debugFolder = gui.addFolder("debug");
+debugFolder.add(senseView, "visible").name("what the elves sense");
 

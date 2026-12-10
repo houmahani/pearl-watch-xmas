@@ -3,12 +3,16 @@ import { context } from "../draw/overlay.js";
 import { cellToScreen } from "../world/screenMapping.js";
 import { TILES } from "./senseMaps.js";
 import { senseAt } from "./senses.js";
+import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
+
+// switched on by ?senses or the debug panel
+export const senseView = { visible: ADDRESS_OPTIONS.senses };
 
 const QUARTER_TILE = SENSES.tileSize * SENSES.tileSize / 4;   // grains in a quarter of a tile
 const SHOWN = [["damage", QUARTER_TILE], ["loose", QUARTER_TILE], ["busy", 0.5], ["danger", 0.5]];   // each sense, with the value drawn fully opaque
 const MAX_OPACITY = 0.85;
 
-// ?senses: draws what the elves sense, one tinted square per tile.
+// draws what the elves sense, one tinted square per tile.
 export function drawSenses() {
   const topLeft = cellToScreen(0, 0);
   const bottomRight = cellToScreen(SENSES.tileSize, SENSES.tileSize);

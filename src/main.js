@@ -77,9 +77,9 @@ import { stepHoverStir } from "./scene/hoverStir.js";
 import { stepTreeTurn } from "./scene/treeTurn.js";
 import { stepSenses } from "./senses/senses.js";
 import { leaveMark } from "./senses/trailMarks.js";
-import { drawSenses } from "./senses/drawSenses.js";
+import { drawSenses, senseView } from "./senses/drawSenses.js";
 import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
-import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
+import { drawIntentions } from "./crew/drawIntentions.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -125,5 +125,5 @@ renderer.setAnimationLoop(() => {
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);
-  if (ADDRESS_OPTIONS.senses) drawSenses();
+  if (senseView.visible) { drawSenses(); drawIntentions(); }
 });

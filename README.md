@@ -18,7 +18,7 @@ Needs a browser with WebGPU (Chrome, Edge, Safari 26+).
 ## Address options
 
 - `?orbit`: one elf runs round the tree, to check its depth.
-- `?senses`: shows what the elves sense, tile by tile: holes in the tree (violet), loose grains (blue), where elves are working (teal), where the visitor's hand passed (orange).
+- `?senses` (or "what the elves sense" in the debug panel): shows what the elves sense, tile by tile: holes in the tree (violet), loose grains (blue), where elves are working (teal), where the visitor's hand passed (orange), and a dotted line from each elf to the gap it chose, with its reason.
 
 ## Tuning
 
