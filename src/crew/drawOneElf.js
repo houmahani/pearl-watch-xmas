@@ -11,6 +11,7 @@ import { elfScale } from "./updateElf.js";
 import { drawPlayingElf, drawSleepBubbles } from "./play.js";
 import { drawLappingElf } from "./treeLap.js";
 import { TEAMWORK } from "../config/teamwork.js";
+import { GATHER_TASKS, gatherLadderHeight } from "./gatherFromBranches.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -75,7 +76,9 @@ export function drawOneElf(elf, seconds) {
   else if (elf.task === "tossUp") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: TEAMWORK.tossRelease, ...react });
   else if (elf.task === "waitSand" && !elf.onLadder) drawElf(elf.x, elf.y, "idle", elfSeconds, react);
   else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
-  else if (elf.task === "waitSand") {
+  else if (GATHER_TASKS.has(elf.task)) {
+    drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: gatherLadderHeight(elf, ELF.scale), prop: "ladder", ...react });
+  } else if (elf.task === "waitSand") {
     drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, prop: "ladder", ...react });   // still, on its rung
   } else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;

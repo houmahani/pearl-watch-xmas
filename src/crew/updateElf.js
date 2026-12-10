@@ -8,6 +8,8 @@ import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
+import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
+import { GATHER_TASKS, findStuckGrains, startGathering, updateGathering } from "./gatherFromBranches.js";
 import { CARRIER_TASKS, answerSandRequest, askForSandIfFar, goForSandIfNobodyCame, updateCarrier, waitForSand } from "./relaySand.js";
 import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
 import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
@@ -17,6 +19,7 @@ import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
 export const LADDER_TOP_GAP = 30;   // px between the top of the ladder and the gap it reaches
 
+export const LEFTOVER_WORTH_A_TRIP = inGrains(15);   // grains: fewer than this left in the bowl and it fetches more sand first
 export const REST_TASKS = new Set(["rest", "toPerch", "climbPerch", "perched"]);
 export const DONE_THRESHOLD = inGrains(30);   // grains: below this the tree counts as whole (a few stragglers are not worth a trip)
 export function hasWork() {
@@ -46,13 +49,17 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
+  if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
     if (sensingIsLive()) {
       if (totalMissing() > DONE_THRESHOLD) {
+        if (!bowlsReadSince(elf.placedAt)) return;   // wait to know what is left in its bowl
         const gap = chooseGap(elf);
         if (gap) {
           elf.hole = gap;
+          // grains left from the last gap: straight on to this one
+          if (grainsInBowl(elf) >= LEFTOVER_WORTH_A_TRIP) { elf.carrying = grainsInBowl(elf); elf.task = "toTree"; askForHolderIfHigh(elf, elfScale(elf)); return; }
           elf.pileColumn = findPileNear(gap.x);
           if (elf.pileColumn !== null) {
             elf.waited = 0;
@@ -61,9 +68,11 @@ export function updateElf(elf, deltaSeconds) {
             elf.willTrip = Math.random() < traitsOf(elf).tripChance;   // the clumsy one sometimes trips on the way
             return;
           }
+          // nothing on the ground: give falling grains a moment, then pick the ones stuck in the branches
           elf.waited += deltaSeconds;
-          if (elf.waited > PILE_WAIT) { elf.carrying = 0; elf.task = "toTree"; elf.waited = 0; }
-          return;
+          if (elf.waited < PILE_WAIT) return;
+          elf.gather = findStuckGrains(elf, gap.x);
+          if (elf.gather) { elf.waited = 0; elf.pileColumn = Math.round(elf.gather.x); elf.task = "toPile"; return; }
         }
       } else holes.length = 0;
     } else {
@@ -91,6 +100,7 @@ export function updateElf(elf, deltaSeconds) {
       return;
     }
     if (walkTowards(elf, pileX, deltaSeconds)) {
+      if (elf.gather) { startGathering(elf, elfScale(elf)); return; }
       scoopJobs.push({ column: elf.pileColumn, elfIndex: elf.index });
       elf.carrying = SETTINGS.bowlSize;   // only used to choose the "carry" pose
       elf.task = "toTree";
@@ -115,7 +125,8 @@ export function updateElf(elf, deltaSeconds) {
   } else if (elf.task === "paint") {
     elf.timer -= deltaSeconds;
     if (elf.timer <= 0) {
-      placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index, pocket: elf.carrying === 0 });
+      placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index });
+      elf.placedAt = clock.elapsedTime;
       elf.lastHole = { x: elf.hole.x, y: elf.hole.y };
       if (!sensingIsLive() && elf.hole.estimate !== undefined) {
         elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;

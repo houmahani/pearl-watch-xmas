@@ -79,6 +79,7 @@ import { stepSenses } from "./senses/senses.js";
 import { leaveMark } from "./senses/trailMarks.js";
 import { drawSenses, senseView } from "./senses/drawSenses.js";
 import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
+import { refreshBowls } from "./crew/readBowls.js";
 import { drawIntentions } from "./crew/drawIntentions.js";
 
 addEventListener("resize", fitWindow);
@@ -114,6 +115,7 @@ renderer.setAnimationLoop(() => {
   if (!DOTS.show) renderer.compute(paintSand);
   renderer.render(scene, camera);
   refreshColumns(clock.elapsedTime);
+  refreshBowls(clock.elapsedTime);
   const sensingLabel = sensingIsLive() ? "sand sensing: live" : "sand sensing: estimated";
   // frames per second, smoothed, so we can see if the dots cost too much
   framesPerSecond = lerp(framesPerSecond, 1 / Math.max(deltaSeconds, 0.001), 0.05);

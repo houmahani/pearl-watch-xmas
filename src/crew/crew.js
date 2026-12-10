@@ -9,7 +9,7 @@ import { TREE } from "../config/tree.js";
 
 const HOME_SPOTS = TREE.homeSpots;   // where the crew lives (see config/tree.js)
 
-export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before working without sand
+export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before climbing for the ones stuck in the branches
 export function createElf(elfIndex, extra = {}) { return {
   index: elfIndex,
   x: 0, y: 0, home: 0,
@@ -21,7 +21,7 @@ export function createElf(elfIndex, extra = {}) { return {
   restStyle: elfIndex % 4 === 1 ? "perch" : "idle",
   perched: false,
   surprise: 0, frozenUntil: 0, gaspStart: null,
-  request: null, helpedBy: null, awaitingSand: false, tossStart: 0,
+  request: null, helpedBy: null, awaitingSand: false, tossStart: 0, gather: null, placedAt: -Infinity,
   helper: false, callingUntil: 0, wavingUntil: 0, saidGoodbye: false,
   personality: CORE_PERSONALITIES[elfIndex % 4],
   idle: null, lastIdle: null, tripUntil: 0, admireUntil: 0, willTrip: false,

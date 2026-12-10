@@ -7,6 +7,7 @@ import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { createElf, crew } from "./crew.js";
 import { HELPER_PERSONALITIES } from "./personalities.js";
+import { passJobs } from "../sand/elfGpuWork.js";
 import { elfScale, hasWork } from "./updateElf.js";
 export const HELPER_OFFSCREEN_START = 60, HELPER_OFFSCREEN_SPACING = 25;   // px past the screen edge where helpers arrive from
 
@@ -45,11 +46,11 @@ export function spawnHelpers(count) {
     crew.push(createElf(bowlIndex, { helper: true, x: offscreenX, home: offscreenX, restStyle: "leave", phase: Math.random() * 10, personality }));
   }
 }
-// helpers with nothing left to do wave goodbye, walk off, and are gone
+// helpers with nothing left to do wave goodbye (leaving what is in their bowl to the crew), walk off, and are gone
 export function updateHelpersLeaving(seconds) {
   for (const elf of crew) {
     if (!elf.helper || elf.task !== "rest" || hasWork()) { if (elf.helper && hasWork()) elf.saidGoodbye = false; continue; }
-    if (!elf.saidGoodbye) { elf.saidGoodbye = true; elf.wavingUntil = seconds + 1.2; elf.frozenUntil = elf.wavingUntil; }
+    if (!elf.saidGoodbye) { elf.saidGoodbye = true; elf.wavingUntil = seconds + 1.2; elf.frozenUntil = elf.wavingUntil; passJobs.push({ fromIndex: elf.index, toIndex: crew[0].index }); }
   }
   for (let index = crew.length - 1; index >= 0; index--) {
     const elf = crew[index];
