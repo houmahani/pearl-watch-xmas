@@ -32,12 +32,12 @@ FOAM_DIAMETER = 0.9       # the embroidery's specks, in cells
 CELL_CENTRE_SPOT = 0x88   # a speck sits in the middle of its cell
 CLEAR_DEPTH = 6           # a dot this much darker than the paper is real even on its own
 LACE_RADIUS_CELLS, LACE_NEIGHBOURS = 5, 2   # a fainter one needs more than this many dots within this radius
-BRANCH_BLUR = 3           # how wide a branch is felt around a spot (pixels of the original)
+BRANCH_BLUR = 5           # how wide a branch is felt around a spot (pixels of the original)
 BRANCH_FULL_PERCENTILE = 90   # this much of the branch field counts as deep in a branch
-FAINT_MIN_BRANCH, SPECK_MIN_BRANCH = 0.3, 0.45   # how much of a branch a spot must be to keep a faint dot, a speck
-BRANCH_SIZE = (0.75, 1.2) # a dot's size between the tiers, deep in a branch (times its own)
-INK_TO_SEEN = 1.35        # how much wider a dot reads on screen than its ink alone
-LACE_MIN_CELLS = 0.75     # the smallest dot, in cells
+FAINT_MIN_BRANCH, SPECK_MIN_BRANCH = 0.12, 0.22  # how much of a branch a spot must be to keep a faint dot, a speck
+BRANCH_SIZE = (0.7, 1.35)  # a dot's size between the tiers, deep in a branch (times its own)
+INK_TO_SEEN = 1.25        # how much wider a dot reads on screen than its ink alone
+LACE_MIN_CELLS = 0.6      # the smallest dot, in cells
 NEIGHBOUR_ROOM = 1.0      # a dot is at most this share of the distance to its nearest neighbour: they never pile up
 DARKEST_INK = 55          # inks darker than this (luminance 0–255) are lifted to it: deep plum, never black
 BRANCH_VIOLET = np.array([96, 78, 150], dtype=np.float32)   # out along the tiers the dots turn blue-violet, as in the reference

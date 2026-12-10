@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as blur, binary_dilation
 
-FOAM_CONTRAST = 1.0       # a cell this much darker than the wash around it (0–255) is a speck of the mesh
+FOAM_CONTRAST = 0.4       # a cell this much darker than the wash around it (0–255) is a speck of the mesh
 FOAM_PUSH = 2.2          # its colour pushed a little away from the wash: a speck is sharper than the cell it's averaged into
 WASH_CELLS = 2           # how wide the wash around a cell is (blur, in cells)
 DOT_HALO_CELLS = 1       # cells around a dot belong to its blur, not to the mesh
