@@ -7,6 +7,8 @@ import { REST_TASKS } from "./updateElf.js";
 import { drawOneElf } from "./drawOneElf.js";
 import { updateIdles } from "./idles.js";
 import { drawTossedGrain } from "./play.js";
+import { drawOrbitRunner } from "./orbitRunner.js";
+import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
@@ -15,6 +17,7 @@ export function drawCrew(seconds, deltaSeconds) {
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
   updateIdles(seconds);
+  if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);   // first: the tree's mask then only hides this elf
   for (const elf of crew) {
     elf.surprise = gaspAmount(elf, seconds);
     drawOneElf(elf, seconds);

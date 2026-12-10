@@ -5,8 +5,8 @@ import { camera } from "../render/renderer.js";
 // world ↔ screen ↔ cell conversions, through the real camera (it looks up at the shape)
 const projected = new THREE.Vector3();
 const rayDirection = new THREE.Vector3();
-export function worldToScreen(worldX, worldY) {
-  projected.set(worldX, worldY, 0).project(camera);
+export function worldToScreen(worldX, worldY, worldZ = 0) {
+  projected.set(worldX, worldY, worldZ).project(camera);
   return { x: (projected.x + 1) / 2 * innerWidth, y: (1 - projected.y) / 2 * innerHeight };
 }
 // where the line of sight through this screen point meets the grains' plane (z = 0)
