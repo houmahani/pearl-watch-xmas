@@ -15,6 +15,7 @@ import "./sand/knockLoose.js";
 import "./sand/elfGpuWork.js";
 import "./sand/measureColumns.js";
 import "./sand/paintSand.js";
+import "./senses/senses.js";
 import "./scene/sandSheet.js";
 import "./scene/hoverStir.js";
 import "./scene/treeTurn.js";
@@ -74,6 +75,11 @@ import { updateElf } from "./crew/updateElf.js";
 import { drawCrew } from "./crew/drawCrew.js";
 import { stepHoverStir } from "./scene/hoverStir.js";
 import { stepTreeTurn } from "./scene/treeTurn.js";
+import { stepSenses } from "./senses/senses.js";
+import { leaveMark } from "./senses/trailMarks.js";
+import { drawSenses } from "./senses/drawSenses.js";
+import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
+import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -91,6 +97,7 @@ renderer.setAnimationLoop(() => {
     renderer.compute(knockLoose);
     if (cell.x > 0 && cell.x < GRID.width && cell.y > 0 && cell.y < GRID.height) {
       rememberHole(cell.x, cell.y);
+      leaveMark(cell.x, cell.y, "danger", deltaSeconds);
       if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
     }
   }
@@ -98,6 +105,8 @@ renderer.setAnimationLoop(() => {
     renderer.compute(sandSteps[0]);
     renderer.compute(sandSteps[1]);
   }
+  leaveCrewMarks(deltaSeconds);
+  stepSenses(clock.elapsedTime, deltaSeconds);
   stepHoverStir(deltaSeconds);
   stepTreeTurn(clock.elapsedTime, deltaSeconds);
   turnHaze();
@@ -116,4 +125,5 @@ renderer.setAnimationLoop(() => {
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);
+  if (ADDRESS_OPTIONS.senses) drawSenses();
 });
