@@ -1,6 +1,6 @@
 import * as THREE from "three/webgpu";
 import { view } from "../world/view.js";
-import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select } from "three/tsl";
+import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select, sin, cos } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { COOL_EDGE, DOTS, HAZE, MAGIC, VOLUME } from "../config/look.js";
@@ -10,7 +10,7 @@ import { computeHoverStir } from "./hoverStir.js";
 import { computeLaceCurrent } from "./laceCurrent.js";
 import { computeDriftingLight } from "./driftingLight.js";
 import { computeExhale } from "./exhale.js";
-import { gazeX, gazeY } from "./gaze.js";
+import { treeTurn } from "./treeTurn.js";
 import { computeBackness, computeBreeze, computeFloat, computeShimmer, computeSoftFocus, computeVolume } from "./magic.js";
 import { buildThickness } from "../tree/treeThickness.js";
 import { SPECK_PALETTE } from "../tree/speckPalette.js";
@@ -69,10 +69,8 @@ export const backness = computeBackness(volumeOffset.y);
 export const hoverStir = select(isHeld, computeHoverStir(dotCellX, dotCellY), vec3(0, 0, 0));
 export const driftingLight = computeDriftingLight(hash(dotCellIndex.add(uint(2323))));
 export const exhale = computeExhale(hash(dotCellIndex.add(uint(6161))), dotCellX, thicknessHere.oneMinus());
-// the point of view follows the cursor: a dot slides by its depth (front one way, back the other)
-export const gazeSlide = vec2(gazeX, gazeY).mul(volumeOffset.y.add(hoverStir.z)).mul(MAGIC.gazeDepth);
 export const aliveOffset = computeFloat(hash(instanceIndex.add(uint(7777)))).add(computeBreeze(dotCellX, dotCellY))
-  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset).add(gazeSlide);
+  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset);
 export const floatOffset = select(isHeld, aliveOffset, vec2(0, 0));
 export const flatX = dotCellX.add(floatOffset.x).div(GRID.width).mul(WORLD.width).sub(WORLD.width / 2);
 export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOffset.y).div(GRID.height).mul(WORLD.height));
@@ -84,10 +82,16 @@ export const dotWorldY = flatY.max(dotWorldSize.mul(0.5).add(WORLD.bottom));
 export const eyeHeight = uniform(view.eyeY);
 export const worldDepth = dotDepth.add(volumeOffset.y.add(hoverStir.z).mul(WORLD.width / GRID.width));
 export const towardsEye = float(1).sub(volumeOffset.z.mul(WORLD.width / GRID.width).div(CAMERA_DISTANCE));
-export const placedX = flatX.mul(towardsEye);
+export const restX = flatX.mul(towardsEye);
 export const placedY = dotWorldY.sub(eyeHeight).mul(towardsEye).add(eyeHeight).max(dotWorldSize.mul(0.5).add(WORLD.bottom));
+// the tree turns on its trunk as one real volume (fallen sand stays on the ground)
+export const TRUNK_WORLD_X = treeShape.centreX / GRID.width * WORLD.width - WORLD.width / 2;
+const turnAngle = select(isHeld, treeTurn, float(0));
+const fromTrunk = restX.sub(TRUNK_WORLD_X);
+export const placedX = fromTrunk.mul(cos(turnAngle)).add(worldDepth.mul(sin(turnAngle))).add(TRUNK_WORLD_X);
+export const turnedDepth = worldDepth.mul(cos(turnAngle)).sub(fromTrunk.mul(sin(turnAngle)));
 export const placedSize = dotWorldSize.mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
-dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), worldDepth);
+dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), turnedDepth);
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there
 export const centreWash = uniform(VOLUME.centreWash);

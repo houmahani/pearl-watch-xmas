@@ -9,7 +9,8 @@ import { hazeTexture } from "./hazeTexture.js";
 
 const FLOOR_EDGE_SOFTNESS = 0.01;   // world units over which the glow fades in above the ground line
 import { cells, homeMask } from "../sand/grid.js";
-import { closenessToCentre, treePivotY } from "./sandDots.js";
+import { treeTurn } from "./treeTurn.js";
+import { TRUNK_WORLD_X, closenessToCentre, treePivotY } from "./sandDots.js";
 
 
 // presence: for each block of cells, the share of the tree's grains still in place (1 = whole, 0 = all gone)
@@ -62,9 +63,11 @@ export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + F
 export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
 hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
-hazeGeometry.translate(0, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the tree's centre
+hazeGeometry.translate(-TRUNK_WORLD_X, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the trunk
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);
 hazeSheet.renderOrder = 0;   // drawn first, the specks go on top
 hazeSheet.visible = HAZE.show;
-hazeSheet.position.y = treePivotY;
+hazeSheet.position.set(TRUNK_WORLD_X, treePivotY, 0);
 scene.add(hazeSheet);
+// the glow turns with the tree
+export function turnHaze() { hazeSheet.rotation.y = treeTurn.value; }

@@ -36,13 +36,13 @@ export const ALIVE = { breathSeconds: 6, breathAmount: 0.18, twinkleShare: 0.012
 // floatCells: how far a grain drifts; breezeCells: how far the top sways, breezeSeconds: one sway, breezeClimb: how late the top follows the base (radians), breezeTips: how much more the tips move, breezeLift: tips rise and dip with the sway;
 // coneDepth: how round the tree is (1 = as deep as it is wide), swingAngle: how far each dot swings along its ring (radians), swingSeconds: one swing; back…: dots at the back are fainter and out of focus; depthSizing: how much perspective still sizes the dots (0 = none, 1 = full);
 // light…: share of dots that rise as a snow-white light once per cycle, how long it lasts (share of the cycle), how far it rises, how much it grows;
-// gazeDepth: how far the cursor moves the point of view (cells of slide per cell of depth); exhale…: share of edge grains breathed out per cycle, their flight (cells, turns);
+// turn…: the tree sways on its trunk (radians, seconds per sway), gazeTurn: how far the cursor turns it at the window's edge (radians), gazeFollow: how fast it follows (per second); exhale…: share of edge grains breathed out per cycle, their flight (cells, turns);
 // current…: the lace current along the tiers (cells, seconds per wave, waves along a branch, cells per tier of phase)
 // shimmer: how much each dot's ink breathes (0–1), shimmerSeconds: one breath; stir…: the hand over the tree parts the dots (cells) and lifts them towards the eye, over a radius; full at this pointer speed (px/s); how fast it follows, rises and settles back (per second) focus…: where the soft focus is, blur and fade at full
 export const MAGIC = { floatCells: 0.2, floatSpeed: 0.22, breezeCells: 0.9, breezeSeconds: 13, breezeClimb: 1.6, breezeTips: 1.2, breezeLift: 0.35, coneDepth: 0.8, swingAngle: 0.07, swingSeconds: 30, backFade: 0.15, backBlur: 0.3, depthSizing: 0.5,
   shimmer: 0.2, shimmerSeconds: 9,
   lightShare: 0.004, lightCycleSeconds: 23, lightShareOfCycle: 0.22, lightRiseCells: 4, lightColour: "#FBFDFF", lightGrow: 0.6,
-  gazeDepth: 0.05, gazeFollow: 1.5,
+  turnAngle: 0.22, turnSeconds: 26, gazeTurn: 0.3, gazeFollow: 1.5,
   exhaleShare: 0.03, exhaleCycleSeconds: 19, exhaleShareOfCycle: 0.6, exhaleCells: 40, exhaleTurns: 1.2,
   currentCells: 0.8, currentSeconds: 9, currentLength: 3.5, currentTierCells: 60, stirCells: 7, stirLiftCells: 50, stirRadiusCells: 14, stirFullSpeed: 900, stirFollow: 6, stirRise: 3, stirSettle: 0.9,
   focusFrom: 0.1, focusTo: 0.95, focusTopFrom: -0.1, focusTopTo: 0.5, focusStrength: 1, focusBlur: 0.7, focusFade: 0.55};

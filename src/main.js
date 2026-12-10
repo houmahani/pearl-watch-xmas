@@ -17,7 +17,7 @@ import "./sand/measureColumns.js";
 import "./sand/paintSand.js";
 import "./scene/sandSheet.js";
 import "./scene/hoverStir.js";
-import "./scene/gaze.js";
+import "./scene/treeTurn.js";
 import "./scene/sandDots.js";
 import "./scene/paper.js";
 import "./scene/floor.js";
@@ -60,7 +60,7 @@ import { knockLoose } from "./sand/knockLoose.js";
 import { armNextJobs, runArmedJobs } from "./sand/elfGpuWork.js";
 import { paintSand } from "./sand/paintSand.js";
 import { shadowStrength } from "./scene/floor.js";
-import { hazeSheet, measurePresence } from "./scene/haze.js";
+import { hazeSheet, measurePresence, turnHaze } from "./scene/haze.js";
 import { pointer, screenToCell } from "./input/drag.js";
 import { lerp } from "./helpers/math.js";
 import { fitWindow } from "./world/fitWindow.js";
@@ -73,7 +73,7 @@ import { checkForFinale } from "./crew/finale.js";
 import { updateElf } from "./crew/updateElf.js";
 import { drawCrew } from "./crew/drawCrew.js";
 import { stepHoverStir } from "./scene/hoverStir.js";
-import { stepGaze } from "./scene/gaze.js";
+import { stepTreeTurn } from "./scene/treeTurn.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -99,7 +99,8 @@ renderer.setAnimationLoop(() => {
     renderer.compute(sandSteps[1]);
   }
   stepHoverStir(deltaSeconds);
-  stepGaze(deltaSeconds);
+  stepTreeTurn(clock.elapsedTime, deltaSeconds);
+  turnHaze();
   shadowStrength.value = FLOOR.shadow;
   if (hazeSheet.visible) renderer.compute(measurePresence);
   if (!DOTS.show) renderer.compute(paintSand);
