@@ -1,4 +1,3 @@
-import { scene } from "../render/renderer.js";
 import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { fromAngle, lerp, pseudoRandom, toRadians } from "../helpers/math.js";
 import { context } from "../draw/overlay.js";

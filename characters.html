@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XmasXP — the crew</title>
+</head>
+<body>
+  <canvas id="overlay" hidden></canvas>
+  <header class="cast-header">
+    <h1>The crew</h1>
+    <p>Every elf side by side: who they are, how they move, what drives their choices. Tune them on the right; "copy settings" puts the numbers on the clipboard.</p>
+  </header>
+  <section class="cast-section">
+    <h2>Line-up <small>at their real size in the scene · they watch your cursor</small></h2>
+    <canvas id="lineup" class="lineup"></canvas>
+  </section>
+  <section class="cast-section">
+    <h2>Characters <small>each plays its signature moves · "startle" shows its gasp</small></h2>
+    <div id="cards" class="cards"></div>
+  </section>
+  <section class="cast-section">
+    <h2>Poses <small>click one to make every character play it, click again to go back</small></h2>
+    <div id="poses" class="poses"></div>
+  </section>
+  <script type="module" src="/src/charactersTest.js"></script>
+</body>
+</html>

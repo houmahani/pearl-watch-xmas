@@ -7,6 +7,7 @@ const walkerContext = walkerLayer.getContext("2d");
 export let context = overlayContext;
 export function drawOnWalkerLayer() { context = walkerContext; }
 export function drawOnOverlay() { context = overlayContext; }
+export function drawOn(canvasContext) { context = canvasContext; }   // any other canvas (the characters page)
 
 export function resizeOverlay() {
   const pixelRatio = Math.min(devicePixelRatio, 2);

@@ -15,6 +15,11 @@ npm run dev
 
 Needs a browser with WebGPU (Chrome, Edge, Safari 26+).
 
+## Pages
+
+- `index.html`: the experiment.
+- `characters.html`: the crew laid out side by side, to work on the characters: a line-up at their real sizes (they watch the cursor), one card per elf (its signature moves, who it is, its traits and what it likes or avoids when choosing a gap, a "startle" button for its gasp), and a sheet of every pose (click one to make every elf play it). Sliders on the right tune the elves' design and each character's traits; "copy settings" puts the numbers on the clipboard. Who each elf is lives in `src/data/characters.js`; the page's code in `src/charactersTest/`.
+
 ## Address options
 
 - `?orbit`: one elf runs round the tree, to check its depth.

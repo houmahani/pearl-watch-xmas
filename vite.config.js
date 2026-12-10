@@ -4,7 +4,10 @@ import { defineConfig } from "vite";
 // es2022: the modules use top-level await (renderer start, tree data, glow texture).
 export default defineConfig({
   base: "./",
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rollupOptions: { input: { main: "index.html", characters: "characters.html" } },
+  },
   // checks files on a timer: the folder's change notifications don't reach Vite here, so the page wouldn't reload
   server: { watch: { usePolling: true, interval: 200 } },
 });
