@@ -4,4 +4,8 @@ export const TEAMWORK = {
   holdGap: 15,              // how far from the ladder's foot the holder stands
   heldClimbBoost: 1.4,      // climbing a held ladder: faster
   unheldClimbSlowdown: 0.75,// climbing a tall ladder nobody holds: slower, careful
+  relayDistance: 110,       // cells between the gap and the nearest sand before it's worth asking for a carrier
+  tossTime: 1.0,            // seconds the carrier takes to toss the bowl up
+  tossRelease: 0.35,        // seconds into the toss when the grains leave its hands
+  sandPatience: 12,         // seconds an elf waits up its ladder for sand before giving up
 };

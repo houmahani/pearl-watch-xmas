@@ -7,6 +7,7 @@ import { REST_TASKS } from "./updateElf.js";
 import { drawOneElf } from "./drawOneElf.js";
 import { updateIdles } from "./idles.js";
 import { drawTossedGrain } from "./play.js";
+import { drawTossedSand } from "./drawTossedSand.js";
 import { drawOrbitRunner } from "./orbitRunner.js";
 import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
@@ -25,5 +26,6 @@ export function drawCrew(seconds, deltaSeconds) {
     drawOneElf(elf, seconds);
   }
   drawTossedGrain(seconds);
+  drawTossedSand(seconds);
   drawTwinkle(seconds);
 }

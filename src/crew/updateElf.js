@@ -8,6 +8,7 @@ import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
+import { CARRIER_TASKS, answerSandRequest, askForSandIfFar, goForSandIfNobodyCame, updateCarrier, waitForSand } from "./relaySand.js";
 import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
 import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
@@ -43,8 +44,10 @@ export function updateElf(elf, deltaSeconds) {
     }
   }
   if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
+  if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
+  if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
   if (elf.task === "rest") {
-    if (answerHoldRequest(elf)) return;
+    if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
     if (sensingIsLive()) {
       if (totalMissing() > DONE_THRESHOLD) {
         const gap = chooseGap(elf);
@@ -52,7 +55,9 @@ export function updateElf(elf, deltaSeconds) {
           elf.hole = gap;
           elf.pileColumn = findPileNear(gap.x);
           if (elf.pileColumn !== null) {
-            elf.task = "toPile"; elf.waited = 0;
+            elf.waited = 0;
+            if (askForSandIfFar(elf)) { askForHolderIfHigh(elf, elfScale(elf)); return; }
+            elf.task = "toPile";
             elf.willTrip = Math.random() < traitsOf(elf).tripChance;   // the clumsy one sometimes trips on the way
             return;
           }
@@ -93,17 +98,20 @@ export function updateElf(elf, deltaSeconds) {
     }
   } else if (elf.task === "toTree") {
     if (walkTowards(elf, holeScreen.x, deltaSeconds)) {
+      if (goForSandIfNobodyCame(elf)) return;
       // within arm's reach: paint from the ground; otherwise fetch the ladder
       const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);
       elf.onLadder = groundScreenY() - holeScreen.y > reach;
       elf.climb = 0;
       if (elf.onLadder) elf.task = "climbUp";
+      else if (elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
       else { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
     }
   } else if (elf.task === "climbUp") {
     const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
     elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, elfScale(elf)) * deltaSeconds / elfScale(elf));
-    if (elf.climb >= ladderTop) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
+    if (elf.climb >= ladderTop && elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
+    else if (elf.climb >= ladderTop) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
   } else if (elf.task === "paint") {
     elf.timer -= deltaSeconds;
     if (elf.timer <= 0) {

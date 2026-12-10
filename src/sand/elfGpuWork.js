@@ -48,17 +48,30 @@ export const emptyBowl = Fn(() => { atomicStore(counters.element(placeWork.bowl)
 export const POCKET_GRAINS = inGrains(60);
 export const fillPocket = Fn(() => { atomicStore(counters.element(placeWork.bowl), uint(POCKET_GRAINS)); })().compute(1);
 
+// Hand a bowl over: the giver's grains go to the taker's counter, nothing is lost.
+export const passWork = { from: uniform(3, "uint"), to: uniform(3, "uint") };
+export const passBowl = Fn(() => {
+  atomicStore(counters.element(passWork.to), atomicLoad(counters.element(passWork.from)));
+  atomicStore(counters.element(passWork.from), uint(0));
+})().compute(1);
+
 // GPU jobs: one scoop and one placing per frame. Their values are set at the end of a frame
 // and the work runs at the start of the next one, so the GPU always sees fresh values.
 export const scoopJobs = [];
 export const placeJobs = [];
-export const armedJobs = { scoop: false, place: false };
+export const passJobs = [];
+export const armedJobs = { scoop: false, place: false, pass: false };
 export function armNextJobs() {
   armedJobs.scoop = scoopJobs.length > 0;
   if (armedJobs.scoop) {
     const job = scoopJobs.shift();
     scoopWork.cellX.value = job.column; scoopWork.radius.value = SETTINGS.scoopRadius;
     scoopWork.budget.value = SETTINGS.bowlSize; scoopWork.bowl.value = 3 + job.elfIndex;
+  }
+  armedJobs.pass = passJobs.length > 0;
+  if (armedJobs.pass) {
+    const job = passJobs.shift();
+    passWork.from.value = 3 + job.fromIndex; passWork.to.value = 3 + job.toIndex;
   }
   armedJobs.place = placeJobs.length > 0;
   if (armedJobs.place) {
@@ -70,9 +83,10 @@ export function armNextJobs() {
 }
 export function runArmedJobs() {
   if (armedJobs.scoop) { renderer.compute(resetScoopCounter); renderer.compute(scoopGrains); }
+  if (armedJobs.pass) renderer.compute(passBowl);
   if (armedJobs.place) {
     if (armedJobs.pocket) renderer.compute(fillPocket);
     renderer.compute(resetPlaceCounter); renderer.compute(placeGrains); renderer.compute(emptyBowl);
   }
-  armedJobs.scoop = false; armedJobs.place = false;
+  armedJobs.scoop = false; armedJobs.place = false; armedJobs.pass = false;
 }

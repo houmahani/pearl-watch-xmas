@@ -4,7 +4,7 @@ import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { closeRequestsFrom, openRequests, postRequest } from "./board.js";
 import { traitsOf } from "./personalities.js";
 
-const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown"]);
+const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown", "waitSand"]);
 const ladderHeightOf = (elf, scale) => (groundScreenY() - cellToScreen(elf.hole.x, elf.hole.y).y) / scale;
 
 // On its way to a high gap, the elf asks for someone to hold its ladder.

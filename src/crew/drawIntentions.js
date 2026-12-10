@@ -27,7 +27,8 @@ function drawHelpLine(elf) {
   context.moveTo(elf.x, elf.y);
   context.lineTo(climber.x, climber.y);
   context.stroke();
-  context.fillText(`${elf.personality}: holding ${climber.personality}'s ladder`, elf.x, elf.y + LABEL_LIFT * 2);
+  const job = elf.request.kind === "holdLadder" ? "holding" : "bringing sand to";
+  context.fillText(`${elf.personality}: ${job} ${climber.personality}`, elf.x, elf.y + LABEL_LIFT * 2);
 }
 // with the senses view: a dotted line from each working elf to the gap it chose, and why.
 export function drawIntentions() {

@@ -51,6 +51,18 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.backArm = [toRadians(84 + effort * 2), toRadians(-12)];
     pose.hipLift = effort * 0.3;
   }
+  if (poseName === "tossUp") {
+    // seconds count from the start of the toss: crouch with the bowl, then both arms swing up
+    const released = seconds > extra.release;
+    pose.prop = released ? null : "bowl";
+    pose.frontArm = released ? [toRadians(158), toRadians(-8)] : [toRadians(40), toRadians(-30)];
+    pose.backArm = released ? [toRadians(146), toRadians(-6)] : [toRadians(32), toRadians(-24)];
+    pose.bodyTilt = toRadians(released ? -6 : 10);
+    pose.headTilt = toRadians(-24);
+    pose.hipLift = released ? 1.5 : -1.5;
+    pose.frontLeg = [toRadians(16), toRadians(released ? 2 : 22)];
+    pose.backLeg = [toRadians(-16), toRadians(released ? 2 : 22)];
+  }
   if (poseName === "climb") {
     const reach = Math.sin(step * 0.5);
     pose.climbHeight = (seconds * 5) % 30;
