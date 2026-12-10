@@ -6,7 +6,7 @@ import { grainsInBowl } from "./readBowls.js";
 import { traitsOf } from "./personalities.js";
 
 // elves repairing a gap (holders and carriers help, they don't count)
-export const WORKING_TASKS = new Set(["toPile", "toTree", "climbUp", "paint", "climbDown", "waitSand", "climbToGather", "climbFromGather"]);
+export const WORKING_TASKS = new Set(["toPile", "toTree", "climbUp", "paint", "climbDown", "waitSand", "climbToGather", "climbFromGather", "climbBranches", "paintBranch", "descendBranches", "fallFromTree"]);
 const workStart = { since: null };
 
 // When the tree was hit: each elf reacts after its own delay.

@@ -11,6 +11,7 @@ import { chooseGap } from "./chooseGap.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
 import { senseTotal } from "../senses/senses.js";
+import { BRANCH_TASKS, prefersBranches, startBranchClimb, updateBranchClimb } from "./climbing/climbBranches.js";
 import { GATHER_TASKS, findStuckGrains, startGathering, updateGathering } from "./gatherFromBranches.js";
 import { CARRIER_TASKS, answerSandRequest, askForSandIfFar, goForSandIfNobodyCame, updateCarrier, waitForSand } from "./relaySand.js";
 import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
@@ -53,6 +54,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
+  if (BRANCH_TASKS.has(elf.task)) { updateBranchClimb(elf, deltaSeconds, elfScale(elf), clock.elapsedTime); return; }
   if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
@@ -119,6 +121,8 @@ export function updateElf(elf, deltaSeconds) {
       const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);
       elf.onLadder = groundScreenY() - holeScreen.y > reach;
       elf.climb = 0;
+      // too high to reach: through the branches if it likes that and there is a way, otherwise the ladder
+      if (elf.onLadder && !elf.awaitingSand && prefersBranches(elf, elf.hole) && startBranchClimb(elf)) { stopAskingForHolder(elf); return; }
       if (elf.onLadder) elf.task = "climbUp";
       else if (elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
       else { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }

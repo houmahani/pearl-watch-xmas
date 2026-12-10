@@ -21,7 +21,7 @@ export function createElf(elfIndex, extra = {}) { return {
   restStyle: elfIndex % 4 === 1 ? "perch" : "idle",
   perched: false,
   surprise: 0, frozenUntil: 0, gaspStart: null,
-  request: null, helpedBy: null, awaitingSand: false, tossStart: 0, gather: null, placedAt: -Infinity,
+  request: null, helpedBy: null, awaitingSand: false, tossStart: 0, gather: null, placedAt: -Infinity, route: null, climbPurpose: "paint", routeIndex: 0, hopProgress: 0, fallSpeed: 0,
   helper: false, callingUntil: 0, wavingUntil: 0, saidGoodbye: false,
   personality: CORE_PERSONALITIES[elfIndex % 4],
   idle: null, lastIdle: null, tripUntil: 0, admireUntil: 0, willTrip: false,

@@ -63,6 +63,18 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.frontLeg = [toRadians(16), toRadians(released ? 2 : 22)];
     pose.backLeg = [toRadians(-16), toRadians(released ? 2 : 22)];
   }
+  if (poseName === "hop") {
+    // extra.hop goes 0 → 1 over one hop: crouch, legs tucked in the air, land
+    const air = Math.sin((extra.hop ?? 0.5) * Math.PI);
+    pose.hipLift = air * 2 - (1 - air) * 1.2;
+    pose.bodyTilt = toRadians(6 - air * 10);
+    pose.frontLeg = [toRadians(20 + air * 35), toRadians(10 + air * 55)];
+    pose.backLeg = [toRadians(-14 + air * 20), toRadians(10 + air * 60)];
+    pose.frontArm = extra.carrying ? [toRadians(70), toRadians(-20)] : [toRadians(40 + air * 70), toRadians(-10)];
+    pose.backArm = extra.carrying ? [toRadians(62), toRadians(-14)] : [toRadians(-30 - air * 40), toRadians(10)];
+    pose.prop = extra.carrying ? "bowl" : null;
+    pose.headTilt = toRadians(-6);
+  }
   if (poseName === "climb") {
     const reach = Math.sin(step * 0.5);
     pose.climbHeight = (seconds * 5) % 30;
