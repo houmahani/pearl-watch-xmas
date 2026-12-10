@@ -14,7 +14,7 @@ import sys, numpy as np
 from scipy.ndimage import distance_transform_edt
 from pathlib import Path
 from PIL import Image
-from scipy.ndimage import gaussian_filter as blur, map_coordinates
+from scipy.ndimage import gaussian_filter as blur, map_coordinates, percentile_filter
 
 # keep in step with src/config/grid.js and src/config/star.js
 from gridFit import GRID_WIDTH, GRID_HEIGHT, TREE_IMAGE_BOX, fitTreeBox
@@ -22,6 +22,7 @@ STAR_RADIUS, STAR_LIFT = 0.51, 0.03
 # where the star's tips are in the style frame (pixels): left, right, top, bottom
 IMAGE_TIPS = (436, 1192, 97, 791)
 PALETTE_SIZE = 64
+TREE_WASH_PERCENTILE, TREE_WASH_WINDOW, TREE_WASH_BLUR = 80, 5, 3   # the tree's wash: the dots lifted out, then a light blur (pixels)
 
 imagePath = Path(sys.argv[1])
 isTree = "--shape" in sys.argv and sys.argv[sys.argv.index("--shape") + 1] == "tree"
@@ -89,9 +90,11 @@ packed = np.stack([(chance * 255).astype(np.uint8), (shade * 255).astype(np.uint
 print(f"styleDensity{suffix}.bin: about {chance.sum():.0f} grains before the centre boost")
 
 # 3. the glow: blur the specks away, keep the colour; alpha = how far from the paper colour
-haze = np.stack([blur(image[..., channel], 10) for channel in range(3)], -1)
+# the tree keeps its tiers: the dots are lifted out (the wash between them stays), then only a light blur
+if isTree: haze = np.stack([blur(percentile_filter(image[..., channel], TREE_WASH_PERCENTILE, size=TREE_WASH_WINDOW), TREE_WASH_BLUR) for channel in range(3)], -1)
+else: haze = np.stack([blur(image[..., channel], 10) for channel in range(3)], -1)
 paper = np.array([245, 241, 234], dtype=np.float32) if not isTree else np.median(image[:imageHeight // 10, :imageWidth // 10].reshape(-1, 3), 0)   # the tree's paper is pinker
-coverage = blur(np.clip((np.abs(haze - paper).sum(-1) - 6) / 40, 0, 1), 8)
+coverage = blur(np.clip((np.abs(haze - paper).sum(-1) - 6) / 40, 0, 1), TREE_WASH_BLUR if isTree else 8)
 textureWidth, textureHeight = GRID_WIDTH, GRID_HEIGHT
 gridXs, gridYs = np.meshgrid((np.arange(textureWidth) + 0.5) / textureWidth * GRID_WIDTH, (np.arange(textureHeight) + 0.5) / textureHeight * GRID_HEIGHT)
 imageXs = imageLeft + (gridXs - gridLeft) * scaleX

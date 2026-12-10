@@ -56,7 +56,7 @@ export const richHaze = mix(vec3(hazeGrey), hazeSample.rgb, hazeSaturation);  //
 export const regionTint = uniform(SHAPE.regionTint);
 export const tintedHaze = mix(richHaze, computeRegionColour(hazeCell.x, hazeCell.y, REGION_COLOURS.glow), regionTint);
 // the core's light: vivid gold, almost white at its heart
-hazeMaterial.colorNode = mix(mix(mix(tintedHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(0.7)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)));
+hazeMaterial.colorNode = mix(mix(mix(tintedHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(HAZE.coreGold)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)).mul(HAZE.coreWhite));
 // strength: a thin veil at the edges, the slider's value in the body, full light at the centre
 export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1)).add(lightCore.mul(centreLight).mul(breath)).min(1);
 // cut at the floor: the glow never shows below the ground line

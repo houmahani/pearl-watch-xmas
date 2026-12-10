@@ -13,7 +13,7 @@ export const FLOOR = { show: true, tone: "#EEDDCE", horizonTone: "#F6E8DC", dept
 export const DOTS = { edgePixels: [2.5, 0.8], shadeInfluence: 0.5, lightRichness: 1.8, lightDepth: 0.88, speckDepth: 1, toneSplit: 0, depthFade: 0.15, show: true, size: 1, crispness: 0.68, darkBias: 1.2, minOpacity: 0.6, bigDotOpacity: 0.5, minPixels: 1.6, sizeSpread: 2.3, jitter: 0.9, ...SHAPE.look.DOTS };
 // the star as a real volume: each grain becomes several dots spread through the star's thickness
 // the coloured glow behind the specks, taken from the style frame (specks blurred away)
-export const HAZE = { show: true, strength: 0.3, centreLight: 0.6, cream: "#FCD5BA", edgeVeil: 0.35, block: inCells(8), saturation: 1.9, edgeTightness: 2.5, ...SHAPE.look.HAZE };   // block: cells per side of one 'presence' square
+export const HAZE = { coreGold: 0.7, coreWhite: 1, show: true, strength: 0.3, centreLight: 0.6, cream: "#FCD5BA", edgeVeil: 0.35, block: inCells(8), saturation: 1.9, edgeTightness: 2.5, ...SHAPE.look.HAZE };   // block: cells per side of one 'presence' square
 export const VOLUME = { dotsPerGrain: 2, depth: 0.3, dotStrength: 1, thickPower: 0.7, edgeTranslucency: 1, centreWash: 0, ...SHAPE.look.VOLUME };   // depth in world units (front to centre)
 // colours by region, measured from the tree reference ("Sapin de Noël en pointillisme éthéré"): glow = blurred, specks = the dots
 export const REGION_COLOURS = {
