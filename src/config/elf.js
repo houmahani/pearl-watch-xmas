@@ -7,5 +7,5 @@ export const ELF = {
 };
 
 // ?orbit: one elf runs round the tree, to check its depth (crew/orbitRunner.js)
-// lapSeconds: one lap; width/depthShare: the loop's size against the tree's base (half width, half depth); hidden: how much the tree hides it at the back
-export const ORBIT = { lapSeconds: 14, widthShare: 1.2, depthShare: 1.1, hidden: 0.92 };
+// lapSeconds: one lap; width/depthShare: the loop's size against the tree's base (half width, half depth)
+export const ORBIT = { lapSeconds: 14, widthShare: 1.2, depthShare: 1.1 };

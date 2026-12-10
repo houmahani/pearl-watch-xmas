@@ -17,7 +17,7 @@ export function drawCrew(seconds, deltaSeconds) {
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
   updateIdles(seconds);
-  if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);   // first: the tree's mask then only hides this elf
+  if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);
   for (const elf of crew) {
     elf.surprise = gaspAmount(elf, seconds);
     drawOneElf(elf, seconds);

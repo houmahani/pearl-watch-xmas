@@ -4,6 +4,7 @@ import { cellToScreen, screenXToCell } from "./screenMapping.js";
 import { fitCamera } from "../render/renderer.js";
 import { fitMinimumDot } from "../scene/sandDots.js";
 import { resizeOverlay } from "../draw/overlay.js";
+import { refitWalkerCard } from "../scene/walkerCard.js";
 import { crew, placeCrewAtHome } from "../crew/crew.js";
 import { HELPER_OFFSCREEN_START } from "../crew/help.js";
 
@@ -22,6 +23,7 @@ export function fitWindow() {
   fitCamera();
   fitMinimumDot();
   resizeOverlay();
+  refitWalkerCard();
   crew.forEach((elf, elfIndex) => {
     const { x, home, homeOffscreen } = before[elfIndex];
     elf.x = cellToScreen(x, 0).x;

@@ -9,10 +9,10 @@ export function worldToScreen(worldX, worldY, worldZ = 0) {
   projected.set(worldX, worldY, worldZ).project(camera);
   return { x: (projected.x + 1) / 2 * innerWidth, y: (1 - projected.y) / 2 * innerHeight };
 }
-// where the line of sight through this screen point meets the grains' plane (z = 0)
-export function screenToWorld(screenX, screenY) {
+// where the line of sight through this screen point meets a plane facing the camera (the grains' plane by default, z = 0)
+export function screenToWorld(screenX, screenY, planeZ = 0) {
   rayDirection.set(screenX / innerWidth * 2 - 1, 1 - screenY / innerHeight * 2, 0.5).unproject(camera).sub(camera.position);
-  const distance = -camera.position.z / rayDirection.z;
+  const distance = (planeZ - camera.position.z) / rayDirection.z;
   return { x: camera.position.x + rayDirection.x * distance, y: camera.position.y + rayDirection.y * distance };
 }
 export const worldToCell = (world) => ({
