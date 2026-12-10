@@ -54,8 +54,9 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
   context.lineJoin = "round";
 
   if (pose.prop === "ladder" || scene.ladderHeight) drawLadder(scene.ladderHeight ?? 80);
-  const climbOffset = pose.prop === "ladder" ? -pose.climbHeight - 4 : 0;
-  const onLadder = pose.prop === "ladder";
+  // on its ladder: climbing it, or working up there with a brush in hand
+  const onLadder = pose.prop === "ladder" || (scene.ladderHeight !== undefined && pose.climbHeight > 0);
+  const climbOffset = onLadder ? -pose.climbHeight - 4 : 0;
 
   // shadow on the ground
   if (!onLadder) {
@@ -71,7 +72,7 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
     context.rotate(-Math.PI / 2);
   }
 
-  const hip = { x: pose.prop === "ladder" ? -6 : 0, y: -unit.legLength - pose.hipLift + climbOffset };
+  const hip = { x: onLadder ? -6 : 0, y: -unit.legLength - pose.hipLift + climbOffset };
   const neck = fromAngle(hip, Math.PI + pose.bodyTilt, unit.bodyHeight);
   const shoulder = { x: lerp(hip.x, neck.x, 0.85), y: lerp(hip.y, neck.y, 0.85) };
 
