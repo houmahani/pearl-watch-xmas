@@ -9,6 +9,7 @@ import { BRAVO_POSES, finale, topTipCell } from "./finale.js";
 import { drawLeaningLadder, perchCell } from "./perch.js";
 import { elfScale } from "./updateElf.js";
 import { drawPlayingElf, drawSleepBubbles } from "./play.js";
+import { drawLappingElf } from "./treeLap.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -20,6 +21,11 @@ export function drawOneElf(elf, seconds) {
   const elfSeconds = seconds + elf.phase;
   const ground = groundScreenY();
   const react = { surprise: elf.surprise, reaction: elf.personality };
+  if (elf.idle?.name === "lap") {
+    drawLappingElf(elf, seconds, elfSeconds, ELF.scale, react);
+    ELF.scale = baseScale;
+    return;
+  }
   if (seconds < elf.callingUntil) {
     drawElf(elf.x, elf.y, "call", elfSeconds, react);
     drawSoundArcs(elf, seconds);

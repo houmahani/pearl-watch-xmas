@@ -8,7 +8,7 @@ export function triggerGasp(seconds) {
   lastGaspTime = seconds;
   for (const elf of crew) {
     elf.gaspStart = seconds + pseudoRandom(elf.index * 3.1 + seconds) * GASP.stagger;   // not all at once
-    elf.frozenUntil = elf.gaspStart + GASP.rise + GASP.hold;
+    elf.frozenUntil = Math.max(elf.frozenUntil, elf.gaspStart + GASP.rise + GASP.hold);   // an elf on a walk finishes it first
   }
 }
 

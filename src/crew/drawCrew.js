@@ -8,6 +8,7 @@ import { drawOneElf } from "./drawOneElf.js";
 import { updateIdles } from "./idles.js";
 import { drawTossedGrain } from "./play.js";
 import { drawOrbitRunner } from "./orbitRunner.js";
+import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 export function drawCrew(seconds, deltaSeconds) {
@@ -17,6 +18,7 @@ export function drawCrew(seconds, deltaSeconds) {
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
   updateIdles(seconds);
+  hideWalkerCard();
   if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);
   for (const elf of crew) {
     elf.surprise = gaspAmount(elf, seconds);
