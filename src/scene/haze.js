@@ -7,7 +7,7 @@ import { breath } from "./twinkle.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { hazeTexture } from "./hazeTexture.js";
 
-const FLOOR_EDGE_SOFTNESS = 0.01;   // world units over which the glow fades in above the ground line
+const FLOOR_EDGE_SOFTNESS = 0.035;   // world units over which the glow fades in above the ground line, into the tree's shadow
 import { cells, homeMask } from "../sand/grid.js";
 import { treeTurn } from "./treeTurn.js";
 import { TRUNK_WORLD_X, closenessToCentre, treePivotY } from "./sandDots.js";

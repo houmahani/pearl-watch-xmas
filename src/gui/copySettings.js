@@ -1,10 +1,11 @@
 import { SETTINGS } from "../config/settings.js";
-import { DOTS, FLOOR, VOLUME } from "../config/look.js";
+import { DOTS, VOLUME } from "../config/look.js";
 import { hit, slideChance } from "../sand/grid.js";
 import { centreWash, dotCrispness, dotJitter, dotSize, dotStrength, edgeTranslucency, volumeDepth } from "../scene/sandDots.js";
 import { paperFibres, paperGrain } from "../scene/paper.js";
 import { centreLight, edgeVeil, hazeSaturation, hazeStrength } from "../scene/haze.js";
 import { gui } from "./gui.js";
+import { shadowStrength } from "../scene/groundShadow.js";
 import { ELF } from "../config/elf.js";
 
 // gui/copySettings.js: copy every current value as text, to paste back into the code
@@ -19,7 +20,7 @@ export function collectSettings() {
     paintTime: SETTINGS.paintTime,
     elfScale: ELF.scale,
     dotSize: dotSize.value, scatter: dotJitter.value,
-    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, dotDarkness: dotStrength.value, treeShadow: FLOOR.shadow,
+    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, dotDarkness: dotStrength.value, treeShadow: shadowStrength.value,
   };
 }
 export const copiedText = { value: "" };

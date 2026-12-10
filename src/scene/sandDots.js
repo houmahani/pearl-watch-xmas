@@ -52,7 +52,7 @@ export const grainVariety = buildGrainVariety({ speckColour: speckPalette.elemen
 // never smaller than ~1.3 screen pixels: tinier dots blur into grey
 export const screenPixelsPerWorld = uniform(view.pixelsPerWorld);
 export const minimumDotWorld = uniform(DOTS.minPixels / view.pixelsPerWorld);
-export function fitMinimumDot() { eyeHeight.value = view.eyeY; screenPixelsPerWorld.value = view.pixelsPerWorld; minimumDotWorld.value = DOTS.minPixels / view.pixelsPerWorld; }
+export function fitMinimumDot() { screenPixelsPerWorld.value = view.pixelsPerWorld; minimumDotWorld.value = DOTS.minPixels / view.pixelsPerWorld; }
 export const coolEdge = computeCoolEdge(dotCellX, dotCellY);
 // measured dots keep their own size (diameter in fiftieths of a cell, in the shade bits)
 // the lower left is softly out of focus
@@ -78,12 +78,12 @@ export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOf
 export const treePivotY = WORLD.bottom + WORLD.height - treeShape.centreY / GRID.height * WORLD.height;
 // never below the floor
 export const dotWorldY = flatY.max(dotWorldSize.mul(0.5).add(WORLD.bottom));
-// a dot in front is pulled towards the eye's line, one behind pushed away from it, so at rest it lands on its spot in the reference: the outline stays, the depth shows as it moves
-export const eyeHeight = uniform(view.eyeY);
+// a dot in front is drawn a little smaller and lower, one behind a little bigger and higher, measured from the ground: at rest each lands on its spot in the reference,
+// and the whole base, front to back, stands on the ground line instead of floating above or sinking below it
 export const worldDepth = dotDepth.add(volumeOffset.y.add(hoverStir.z).mul(WORLD.width / GRID.width));
 export const towardsEye = float(1).sub(volumeOffset.z.mul(WORLD.width / GRID.width).div(CAMERA_DISTANCE));
 export const restX = flatX.mul(towardsEye);
-export const placedY = dotWorldY.sub(eyeHeight).mul(towardsEye).add(eyeHeight).max(dotWorldSize.mul(0.5).add(WORLD.bottom));
+export const placedY = dotWorldY.sub(WORLD.bottom).mul(towardsEye).add(WORLD.bottom).max(dotWorldSize.mul(0.5).add(WORLD.bottom));
 // the tree turns on its trunk as one real volume (fallen sand stays on the ground)
 export const TRUNK_WORLD_X = treeShape.centreX / GRID.width * WORLD.width - WORLD.width / 2;
 const turnAngle = select(isHeld, treeTurn, float(0));

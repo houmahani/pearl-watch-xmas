@@ -7,6 +7,7 @@ import { sandSheet } from "../scene/sandSheet.js";
 import { centreWash, dotCrispness, dotJitter, dotSize, dotStrength, edgeTranslucency, sandDots, volumeDepth } from "../scene/sandDots.js";
 import { paperFibres, paperGrain } from "../scene/paper.js";
 import { floorDistanceFade, floorSheet } from "../scene/floor.js";
+import { shadowStrength } from "../scene/groundShadow.js";
 import { centreLight, edgeVeil, hazeSaturation, hazeSheet, hazeStrength } from "../scene/haze.js";
 import { ELF } from "../config/elf.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
@@ -37,7 +38,7 @@ looks.add(hazeSaturation, "value", 0, 2.5, 0.01).name("glow colour richness");
 looks.add(dotCrispness, "value", 0, 1, 0.01).name("grain crispness");
 looks.add(paperGrain, "value", 0, 0.05, 0.001).name("paper grain");
 looks.add(paperFibres, "value", 0, 0.05, 0.001).name("paper fibres");
-looks.add(FLOOR, "shadow", 0, 0.6, 0.01).name("tree shadow");
+looks.add(shadowStrength, "value", 0, 2, 0.01).name("tree shadow");
 looks.add(floorSheet, "visible").name("floor");
 looks.add(floorDistanceFade, "value", 0, 1.5, 0.01).name("floor fade to horizon");
 

@@ -3,8 +3,12 @@ import { inCells } from "./grid.js";
 export const PALETTE = { paper: "#F6E8DC", ink: "#2F2823" };   // paper measured from the tree reference ("Sapin de Noël en pointillisme éthéré")
 // the paper is the air around the shape: halo (its warm light behind it, size in world units), dusk (towards the edges, from/to in halo sizes), mist (icy, low right)
 export const PAPER = { grain: 0.012, fibres: 0, halo: "#FBE3CD", haloWidth: 1.1, haloHeight: 1.0, haloStrength: 0, dusk: "#E9E1E8", duskFrom: 0.9, duskTo: 2.6, duskStrength: 0, mist: "#EAF0F4", mistStrength: 0 };
-// an abstract floor that recedes behind the elves, and the floating tree's soft shadow on it
-export const FLOOR = { show: false, tone: "#EEDDCE", horizonTone: "#F6E8DC", depth: 40, distanceFade: 0.35, shadow: 0, shadowColour: "#9C7C73", shadowWidth: 1.1, shadowDepth: 0.5 };   // depth in world units: far enough to reach the horizon   // how visible the paper texture is
+// an abstract floor that recedes behind the elves
+export const FLOOR = { show: false, tone: "#EEDDCE", horizonTone: "#F6E8DC", depth: 40, distanceFade: 0.35 };   // depth in world units: far enough to reach the horizon   // how visible the paper texture is
+// the tree's shadow on the ground (scene/groundShadow.js); widths and offsets in base half widths, heights in world units
+// contact: plum, a dense soft line where the base meets the ground, reaching a little up into the lowest dots; cast: cool slate-violet, trailing off to the right
+export const GROUND_SHADOW = { strength: 1, contact: 0.55, contactColour: "#5E4360", contactWidth: 0.42, below: 0.012, above: 0.05,
+  cast: 0.2, castColour: "#5B6690", castShift: 0.45, castLength: 0.4, castThickness: 0.008 };
 // each grain is drawn as its own round dot (sizes in cells)
 // edgePixels: width of a dot's soft edge in screen pixels at crispness 0 → 1 (dots stay clean discs at any size)
 // speckDepth: below 1 = darker dots; each dot keeps the reference's own spot, size and ink colour (tools/extractDots.py)

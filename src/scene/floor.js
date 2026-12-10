@@ -1,7 +1,6 @@
 import * as THREE from "three/webgpu";
-import { uniform, float, uv, pow, mix, smoothstep, color } from "three/tsl";
-import { GRID, WORLD } from "../config/grid.js";
-import { treeGeometry } from "../tree/treeGeometry.js";
+import { uniform, float, uv, mix, smoothstep, color } from "three/tsl";
+import { WORLD } from "../config/grid.js";
 import { FLOOR } from "../config/look.js";
 import { CAMERA_DISTANCE, scene } from "../render/renderer.js";
 
@@ -23,17 +22,3 @@ floorSheet.position.set(0, WORLD.bottom - 0.002, FLOOR_FRONT_Z - FLOOR.depth / 2
 floorSheet.renderOrder = -0.5;
 floorSheet.visible = FLOOR.show;
 scene.add(floorSheet);
-
-// the shadow: a soft warm oval under the tree; fainter and wider the higher the tree floats
-export const shadowStrength = uniform(FLOOR.shadow);
-export const shadowMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-export const shadowDistance = uv().sub(0.5).mul(2).length();       // 0 in the middle, 1 at the rim
-shadowMaterial.colorNode = color(FLOOR.shadowColour);
-shadowMaterial.opacityNode = pow(float(1).sub(smoothstep(float(0), float(1), shadowDistance)), float(1.8)).mul(shadowStrength);
-export const treeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
-treeShadow.rotation.x = -Math.PI / 2;
-export const treeWorldWidth = treeGeometry().width / GRID.width * WORLD.width;
-treeShadow.scale.set(treeWorldWidth * FLOOR.shadowWidth, treeWorldWidth * FLOOR.shadowDepth, 1);   // (scale.y is depth once it lies flat)
-treeShadow.position.set(0, WORLD.bottom - 0.001, 0);
-treeShadow.renderOrder = -0.4;
-scene.add(treeShadow);
