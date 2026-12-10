@@ -1,15 +1,13 @@
 import GUI from "lil-gui";
-import { coreLight, darkBias, faintestGrain } from "../scene/grainVariety.js";
 import { inCells, inGrains } from "../config/grid.js";
-import { STAR } from "../config/star.js";
 import { SETTINGS } from "../config/settings.js";
 import { DOTS, FLOOR, VOLUME } from "../config/look.js";
 import { hit, slideChance } from "../sand/grid.js";
 import { sandSheet } from "../scene/sandSheet.js";
-import { centreWash, dotCrispness, dotJitter, dotSize, dotSpread, dotStrength, edgeTranslucency, sandDots, speckTint, volumeDepth } from "../scene/sandDots.js";
+import { centreWash, dotCrispness, dotJitter, dotSize, dotStrength, edgeTranslucency, sandDots, volumeDepth } from "../scene/sandDots.js";
 import { paperFibres, paperGrain } from "../scene/paper.js";
 import { floorDistanceFade, floorSheet } from "../scene/floor.js";
-import { centreLight, edgeVeil, hazeSaturation, hazeSheet, hazeStrength, regionTint } from "../scene/haze.js";
+import { centreLight, edgeVeil, hazeSaturation, hazeSheet, hazeStrength } from "../scene/haze.js";
 import { ELF } from "../config/elf.js";
 import { rebuildStar } from "../star/rebuildStar.js";
 
@@ -26,7 +24,6 @@ gui.add(SETTINGS, "paintTime", 0.1, 2, 0.05).name("paint time (s)");
 export const looks = gui.addFolder("look");
 looks.add(DOTS, "show").name("round dots (off = old pixels)").onChange((on) => { sandDots.visible = on; sandSheet.visible = !on; });
 looks.add(dotSize, "value", 0.2, 2, 0.05).name("dot size");
-looks.add(dotSpread, "value", 0.5, 4, 0.05).name("big dots");
 looks.add(dotJitter, "value", 0, 2, 0.05).name("scatter");
 looks.add(volumeDepth, "value", 0, 0.6, 0.01).name("star thickness");
 looks.add(dotStrength, "value", 0.05, 1, 0.01).name("dot darkness");
@@ -37,12 +34,7 @@ looks.add(edgeVeil, "value", 0, 1, 0.01).name("glow at the edges");
 looks.add(centreWash, "value", 0, 1, 0.01).name("centre washes specks");
 looks.add(edgeTranslucency, "value", 0, 1, 0.01).name("edge specks opacity");
 looks.add(hazeSaturation, "value", 0, 2.5, 0.01).name("glow colour richness");
-looks.add(regionTint, "value", 0, 1, 0.01).name("glow: reference colours");
-looks.add(speckTint, "value", 0, 1, 0.01).name("specks: reference colours");
 looks.add(dotCrispness, "value", 0, 1, 0.01).name("grain crispness");
-looks.add(darkBias, "value", 0.3, 5, 0.05).name("fewer dark grains");
-looks.add(faintestGrain, "value", 0, 1, 0.01).name("faintest grain");
-looks.add(coreLight, "value", 0, 1.5, 0.01).name("core light");
 looks.add(paperGrain, "value", 0, 0.05, 0.001).name("paper grain");
 looks.add(paperFibres, "value", 0, 0.05, 0.001).name("paper fibres");
 looks.add(FLOOR, "shadow", 0, 0.6, 0.01).name("star shadow");
@@ -51,5 +43,3 @@ looks.add(floorDistanceFade, "value", 0, 1.5, 0.01).name("floor fade to horizon"
 
 gui.add(ELF, "scale", 0.6, 5, 0.05).name("elf size");
 
-looks.add(STAR, "centreBoost", 0, 5, 0.1).name("centre density (rebuilds)").onFinishChange(rebuildStar);
-looks.add(STAR, "densityGain", 0.3, 2, 0.05).name("overall density (rebuilds)").onFinishChange(rebuildStar);

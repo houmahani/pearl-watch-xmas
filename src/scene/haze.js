@@ -1,9 +1,7 @@
 import * as THREE from "three/webgpu";
 import { Fn, If, instanceIndex, uniform, uint, int, float, vec2, vec3, vec4, uvec2, uv, pow, texture, textureStore, mix, color, select, Loop, smoothstep, positionWorld } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
-import { COOL_EDGE, CORE_LIGHT, HAZE, REGION_COLOURS } from "../config/look.js";
-import { computeRegionColour } from "./regionColour.js";
-import { SHAPE } from "../config/shapes.js";
+import { COOL_EDGE, CORE_LIGHT, HAZE } from "../config/look.js";
 import { scene } from "../render/renderer.js";
 import { breath } from "./twinkle.js";
 import { computeCoolEdge } from "./coolEdge.js";
@@ -53,10 +51,8 @@ export const centreLight = uniform(HAZE.centreLight);
 export const edgeVeil = uniform(HAZE.edgeVeil);
 export const lightCore = pow(hazeCloseness, float(2.5));                  // 1 at the centre, gone halfway out
 export const richHaze = mix(vec3(hazeGrey), hazeSample.rgb, hazeSaturation);  // above 1 = richer colours
-export const regionTint = uniform(SHAPE.regionTint);
-export const tintedHaze = mix(richHaze, computeRegionColour(hazeCell.x, hazeCell.y, REGION_COLOURS.glow), regionTint);
 // the core's light: vivid gold, almost white at its heart
-hazeMaterial.colorNode = mix(mix(mix(tintedHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(HAZE.coreGold)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)).mul(HAZE.coreWhite));
+hazeMaterial.colorNode = mix(mix(mix(richHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(HAZE.coreGold)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)).mul(HAZE.coreWhite));
 // strength: a thin veil at the edges, the slider's value in the body, full light at the centre
 export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1)).add(lightCore.mul(centreLight).mul(breath)).min(1);
 // cut at the floor: the glow never shows below the ground line

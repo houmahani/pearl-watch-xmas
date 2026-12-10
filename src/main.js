@@ -2,13 +2,11 @@ import "./styles/main.scss";
 // every module, in the order the scene is built
 
 import "./config/grid.js";
-import "./config/star.js";
 import "./star/starGeometry.js";
 import "./config/settings.js";
 import "./config/look.js";
 import "./star/starShape.js";
 import "./star/speckPalette.js";
-import "./star/styleDensity.js";
 import "./star/buildStarGrid.js";
 import "./render/renderer.js";
 import "./sand/grid.js";
@@ -50,7 +48,6 @@ import "./crew/play.js";
 import "./crew/drawCrew.js";
 import "./gui/copySettings.js";
 import "./star/rebuildStar.js";
-import "./input/shapeSwitch.js";
 
 import * as THREE from "three/webgpu";
 import { GRID } from "./config/grid.js";

@@ -5,9 +5,9 @@ import { cellToScreen } from "../world/screenMapping.js";
 import { CORE_PERSONALITIES } from "./personalities.js";
 import { starGeometry } from "../star/starGeometry.js";
 
-import { SHAPE } from "../config/shapes.js";
+import { TREE } from "../config/tree.js";
 
-const HOME_SPOTS = SHAPE.homeSpots;   // where the crew lives (see config/shapes.js)
+const HOME_SPOTS = TREE.homeSpots;   // where the crew lives (see config/tree.js)
 
 export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before working without sand
 export function createElf(elfIndex, extra = {}) { return {

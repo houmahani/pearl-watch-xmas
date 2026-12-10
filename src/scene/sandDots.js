@@ -1,11 +1,9 @@
 import * as THREE from "three/webgpu";
 import { view } from "../world/view.js";
-import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, fract, pow, mix, smoothstep, color, select } from "three/tsl";
+import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
 import { starGeometry } from "../star/starGeometry.js";
-import { COOL_EDGE, DOTS, HAZE, MAGIC, REGION_COLOURS, VOLUME } from "../config/look.js";
-import { computeRegionColour } from "./regionColour.js";
-import { SHAPE } from "../config/shapes.js";
+import { COOL_EDGE, DOTS, HAZE, MAGIC, VOLUME } from "../config/look.js";
 import { buildGrainVariety } from "./grainVariety.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { computeHoverStir } from "./hoverStir.js";
@@ -22,7 +20,6 @@ import { isEmpty } from "../sand/stepSand.js";
 import { sandSheet } from "./sandSheet.js";
 
 export const dotSize = uniform(DOTS.size);
-export const dotSpread = uniform(DOTS.sizeSpread);
 export const dotJitter = uniform(DOTS.jitter);
 export const thicknessField = instancedArray(buildThickness(), "float");
 export const volumeDepth = uniform(VOLUME.depth);
@@ -34,8 +31,6 @@ export const dotCellIndex = instanceIndex.mod(uint(cellCount));       // which g
 export const dotLayer = float(instanceIndex.div(uint(cellCount)));     // which of the grain's dots it is
 export const dotCell = cells.element(dotCellIndex);
 export const dotShade = float(dotCell.shiftRight(uint(8)).bitAnd(uint(255))).div(255);
-// size comes from the grain's own shade (plus its layer), so it travels with the grain when it falls
-export const sizeRoll = fract(dotShade.mul(7.31).add(dotLayer.mul(0.37)));
 // thick parts of the star show more dots per grain (more matter), thin parts and fallen sand show one
 export const extraDots = uniform(VOLUME.dotsPerGrain - 1);
 export const thicknessHere = thicknessField.element(dotCellIndex);
@@ -44,19 +39,16 @@ export const layerHidden = dotLayer.greaterThanEqual(visibleLayers);
 // a small fixed offset per dot breaks the grid
 export const jitterX = hash(instanceIndex).sub(0.5).mul(dotJitter);
 export const jitterY = hash(instanceIndex.add(uint(99991))).sub(0.5).mul(dotJitter);
-// measured dots sit at their exact spot in the cell (high 4 bits across, low 4 bits down), the others at its centre
+// each dot sits at its exact spot in the cell (high 4 bits across, low 4 bits down)
 export const dotSpot = dotCell.shiftRight(uint(24));
-export const spotX = SHAPE.dotsFromImage ? float(dotSpot.shiftRight(uint(4)).bitAnd(uint(15))).div(15) : float(0.5);
-export const spotY = SHAPE.dotsFromImage ? float(dotSpot.bitAnd(uint(15))).div(15) : float(0.5);
+export const spotX = float(dotSpot.shiftRight(uint(4)).bitAnd(uint(15))).div(15);
+export const spotY = float(dotSpot.bitAnd(uint(15))).div(15);
 export const dotCellX = float(dotCellIndex.mod(uint(GRID.width))).add(spotX).add(jitterX);
 export const dotCellY = float(dotCellIndex.div(uint(GRID.width))).add(spotY).add(jitterY);
 // each grain carries its colour index (bits 16–23), so it keeps its colour when it falls
 export const speckPalette = instancedArray(SPECK_PALETTE, "vec4");
 export const dotColourIndex = dotCell.shiftRight(uint(16)).bitAnd(uint(SPECK_PALETTE.length / 4 - 1));
-// the grain's own speck colour, pulled towards the reference's colour for where it is
-export const speckTint = uniform(SHAPE.speckTint);
-export const tintedSpeck = mix(speckPalette.element(dotColourIndex).xyz, computeRegionColour(dotCellX, dotCellY, REGION_COLOURS.specks), speckTint);
-export const grainVariety = buildGrainVariety({ shade: dotShade, layer: dotLayer, cellX: dotCellX, cellY: dotCellY, speckColour: tintedSpeck, sizeRoll, glintRoll: hash(dotCellIndex.add(uint(4242))) });
+export const grainVariety = buildGrainVariety({ speckColour: speckPalette.element(dotColourIndex).xyz, glintRoll: hash(dotCellIndex.add(uint(4242))) });
 // never smaller than ~1.3 screen pixels: tinier dots blur into grey
 export const screenPixelsPerWorld = uniform(view.pixelsPerWorld);
 export const minimumDotWorld = uniform(DOTS.minPixels / view.pixelsPerWorld);
@@ -66,7 +58,7 @@ export const coolEdge = computeCoolEdge(dotCellX, dotCellY);
 // the lower left is softly out of focus
 export const softFocus = computeSoftFocus(dotCellX, dotCellY);
 export const dotWorldSize = select(isEmpty(dotCell).or(layerHidden), float(0),
-  (SHAPE.dotsFromImage ? dotShade.mul(5.1).mul(dotSize) : dotSize.mul(mix(float(0.5), dotSpread, pow(sizeRoll, float(3)))).mul(grainVariety.sizeScale)).mul(WORLD.width / GRID.width).max(minimumDotWorld).mul(coolEdge.mul(COOL_EDGE.blur).add(1)).mul(softFocus.mul(MAGIC.focusBlur).add(1)));
+  dotShade.mul(5.1).mul(dotSize).mul(WORLD.width / GRID.width).max(minimumDotWorld).mul(coolEdge.mul(COOL_EDGE.blur).add(1)).mul(softFocus.mul(MAGIC.focusBlur).add(1)));
 export const isHeld = dotCell.bitAnd(uint(3)).equal(uint(CELL.held));
 // depth: somewhere between the front and the back surface of the star at this spot
 export const depthRoll = hash(instanceIndex.add(uint(31337))).mul(2).sub(1);
@@ -117,7 +109,7 @@ dotMaterial.colorNode = mix(mix(mix(grainVariety.colour, color(COOL_EDGE.dots), 
 // the cool edge, the soft lower left and the back of the tree are out of focus
 export const edgeWidth = mix(float(DOTS.edgePixels[0]), float(DOTS.edgePixels[1]), dotCrispness).div(dotLife.y).max(dotPlace.x.mul(0.45)).max(dotPlace.y.mul(0.45)).max(dotPlace.z.mul(MAGIC.backBlur * 0.45)).min(0.45);
 dotMaterial.opacityNode = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), float(0.5), distanceFromDotCentre))   // edges in rising order: reversed smoothstep is undefined in WGSL
-  .mul(grainVariety.opacity).mul(dotStrength).mul(dotLife.x).mul(float(1).sub(dotPlace.x.mul(COOL_EDGE.fade))).mul(float(1).sub(dotPlace.y.mul(MAGIC.focusFade))).mul(float(1).sub(dotPlace.z.mul(MAGIC.backFade))).mul(dotLife.z).mul(float(1).sub(dotCentreLight.mul(centreWash).mul(0.5)));
+  .mul(dotStrength).mul(dotLife.x).mul(float(1).sub(dotPlace.x.mul(COOL_EDGE.fade))).mul(float(1).sub(dotPlace.y.mul(MAGIC.focusFade))).mul(float(1).sub(dotPlace.z.mul(MAGIC.backFade))).mul(dotLife.z).mul(float(1).sub(dotCentreLight.mul(centreWash).mul(0.5)));
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;
