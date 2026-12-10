@@ -2,10 +2,11 @@ import { GRID } from "../config/grid.js";
 import { TILES } from "../senses/senseMaps.js";
 import { damagedTiles } from "../senses/damagedTiles.js";
 import { pseudoRandom } from "../helpers/math.js";
-import { screenXToCell } from "../world/screenMapping.js";
+import { cellToScreen, screenXToCell } from "../world/screenMapping.js";
 import { isClaimedByAnother } from "./claims.js";
 import { measureSandDistances } from "./sandDistances.js";
 import { traitsOf } from "./personalities.js";
+import { ladderNear } from "./ladders.js";
 
 const CONTINUITY_RADIUS = 60;   // cells: a gap this close to the last one counts as "the same job"
 const TIE_BREAK = 0.05;         // a little taste of its own, so two elves alike don't always want the same spot
@@ -23,6 +24,7 @@ function feelingsAbout(tile, elf, elfColumn, sandDistances, largestPatch) {
     crowd: Math.min(1, tile.busy),
     danger: Math.min(1, tile.danger),
     continuity: Math.max(0, 1 - sinceLast / CONTINUITY_RADIUS),
+    ladder: ladderNear(cellToScreen(tile.cellX, GRID.height).x) ? 1 : 0,
   };
 }
 export function scoreOf(feelings, weights) {

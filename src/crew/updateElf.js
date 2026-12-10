@@ -8,6 +8,7 @@ import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
+import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
 import { senseTotal } from "../senses/senses.js";
@@ -19,7 +20,8 @@ import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
-export const LADDER_TOP_GAP = 30;   // px between the top of the ladder and the gap it reaches
+export const LADDER_TOP_GAP = 30;
+export const WAIT_BESIDE_LADDER = 50;   // px from the ladder where the next elf waits its turn   // px between the top of the ladder and the gap it reaches
 
 export const LEFTOVER_WORTH_A_TRIP = inGrains(15);   // grains: fewer than this left in the bowl and it fetches more sand first (unless there is no other sand)
 export const REST_TASKS = new Set(["rest", "toPerch", "climbPerch", "perched"]);
@@ -119,10 +121,13 @@ export function updateElf(elf, deltaSeconds) {
       const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);
       elf.onLadder = groundScreenY() - holeScreen.y > reach;
       elf.climb = 0;
-      if (elf.onLadder) elf.task = "climbUp";
+      if (elf.onLadder) startLadder(elf, holeScreen.y);
       else if (elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
       else { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
     }
+  } else if (elf.task === "waitLadder") {
+    // its turn: walk to the ladder's foot and climb
+    if (!elf.waitingFor.user && walkTowards(elf, elf.waitingFor.x, deltaSeconds)) startLadder(elf, holeScreen.y);
   } else if (elf.task === "climbUp") {
     const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
     elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, elfScale(elf)) * deltaSeconds / elfScale(elf));
@@ -146,10 +151,21 @@ export function updateElf(elf, deltaSeconds) {
   } else if (elf.task === "climbDown") {
     const slideBoost = traitsOf(elf).slides ? 3 : 1;   // the eager one slides down
     elf.climb = Math.max(0, elf.climb - inPixels(SETTINGS.climbSpeed) * 1.5 * slideBoost * elf.speed * deltaSeconds / elfScale(elf));
-    if (elf.climb <= 0) { elf.task = "rest"; stopAskingForHolder(elf); admireIfPerfectionist(elf); }
+    if (elf.climb <= 0) { elf.task = "rest"; leaveLadder(elf, clock.elapsedTime); stopAskingForHolder(elf); admireIfPerfectionist(elf); }
   }
 }
 
+// Climb the ladder already standing here, put up a new one, or wait in line beside the one in use.
+function startLadder(elf, topScreenY) {
+  const outcome = takeLadder(elf, topScreenY, elfScale(elf));
+  if (outcome === "climb") { elf.task = "climbUp"; elf.climb = 0; return; }
+  elf.waitingFor = ladderNear(elf.x);
+  elf.task = "waitLadder";
+  // in line on the side where nobody is holding the ladder
+  const holder = elf.waitingFor.user?.helpedBy;
+  const side = holder ? -Math.sign(holder.x - elf.waitingFor.x) || 1 : Math.sign(elf.x - elf.waitingFor.x) || 1;
+  elf.x = elf.waitingFor.x + side * inPixels(WAIT_BESIDE_LADDER);
+}
 // the perfectionist steps back to look at the work before the next job
 export function admireIfPerfectionist(elf) {
   if (!traitsOf(elf).admires) return;

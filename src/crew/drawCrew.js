@@ -8,6 +8,7 @@ import { drawOneElf } from "./drawOneElf.js";
 import { updateIdles } from "./idles.js";
 import { drawTossedGrain } from "./play.js";
 import { drawTossedSand } from "./drawTossedSand.js";
+import { drawLadders, foldIdleLadders } from "./ladders.js";
 import { drawOrbitRunner } from "./orbitRunner.js";
 import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
@@ -21,6 +22,8 @@ export function drawCrew(seconds, deltaSeconds) {
   updateIdles(seconds);
   hideWalkerCard();
   if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);
+  foldIdleLadders(seconds, crew);
+  drawLadders();
   for (const elf of crew) {
     elf.surprise = gaspAmount(elf, seconds);
     drawOneElf(elf, seconds);

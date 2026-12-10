@@ -7,6 +7,8 @@ export const TEAMWORK = {
   heldClimbBoost: 1.4,      // climbing a held ladder: faster
   unheldClimbSlowdown: 0.75,// climbing a tall ladder nobody holds: slower, careful
   grainsPerWorker: inGrains(80), // missing grains for each elf that gets up (a small fall: just one)
+  ladderShareDistance: 110, // px: a gap this close to a standing ladder is reached from it
+  ladderLinger: 4,          // seconds a free ladder stays up before it's taken away
   relayDistance: 110,       // cells between the gap and the nearest sand before it's worth asking for a carrier
   tossTime: 1.0,            // seconds the carrier takes to toss the bowl up
   tossRelease: 0.35,        // seconds into the toss when the grains leave its hands

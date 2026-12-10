@@ -6,7 +6,7 @@ import { CREW_STATE_BUSY } from "./claims.js";
 import { traitsOf } from "./personalities.js";
 
 // the words for each reason, said as the elf would think it
-const REASON_WORDS = { size: "a big hole", height: "high up", distance: "far away", crowd: "the others", danger: "the hand", continuity: "my last job" };
+const REASON_WORDS = { size: "a big hole", height: "high up", distance: "far away", crowd: "the others", danger: "the hand", continuity: "my last job", ladder: "a ladder already up" };
 const DASH = [3, 4];
 const LABEL_FONT = "11px ui-monospace, monospace";
 const LABEL_LIFT = 8;   // px above the target

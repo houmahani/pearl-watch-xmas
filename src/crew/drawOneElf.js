@@ -78,12 +78,15 @@ export function drawOneElf(elf, seconds) {
   else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
   else if (GATHER_TASKS.has(elf.task)) {
     drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: gatherLadderHeight(elf, ELF.scale), prop: "ladder", ...react });
+  } else if (elf.task === "waitLadder") {
+    ELF.facing = Math.sign(elf.waitingFor.x - elf.x) || 1;
+    drawElf(elf.x, elf.y, "idle", elfSeconds, react);   // waiting its turn, looking at the ladder
   } else if (elf.task === "waitSand") {
-    drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, prop: "ladder", ...react });   // still, on its rung
+    drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: "ladder", ...react });   // still, on its rung
   } else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
     drawElf(elf.x, ground, elf.task === "paint" ? "paint" : sliding ? "slide" : "climb", elfSeconds,
-      { climbHeight: elf.climb, ladderHeight, prop: elf.task === "paint" ? "brush" : "ladder", ...react });
+      { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: elf.task === "paint" ? "brush" : "ladder", ...react });
   } else {
     const atHome = Math.abs(elf.x - elf.home) < 2;
     if (elf.task === "rest" && atHome && calmTime > REST_DELAY) drawPlayingElf(elf, elfSeconds, seconds);

@@ -53,7 +53,7 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
   context.lineCap = "round";
   context.lineJoin = "round";
 
-  if (pose.prop === "ladder" || scene.ladderHeight) drawLadder(scene.ladderHeight ?? 80);
+  if ((pose.prop === "ladder" || scene.ladderHeight) && !scene.ladderStandsAlone) drawLadder(scene.ladderHeight ?? 80);   // a shared ladder is drawn on its own
   // on its ladder: climbing it, or working up there with a brush in hand
   const onLadder = pose.prop === "ladder" || (scene.ladderHeight !== undefined && pose.climbHeight > 0);
   const climbOffset = onLadder ? -pose.climbHeight - 4 : 0;
