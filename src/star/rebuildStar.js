@@ -1,5 +1,5 @@
 import { buildStarGrid } from "./buildStarGrid.js";
-import { cells, homeColours, starMask } from "../sand/grid.js";
+import { cells, homeLooks, starMask } from "../sand/grid.js";
 import { holes } from "../crew/holes.js";
 
 export function rebuildStar() {
@@ -8,8 +8,8 @@ export function rebuildStar() {
   cells.value.needsUpdate = true;
   starMask.value.array.set(freshStar.starMask);
   starMask.value.needsUpdate = true;
-  homeColours.value.array.set(freshStar.homeColours);
-  homeColours.value.needsUpdate = true;
+  homeLooks.value.array.set(freshStar.homeLooks);
+  homeLooks.value.needsUpdate = true;
   holes.length = 0;
 }
 document.getElementById("rebuild").addEventListener("click", rebuildStar);

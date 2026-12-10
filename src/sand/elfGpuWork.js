@@ -1,8 +1,8 @@
-import { Fn, If, instanceIndex, uniform, uint, float, vec2, hash, time, atomicAdd, atomicSub, atomicStore, atomicLoad } from "three/tsl";
+import { Fn, If, instanceIndex, uniform, uint, float, vec2, atomicAdd, atomicSub, atomicStore, atomicLoad } from "three/tsl";
 import { CELL, GRID, inGrains } from "../config/grid.js";
 import { SETTINGS } from "../config/settings.js";
 import { renderer } from "../render/renderer.js";
-import { cellCount, cells, counters, homeColours, starMask } from "./grid.js";
+import { cellCount, cells, counters, homeLooks, starMask } from "./grid.js";
 
 // Scooping and placing each have their own values, so they can never use each other's.
 export const scoopWork = { cellX: uniform(0), radius: uniform(SETTINGS.scoopRadius), budget: uniform(SETTINGS.bowlSize), bowl: uniform(3, "uint") };
@@ -38,8 +38,7 @@ export const placeGrains = Fn(() => {
   If(isStarCell.and(cell.equal(uint(CELL.empty))), () => {
     const ticket = atomicAdd(counters.element(2), uint(1));
     If(ticket.lessThan(atomicLoad(counters.element(placeWork.bowl))), () => {
-      const shade = hash(instanceIndex.add(time.mul(331).toUint())).mul(255).toUint();
-      cell.assign(uint(CELL.held).bitOr(shade.shiftLeft(uint(8))).bitOr(homeColours.element(instanceIndex).shiftLeft(uint(16))));
+      cell.assign(uint(CELL.held).bitOr(homeLooks.element(instanceIndex)));   // the grain that was here: same size, colour and spot
       atomicSub(counters.element(0), uint(1));
     });
   });
