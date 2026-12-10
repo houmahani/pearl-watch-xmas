@@ -20,6 +20,15 @@ function mainReason(choice, weights) {
   }
   return `${best.pull >= 0 ? "for" : "despite"} ${REASON_WORDS[best.reason]}`;
 }
+// a helper: a dotted line to the elf it helps
+function drawHelpLine(elf) {
+  const climber = elf.request.from;
+  context.beginPath();
+  context.moveTo(elf.x, elf.y);
+  context.lineTo(climber.x, climber.y);
+  context.stroke();
+  context.fillText(`${elf.personality}: holding ${climber.personality}'s ladder`, elf.x, elf.y + LABEL_LIFT * 2);
+}
 // with the senses view: a dotted line from each working elf to the gap it chose, and why.
 export function drawIntentions() {
   context.strokeStyle = PUPPET_PALETTE.ink;
@@ -27,6 +36,7 @@ export function drawIntentions() {
   context.font = LABEL_FONT;
   context.setLineDash(DASH);
   for (const elf of crew) {
+    if (elf.request) { drawHelpLine(elf); continue; }
     if (!CREW_STATE_BUSY.has(elf.task) || !elf.hole || !elf.choice) continue;
     const target = cellToScreen(elf.hole.x, elf.hole.y);
     context.beginPath();

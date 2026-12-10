@@ -70,7 +70,8 @@ export function drawOneElf(elf, seconds) {
     drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: perchLadderHeight, prop: "ladder", ...react });
   } else if (elf.task === "toPerch") {
     drawElf(elf.x, elf.y, "walk", elfSeconds, react);
-  } else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
+  } else if (elf.task === "holding") drawElf(elf.x, elf.y, "hold", elfSeconds, react);
+  else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
   else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
     drawElf(elf.x, ground, elf.task === "paint" ? "paint" : sliding ? "slide" : "climb", elfSeconds,

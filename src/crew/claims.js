@@ -3,7 +3,7 @@ import { SETTINGS } from "../config/settings.js";
 import { columnSnapshot } from "./senseSand.js";
 import { crew } from "./crew.js";
 
-export const CREW_STATE_BUSY = new Set(["toPile", "toTree", "climbUp", "paint", "climbDown", "finaleWalk", "finaleClimb", "finalePlace"]);
+export const CREW_STATE_BUSY = new Set(["toPile", "toTree", "climbUp", "paint", "climbDown", "toHold", "holding", "finaleWalk", "finaleClimb", "finalePlace"]);
 export function isClaimedByAnother(column, self) {
   return crew.some((other) => other !== self && CREW_STATE_BUSY.has(other.task) && other.hole
     && Math.abs(other.hole.x - column) < SETTINGS.claimSpacing);

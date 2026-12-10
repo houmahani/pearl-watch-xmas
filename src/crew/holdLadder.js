@@ -1,0 +1,43 @@
+import { TEAMWORK } from "../config/teamwork.js";
+import { pseudoRandom } from "../helpers/math.js";
+import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
+import { closeRequestsFrom, openRequests, postRequest } from "./board.js";
+import { traitsOf } from "./personalities.js";
+
+const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown"]);
+const ladderHeightOf = (elf, scale) => (groundScreenY() - cellToScreen(elf.hole.x, elf.hole.y).y) / scale;
+
+// On its way to a high gap, the elf asks for someone to hold its ladder.
+export function askForHolderIfHigh(elf, scale) {
+  if (elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight) postRequest("holdLadder", elf);
+}
+export function stopAskingForHolder(elf) { closeRequestsFrom(elf); elf.helpedBy = null; }
+
+// A free elf takes a request if it is willing (its own stable mood about this one) and it is the closest willing one.
+export function answerHoldRequest(elf) {
+  for (const request of openRequests("holdLadder")) {
+    const willing = pseudoRandom(elf.index * 131 + request.from.index * 17 + Math.floor(request.from.hole.x)) < traitsOf(elf).helpful;
+    if (!willing) continue;
+    request.takenBy = elf;
+    elf.request = request;
+    elf.task = "toHold";
+    return true;
+  }
+  return false;
+}
+export const holderOf = (climber) => climber.helpedBy && climber.helpedBy.task === "holding" ? climber.helpedBy : null;
+
+// Walk to the ladder's foot, then hold it until the climber is down.
+export function updateHolder(elf, walkTowards, deltaSeconds, scale) {
+  const climber = elf.request?.from;
+  if (!climber || !LADDER_TASKS.has(climber.task)) { if (climber) climber.helpedBy = null; elf.request = null; elf.task = "rest"; return; }
+  const side = Math.sign(elf.x - climber.x) || 1;
+  const footX = climber.x + side * TEAMWORK.holdGap * scale;
+  if (elf.task === "toHold" && walkTowards(elf, footX, deltaSeconds)) { elf.task = "holding"; climber.helpedBy = elf; }
+  if (elf.task === "holding") { elf.x = footX; elf.facing = -side; }
+}
+// How fast the climber goes: faster when held, careful on a tall ladder alone.
+export function climbPace(elf, scale) {
+  if (holderOf(elf)) return TEAMWORK.heldClimbBoost;
+  return elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight ? TEAMWORK.unheldClimbSlowdown : 1;
+}

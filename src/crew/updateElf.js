@@ -8,6 +8,7 @@ import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
+import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
 import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
@@ -41,7 +42,9 @@ export function updateElf(elf, deltaSeconds) {
       return;
     }
   }
+  if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
+    if (answerHoldRequest(elf)) return;
     if (sensingIsLive()) {
       if (totalMissing() > DONE_THRESHOLD) {
         const gap = chooseGap(elf);
@@ -86,6 +89,7 @@ export function updateElf(elf, deltaSeconds) {
       scoopJobs.push({ column: elf.pileColumn, elfIndex: elf.index });
       elf.carrying = SETTINGS.bowlSize;   // only used to choose the "carry" pose
       elf.task = "toTree";
+      askForHolderIfHigh(elf, elfScale(elf));
     }
   } else if (elf.task === "toTree") {
     if (walkTowards(elf, holeScreen.x, deltaSeconds)) {
@@ -98,7 +102,7 @@ export function updateElf(elf, deltaSeconds) {
     }
   } else if (elf.task === "climbUp") {
     const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
-    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * deltaSeconds / elfScale(elf));
+    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, elfScale(elf)) * deltaSeconds / elfScale(elf));
     if (elf.climb >= ladderTop) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
   } else if (elf.task === "paint") {
     elf.timer -= deltaSeconds;
@@ -111,12 +115,13 @@ export function updateElf(elf, deltaSeconds) {
       }
       elf.carrying = 0;
       elf.task = elf.onLadder ? "climbDown" : "rest";
+      if (!elf.onLadder) stopAskingForHolder(elf);
       if (!elf.onLadder) admireIfPerfectionist(elf);
     }
   } else if (elf.task === "climbDown") {
     const slideBoost = traitsOf(elf).slides ? 3 : 1;   // the eager one slides down
     elf.climb = Math.max(0, elf.climb - inPixels(SETTINGS.climbSpeed) * 1.5 * slideBoost * elf.speed * deltaSeconds / elfScale(elf));
-    if (elf.climb <= 0) { elf.task = "rest"; admireIfPerfectionist(elf); }
+    if (elf.climb <= 0) { elf.task = "rest"; stopAskingForHolder(elf); admireIfPerfectionist(elf); }
   }
 }
 

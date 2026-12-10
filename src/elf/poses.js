@@ -40,6 +40,17 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.hatSway = brushing * 0.08;
     pose.prop = "brush";
   }
+  if (poseName === "hold") {
+    // both hands on the ladder's rails, legs braced, looking up at the climber
+    const effort = Math.sin(seconds * 9);
+    pose.bodyTilt = toRadians(10);
+    pose.headTilt = toRadians(-22);
+    pose.frontLeg = [toRadians(20), toRadians(10)];
+    pose.backLeg = [toRadians(-24), toRadians(6)];
+    pose.frontArm = [toRadians(96 + effort * 2), toRadians(-18)];
+    pose.backArm = [toRadians(84 + effort * 2), toRadians(-12)];
+    pose.hipLift = effort * 0.3;
+  }
   if (poseName === "climb") {
     const reach = Math.sin(step * 0.5);
     pose.climbHeight = (seconds * 5) % 30;
