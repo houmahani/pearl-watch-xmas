@@ -62,7 +62,9 @@ export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1
 // cut at the floor: the glow never shows below the ground line
 export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + FLOOR_EDGE_SOFTNESS), positionWorld.y);
 // tight to the shape: the glow's soft outer edge is pulled in, so no coloured veil around it
-hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(presenceHere).mul(hazeAmount).mul(aboveFloor);
+// the cool edge's icy mist, almost snow white, shows even where the glow's edges are dimmed
+export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
+hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(0, WORLD.bottom + WORLD.height / 2 - starPivotY, 0);   // so it turns around the star's centre
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);

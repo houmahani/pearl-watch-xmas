@@ -33,7 +33,7 @@ shadowMaterial.opacityNode = pow(float(1).sub(smoothstep(float(0), float(1), sha
 export const starShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
 starShadow.rotation.x = -Math.PI / 2;
 export const starWorldWidth = starGeometry().width / GRID.width * WORLD.width;
-starShadow.scale.set(starWorldWidth * 1.1, starWorldWidth * 0.5, 1);   // (scale.y is depth once it lies flat)
+starShadow.scale.set(starWorldWidth * FLOOR.shadowWidth, starWorldWidth * FLOOR.shadowDepth, 1);   // (scale.y is depth once it lies flat)
 starShadow.position.set(0, WORLD.bottom - 0.001, 0);
 starShadow.renderOrder = -0.4;
 scene.add(starShadow);

@@ -16,13 +16,15 @@ export const SHAPES = {
     core: { x: 0.49, y: 0.6 }, topTip: { x: 0.5, y: 0 }, perch: { x: 0.69, y: 0.47 },
     look: {
       // the reference's own dots, each at its exact spot, size and ink colour (tools/extractDots.py), on its own wash; tuned by eye in the panel
-      DOTS: { size: 1, sizeSpread: 2.75, jitter: 0, darkBias: 1.5, minPixels: 1.1, crispness: 1, minOpacity: 1, speckDepth: 1, depthFade: 0 },
+      DOTS: { size: 0.9, sizeSpread: 2.75, jitter: 0, darkBias: 1.5, minPixels: 1.1, crispness: 0.85, minOpacity: 1, speckDepth: 1, depthFade: 0 },
       HAZE: { strength: 2, centreLight: 0, edgeVeil: 0.03, saturation: 1, edgeTightness: 1.6, coreGold: 0, coreWhite: 0 },   // the reference's own wash (dots lifted out): it keeps each tier's shape
-      VOLUME: { dotStrength: 1, dotsPerGrain: 1, depth: 0 },   // no scatter, no depth: every dot stays on its spot in the reference, so the tiers keep their outline
+      VOLUME: { dotStrength: 1, dotsPerGrain: 1, depth: 0 },   // the tree's roundness is MAGIC.coneDepth (scene/magic.js)
       CORE_LIGHT: { strength: 0.76 },
-      PAPER: { grain: 0.016, fibres: 0.014 },
-      FLOOR: { shadow: 0.16, distanceFade: 0.65 },
-      COOL_EDGE: { strength: 1 },   // the blue, blurred lower right of the reference
+      PAPER: { grain: 0.012, fibres: 0 },   // one plain colour, no streaks: the tree carries all the colour
+      FLOOR: { show: false, shadow: 0 },   // no floor band, no shadow: the tree stands in one plain colour
+      COOL_EDGE: { strength: 1, mist: "#F4F7FB", mistLift: 0.35 },   // the blue, blurred lower right of the reference, on an almost snow-white icy mist
+      ALIVE: { twinkleShare: 0.012, twinkleSpeed: 0.7, twinkleSharpness: 30, glint: "#F6F9FF", glintStrength: 0.9 },   // rare, brief snow-white glints
+      MAGIC: { floatCells: 0.2, floatSpeed: 0.22, breezeCells: 0.9, breezeSeconds: 13, coneDepth: 0.8, swingAngle: 0.07, swingSeconds: 30, stirCells: 7, stirLiftCells: 50, shimmer: 0.2, lightShare: 0.004, gazeDepth: 0.05, exhaleShare: 0.03, currentCells: 0.8, backFade: 0.15, backBlur: 0.3, focusStrength: 1, focusBlur: 0.7, focusFade: 0.55, focusFrom: 0.1 },
       // evenSpacing: on the branches the reference's dots sit ~2 cells (~5 px) apart, evenly, almost a pattern; wider apart where it is sparse
       STAR: { densityGain: 8, centreBoost: 0.4, densityContrast: 1, evenSpacing: { minCells: 1.6, maxCells: 6 } },
     },

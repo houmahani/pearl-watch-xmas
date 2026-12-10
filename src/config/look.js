@@ -2,9 +2,10 @@ import { inCells } from "./grid.js";
 import { SHAPE } from "./shapes.js";
 
 export const PALETTE = { paper: "#F6E8DC", ink: "#2F2823" };   // paper measured from the tree reference ("Sapin de Noël en pointillisme éthéré")
-export const PAPER = { grain: 0.012, fibres: 0, ...SHAPE.look.PAPER };
+// the paper is the air around the shape: halo (its warm light behind it, size in world units), dusk (towards the edges, from/to in halo sizes), mist (icy, low right)
+export const PAPER = { grain: 0.012, fibres: 0, halo: "#FBE3CD", haloWidth: 1.1, haloHeight: 1.0, haloStrength: 0, dusk: "#E9E1E8", duskFrom: 0.9, duskTo: 2.6, duskStrength: 0, mist: "#EAF0F4", mistStrength: 0, ...SHAPE.look.PAPER };
 // an abstract floor that recedes behind the elves, and the floating star's soft shadow on it
-export const FLOOR = { show: true, tone: "#EEDDCE", horizonTone: "#F6E8DC", depth: 40, distanceFade: 0.35, shadow: 0.22, shadowColour: "#9C7C73", ...SHAPE.look.FLOOR };   // depth in world units: far enough to reach the horizon   // how visible the paper texture is
+export const FLOOR = { show: true, tone: "#EEDDCE", horizonTone: "#F6E8DC", depth: 40, distanceFade: 0.35, shadow: 0.22, shadowColour: "#9C7C73", shadowWidth: 1.1, shadowDepth: 0.5, ...SHAPE.look.FLOOR };   // depth in world units: far enough to reach the horizon   // how visible the paper texture is
 // each grain is drawn as its own round dot (sizes in cells)
 // edgePixels: width of a dot's soft edge in screen pixels at crispness 0 → 1 (dots stay clean discs at any size)
 // shadeInfluence: how much the reference's own speck darkness decides where dark grains go (the rest is chance)
@@ -41,4 +42,18 @@ export const ALIVE = { breathSeconds: 6, breathAmount: 0.18, twinkleShare: 0.06,
 
 // the cool edge (lower right of the tree reference): an icy blue-white mist, slate-blue dots going soft and blurred towards the edge
 // from / to: across the shape (0 = centre, 1 = its side); topFrom / topTo: down from the centre (in outer radii); blur: extra size and softness at full
-export const COOL_EDGE = { strength: 0, dots: "#6E7DA3", mist: "#E4E9EE", from: 0.3, to: 0.95, topFrom: -0.35, topTo: 0.25, blur: 0.5, fade: 0.65, ...SHAPE.look.COOL_EDGE };
+// the tree's magic (scene/magic.js): grains float a little; the branches sway in a breeze climbing the tree; the tree is a real cone, its dots swinging round the trunk (depth); the lower left is softly out of focus
+// floatCells: how far a grain drifts; breezeCells: how far the top sways, breezeSeconds: one sway, breezeClimb: how late the top follows the base (radians), breezeTips: how much more the tips move, breezeLift: tips rise and dip with the sway;
+// coneDepth: how round the tree is (1 = as deep as it is wide), swingAngle: how far each dot swings along its ring (radians), swingSeconds: one swing; back…: dots at the back are fainter and out of focus; depthSizing: how much perspective still sizes the dots (0 = none, 1 = full);
+// light…: share of dots that rise as a snow-white light once per cycle, how long it lasts (share of the cycle), how far it rises, how much it grows;
+// gazeDepth: how far the cursor moves the point of view (cells of slide per cell of depth); exhale…: share of edge grains breathed out per cycle, their flight (cells, turns);
+// current…: the lace current along the tiers (cells, seconds per wave, waves along a branch, cells per tier of phase)
+// shimmer: how much each dot's ink breathes (0–1), shimmerSeconds: one breath; stir…: the hand over the tree parts the dots (cells) and lifts them towards the eye, over a radius; full at this pointer speed (px/s); how fast it follows, rises and settles back (per second) focus…: where the soft focus is, blur and fade at full
+export const MAGIC = { floatCells: 0, floatSpeed: 0.5, breezeCells: 0, breezeSeconds: 7, breezeClimb: 1.6, breezeTips: 1.2, breezeLift: 0.35, coneDepth: 0, swingAngle: 0.12, swingSeconds: 14, backFade: 0.3, backBlur: 0.4, depthSizing: 0.5,
+  shimmer: 0, shimmerSeconds: 9,
+  lightShare: 0, lightCycleSeconds: 23, lightShareOfCycle: 0.22, lightRiseCells: 4, lightColour: "#FBFDFF", lightGrow: 0.6,
+  gazeDepth: 0, gazeFollow: 1.5,
+  exhaleShare: 0, exhaleCycleSeconds: 19, exhaleShareOfCycle: 0.6, exhaleCells: 40, exhaleTurns: 1.2,
+  currentCells: 0, currentSeconds: 9, currentLength: 3.5, currentTierCells: 60, stirCells: 0, stirLiftCells: 0, stirRadiusCells: 14, stirFullSpeed: 900, stirFollow: 6, stirRise: 3, stirSettle: 0.9,
+  focusFrom: 0.2, focusTo: 0.95, focusTopFrom: -0.1, focusTopTo: 0.5, focusStrength: 0, focusBlur: 0.45, focusFade: 0.35, ...SHAPE.look.MAGIC };
+export const COOL_EDGE = { strength: 0, dots: "#6E7DA3", mist: "#E4E9EE", mistLift: 0, from: 0.3, to: 0.95, topFrom: -0.35, topTo: 0.25, blur: 0.5, fade: 0.65, ...SHAPE.look.COOL_EDGE };
