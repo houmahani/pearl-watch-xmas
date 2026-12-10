@@ -10,7 +10,7 @@ export const FLOOR = { show: true, tone: "#EEDDCE", horizonTone: "#F6E8DC", dept
 // shadeInfluence: how much the reference's own speck darkness decides where dark grains go (the rest is chance)
 // speckDepth: below 1 = darker specks; toneSplit: above 0 = each grain clearly dark or light (smaller = sharper split)
 // lightRichness / lightDepth: light grains carry the glow's colour, richer and darker, so they read as colour on the paper
-export const DOTS = { edgePixels: [2.5, 0.8], shadeInfluence: 0.5, lightRichness: 1.8, lightDepth: 0.88, speckDepth: 1, toneSplit: 0, softEdge: 0.45, depthFade: 0.15, show: true, size: 1, crispness: 0.68, darkBias: 1.2, minOpacity: 0.6, bigDotOpacity: 0.5, minPixels: 1.6, sizeSpread: 2.3, jitter: 0.9, ...SHAPE.look.DOTS };
+export const DOTS = { edgePixels: [2.5, 0.8], shadeInfluence: 0.5, lightRichness: 1.8, lightDepth: 0.88, speckDepth: 1, toneSplit: 0, depthFade: 0.15, show: true, size: 1, crispness: 0.68, darkBias: 1.2, minOpacity: 0.6, bigDotOpacity: 0.5, minPixels: 1.6, sizeSpread: 2.3, jitter: 0.9, ...SHAPE.look.DOTS };
 // the star as a real volume: each grain becomes several dots spread through the star's thickness
 // the coloured glow behind the specks, taken from the style frame (specks blurred away)
 export const HAZE = { show: true, strength: 0.3, centreLight: 0.6, cream: "#FCD5BA", edgeVeil: 0.35, block: inCells(8), saturation: 1.9, edgeTightness: 2.5, ...SHAPE.look.HAZE };   // block: cells per side of one 'presence' square
