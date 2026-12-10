@@ -3,7 +3,7 @@
 A Christmas tree of luminous dust for the XmasXP 2026 advent calendar (WebGPU + agents edition), looked after by a small crew of fine-line elves.
 Made by Houmahani Kane.
 
-Drag across the tree to knock grains loose. They fall, slide and pile up on the floor like real sand. The elves gasp, read the damage from the GPU, split the gaps between them, scoop the fallen sand and climb ladders to put every grain back where it was, in its own colour. A big break and they whistle for helpers. When the tree is whole again, one climbs to the top tip and places the last grain.
+Drag across the tree to knock grains loose. They fall, slide and pile up on the floor like real sand. The elves gasp, read the damage from the GPU, split the gaps between them, scoop the fallen sand and climb ladders to put every grain back where it was, in its own colour. A big break and they whistle for helpers. Click the fallen sand instead and the grains fly to the elf that needs them; the elves make up their minds about you (helper or breaker) and grow more relaxed or more watchful, and each one learns from what happens to it. When the tree is whole again, one climbs to the top tip and places the last grain.
 
 
 ## Run
@@ -23,7 +23,7 @@ Needs a browser with WebGPU (Chrome, Edge, Safari 26+).
 ## Address options
 
 - `?orbit`: one elf runs round the tree, to check its depth.
-- `?senses` (or "what the elves sense" in the debug panel): shows what the elves sense, tile by tile: holes in the tree (violet), loose grains (blue), where elves are working (teal), where the visitor's hand passed (orange), a dotted line from each elf to the gap it chose, with its reason, and above each elf how far its character has drifted with what happened to it (bar to the right: more, to the left: less).
+- `?senses` (or "what the elves sense" in the debug panel): shows what the elves sense, tile by tile: holes in the tree (violet), loose grains (blue), where elves are working (teal), where the visitor's hand passed (orange), a dotted line from each elf to the gap it chose, with its reason, and above each elf how far its character has drifted with what happened to it (bar to the right: more, to the left: less). In the top left: what the crew believes about the visitor (kindness, relentlessness) and what it changes (wariness, when the guard comes, how many guards).
 
 ## Tuning
 
