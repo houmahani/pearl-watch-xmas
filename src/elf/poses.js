@@ -217,6 +217,15 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.headTilt = toRadians(-6);
     pose.hipLift = Math.abs(Math.sin(seconds * 5)) * 0.8;
   }
+  if (poseName === "shoo") {
+    // both hands flapping at the visitor's hand: go away!
+    const flap = Math.sin(seconds * 16);
+    pose.frontArm = [toRadians(100 + flap * 30), toRadians(-30 - flap * 20)];
+    pose.backArm = [toRadians(80 - flap * 30), toRadians(-20 + flap * 20)];
+    pose.bodyTilt = toRadians(8);
+    pose.headTilt = toRadians(-4);
+    pose.hipLift = Math.abs(flap) * 1.2;
+  }
   if (poseName === "dangle") {
     // sitting on a ledge: hips on the edge, legs hanging over it and swinging
     const swing = Math.sin(seconds * 2.4);

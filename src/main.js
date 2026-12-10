@@ -63,6 +63,8 @@ import { armNextJobs, runArmedJobs } from "./sand/elfGpuWork.js";
 import { paintSand } from "./sand/paintSand.js";
 import { hazeSheet, measurePresence, turnHaze } from "./scene/haze.js";
 import { pointer, screenToCell } from "./input/drag.js";
+import { fadeHitMemory, noteBreaking } from "./crew/rememberHits.js";
+import { appointGuard } from "./crew/standGuard.js";
 import { lerp } from "./helpers/math.js";
 import { fitWindow } from "./world/fitWindow.js";
 import { rememberHole } from "./crew/holes.js";
@@ -102,6 +104,7 @@ renderer.setAnimationLoop(() => {
       rememberHole(cell.x, cell.y);
       leaveMark(cell.x, cell.y, "danger", deltaSeconds);
       if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
+      noteBreaking(pointer.screen.x, cell, deltaSeconds);
     }
   }
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
@@ -127,6 +130,8 @@ renderer.setAnimationLoop(() => {
   checkForHelp(clock.elapsedTime);
   checkForFinale(clock.elapsedTime);
   updateHelpersLeaving(clock.elapsedTime);
+  fadeHitMemory(deltaSeconds);
+  appointGuard(crew);
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);

@@ -9,6 +9,7 @@ import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
+import { updateGuard } from "./standGuard.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
 import { senseTotal } from "../senses/senses.js";
@@ -55,6 +56,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
+  if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
   if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
