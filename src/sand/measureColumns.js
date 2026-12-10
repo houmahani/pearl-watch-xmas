@@ -1,9 +1,9 @@
 import { Fn, If, instanceIndex, instancedArray, uint, int, Loop, Break } from "three/tsl";
 import { CELL, GRID } from "../config/grid.js";
-import { cells, starMask } from "./grid.js";
+import { cells, homeMask } from "./grid.js";
 
 // [column] = pile height (loose grains stacked from the ground up)
-// [width + column] = how many star grains are missing in this column
+// [width + column] = how many tree grains are missing in this column
 // [2 × width + column] = the highest row with a missing grain (grid height if none)
 export const columnInfo = instancedArray(GRID.width * 3, "uint");
 export const measureColumns = Fn(() => {
@@ -12,7 +12,7 @@ export const measureColumns = Fn(() => {
   const highestMissing = uint(GRID.height).toVar();
   Loop(GRID.height, ({ i }) => {
     const index = int(i).mul(GRID.width).add(column);
-    If(starMask.element(index).equal(uint(1)).and(cells.element(index).bitAnd(uint(3)).notEqual(uint(CELL.held))), () => {
+    If(homeMask.element(index).equal(uint(1)).and(cells.element(index).bitAnd(uint(3)).notEqual(uint(CELL.held))), () => {
       missingCount.addAssign(1);
       highestMissing.assign(highestMissing.min(uint(i)));
     });

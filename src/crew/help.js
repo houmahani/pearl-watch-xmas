@@ -27,7 +27,7 @@ export function checkForHelp(seconds) {
   const wanted = Math.min(SETTINGS.maxHelpers, Math.ceil(workload() / HELP.grainsPerHelper) - SETTINGS.crewSize) - helpersHere;
   if (wanted < HELP.minimumHelpers) return;
   // the caller: a core elf standing on the ground, not up a ladder
-  const caller = crew.find((elf) => !elf.helper && ["rest", "toPile", "toStar"].includes(elf.task) && seconds >= elf.frozenUntil);
+  const caller = crew.find((elf) => !elf.helper && ["rest", "toPile", "toTree"].includes(elf.task) && seconds >= elf.frozenUntil);
   if (!caller) return;
   callInProgress = true;
   caller.callingUntil = seconds + HELP.callDuration;

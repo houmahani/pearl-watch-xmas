@@ -4,12 +4,12 @@ import { MAGIC } from "../config/look.js";
 import { CAMERA_DISTANCE } from "../render/renderer.js";
 import { context } from "../draw/overlay.js";
 import { drawElf } from "../elf/drawElf.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { hazeGlowUrl } from "../scene/hazeTexture.js";
 import { cellToScreen, worldToScreen } from "../world/screenMapping.js";
 import { view } from "../world/view.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 const TRUNK_X = GEOMETRY.centreX / GRID.width * WORLD.width - WORLD.width / 2;
 const BASE_HALF_WIDTH = GEOMETRY.width / 2 / GRID.width * WORLD.width;
 const ELF_BOX = { wide: 60, high: 90 };   // px at scale 1, around the feet

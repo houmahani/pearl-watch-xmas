@@ -1,8 +1,8 @@
 import { float, smoothstep } from "three/tsl";
 import { COOL_EDGE } from "../config/look.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 
 // how far a spot is into the cool edge (lower right, as in the reference): 0 elsewhere, 1 at its outer edge
 // there the dots turn slate-blue and go soft and blurred (out of focus), and the glow turns icy

@@ -1,8 +1,8 @@
 import { VIEW } from "../config/view.js";
 import { GRID, WORLD } from "../config/grid.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
-const SHAPE_TOP_WORLD = WORLD.bottom + WORLD.height - starGeometry().topTip.y / GRID.height * WORLD.height;
+const SHAPE_TOP_WORLD = WORLD.bottom + WORLD.height - treeGeometry().topTip.y / GRID.height * WORLD.height;
 const toNdc = (shareFromTop) => 1 - 2 * shareFromTop;
 
 // how the camera frames the world: the ground and the shape's top where VIEW puts them, wide enough on narrow windows

@@ -8,11 +8,11 @@ import { computeCoolEdge } from "./coolEdge.js";
 import { hazeTexture } from "./hazeTexture.js";
 
 const FLOOR_EDGE_SOFTNESS = 0.01;   // world units over which the glow fades in above the ground line
-import { cells, starMask } from "../sand/grid.js";
-import { closenessToCentre, starPivotY } from "./sandDots.js";
+import { cells, homeMask } from "../sand/grid.js";
+import { closenessToCentre, treePivotY } from "./sandDots.js";
 
 
-// presence: for each block of cells, the share of the star's grains still in place (1 = whole, 0 = all gone)
+// presence: for each block of cells, the share of the tree's grains still in place (1 = whole, 0 = all gone)
 export const presenceWidth = Math.ceil(GRID.width / HAZE.block), presenceHeight = Math.ceil(GRID.height / HAZE.block);
 export const presenceTexture = new THREE.StorageTexture(presenceWidth, presenceHeight);
 presenceTexture.magFilter = THREE.LinearFilter;   // soft between blocks
@@ -28,7 +28,7 @@ export const measurePresence = Fn(() => {
       const cellY = blockY.mul(HAZE.block).add(int(j));
       If(cellX.lessThan(GRID.width).and(cellY.lessThan(GRID.height)), () => {
         const index = cellY.mul(GRID.width).add(cellX);
-        If(starMask.element(index).equal(uint(1)), () => {
+        If(homeMask.element(index).equal(uint(1)), () => {
           belongs.addAssign(1);
           If(cells.element(index).bitAnd(uint(3)).equal(uint(CELL.held)), () => { inPlace.addAssign(1); });
         });
@@ -62,9 +62,9 @@ export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + F
 export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
 hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
-hazeGeometry.translate(0, WORLD.bottom + WORLD.height / 2 - starPivotY, 0);   // so it turns around the star's centre
+hazeGeometry.translate(0, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the tree's centre
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);
 hazeSheet.renderOrder = 0;   // drawn first, the specks go on top
 hazeSheet.visible = HAZE.show;
-hazeSheet.position.y = starPivotY;
+hazeSheet.position.y = treePivotY;
 scene.add(hazeSheet);

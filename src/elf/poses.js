@@ -106,7 +106,7 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.bodyTilt = toRadians(-yawnAmount * 5);
   }
   if (poseName === "admire") {
-    // hands on hips, looking up at the star
+    // hands on hips, looking up at the tree
     pose.frontArm = [toRadians(35), toRadians(-110)];
     pose.backArm = [toRadians(-35), toRadians(110)];
     pose.headTilt = toRadians(-20 + Math.sin(seconds * 1.2) * 3);
@@ -181,7 +181,7 @@ export function computePose(poseName, seconds, extra = {}) {
     pose.hipLift = poseName === "clap" ? Math.abs(Math.sin(seconds * 7)) * 1.5 : 0;
   }
   if (poseName === "stare") {
-    // still, hands on hips, eyes on the top of the star
+    // still, hands on hips, eyes on the top of the tree
     pose.frontArm = [toRadians(35), toRadians(-110)];
     pose.backArm = [toRadians(-35), toRadians(110)];
     pose.headTilt = toRadians(-32);

@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import { view } from "../world/view.js";
 import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { COOL_EDGE, DOTS, HAZE, MAGIC, VOLUME } from "../config/look.js";
 import { buildGrainVariety } from "./grainVariety.js";
 import { computeCoolEdge } from "./coolEdge.js";
@@ -12,8 +12,8 @@ import { computeDriftingLight } from "./driftingLight.js";
 import { computeExhale } from "./exhale.js";
 import { gazeX, gazeY } from "./gaze.js";
 import { computeBackness, computeBreeze, computeFloat, computeShimmer, computeSoftFocus, computeVolume } from "./magic.js";
-import { buildThickness } from "../star/starShape.js";
-import { SPECK_PALETTE } from "../star/speckPalette.js";
+import { buildThickness } from "../tree/treeThickness.js";
+import { SPECK_PALETTE } from "../tree/speckPalette.js";
 import { CAMERA_DISTANCE, scene } from "../render/renderer.js";
 import { cellCount, cells } from "../sand/grid.js";
 import { isEmpty } from "../sand/stepSand.js";
@@ -24,14 +24,14 @@ export const dotJitter = uniform(DOTS.jitter);
 export const thicknessField = instancedArray(buildThickness(), "float");
 export const volumeDepth = uniform(VOLUME.depth);
 export const dotMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-export const starShape = starGeometry();
-export const starCentreCell = vec2(starShape.centreX, starShape.centreY);
-export const closenessToCentre = (cellPosition) => float(1).sub(cellPosition.sub(starCentreCell).length().div(starShape.outerRadius)).max(0);
+export const treeShape = treeGeometry();
+export const treeCentreCell = vec2(treeShape.centreX, treeShape.centreY);
+export const closenessToCentre = (cellPosition) => float(1).sub(cellPosition.sub(treeCentreCell).length().div(treeShape.outerRadius)).max(0);
 export const dotCellIndex = instanceIndex.mod(uint(cellCount));       // which grain this dot belongs to
 export const dotLayer = float(instanceIndex.div(uint(cellCount)));     // which of the grain's dots it is
 export const dotCell = cells.element(dotCellIndex);
 export const dotShade = float(dotCell.shiftRight(uint(8)).bitAnd(uint(255))).div(255);
-// thick parts of the star show more dots per grain (more matter), thin parts and fallen sand show one
+// thick parts of the tree show more dots per grain (more matter), thin parts and fallen sand show one
 export const extraDots = uniform(VOLUME.dotsPerGrain - 1);
 export const thicknessHere = thicknessField.element(dotCellIndex);
 export const visibleLayers = select(dotCell.bitAnd(uint(3)).equal(uint(CELL.held)), float(1).add(extraDots.mul(pow(thicknessHere, float(VOLUME.thickPower)))), float(1));
@@ -60,7 +60,7 @@ export const softFocus = computeSoftFocus(dotCellX, dotCellY);
 export const dotWorldSize = select(isEmpty(dotCell).or(layerHidden), float(0),
   dotShade.mul(5.1).mul(dotSize).mul(WORLD.width / GRID.width).max(minimumDotWorld).mul(coolEdge.mul(COOL_EDGE.blur).add(1)).mul(softFocus.mul(MAGIC.focusBlur).add(1)));
 export const isHeld = dotCell.bitAnd(uint(3)).equal(uint(CELL.held));
-// depth: somewhere between the front and the back surface of the star at this spot
+// depth: somewhere between the front and the back surface of the tree at this spot
 export const depthRoll = hash(instanceIndex.add(uint(31337))).mul(2).sub(1);
 export const dotDepth = select(isHeld, depthRoll.mul(thicknessField.element(dotCellIndex)).mul(volumeDepth), depthRoll.mul(0.01));
 // it's alive and round: held grains sit in the tree's volume, swing round the trunk, float around their spot and sway in the breeze
@@ -76,8 +76,8 @@ export const aliveOffset = computeFloat(hash(instanceIndex.add(uint(7777)))).add
 export const floatOffset = select(isHeld, aliveOffset, vec2(0, 0));
 export const flatX = dotCellX.add(floatOffset.x).div(GRID.width).mul(WORLD.width).sub(WORLD.width / 2);
 export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOffset.y).div(GRID.height).mul(WORLD.height));
-// the star's centre in world units (the glow is centred on it)
-export const starPivotY = WORLD.bottom + WORLD.height - starShape.centreY / GRID.height * WORLD.height;
+// the tree's centre in world units (the glow is centred on it)
+export const treePivotY = WORLD.bottom + WORLD.height - treeShape.centreY / GRID.height * WORLD.height;
 // never below the floor
 export const dotWorldY = flatY.max(dotWorldSize.mul(0.5).add(WORLD.bottom));
 // a dot in front is pulled towards the eye's line, one behind pushed away from it, so at rest it lands on its spot in the reference: the outline stays, the depth shows as it moves
@@ -91,7 +91,7 @@ dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placed
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there
 export const centreWash = uniform(VOLUME.centreWash);
-// translucent only where the star gets thin: edges and tips; the body and ridges stay solid
+// translucent only where the tree gets thin: edges and tips; the body and ridges stay solid
 export const edgeTranslucency = uniform(VOLUME.edgeTranslucency);
 export const thinness = float(1).sub(thicknessHere);
 export const dotStrength = uniform(VOLUME.dotStrength);   // each dot is light: they only get dark where they stack up

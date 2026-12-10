@@ -3,13 +3,13 @@ import { inCells } from "./grid.js";
 export const PALETTE = { paper: "#F6E8DC", ink: "#2F2823" };   // paper measured from the tree reference ("Sapin de Noël en pointillisme éthéré")
 // the paper is the air around the shape: halo (its warm light behind it, size in world units), dusk (towards the edges, from/to in halo sizes), mist (icy, low right)
 export const PAPER = { grain: 0.012, fibres: 0, halo: "#FBE3CD", haloWidth: 1.1, haloHeight: 1.0, haloStrength: 0, dusk: "#E9E1E8", duskFrom: 0.9, duskTo: 2.6, duskStrength: 0, mist: "#EAF0F4", mistStrength: 0 };
-// an abstract floor that recedes behind the elves, and the floating star's soft shadow on it
+// an abstract floor that recedes behind the elves, and the floating tree's soft shadow on it
 export const FLOOR = { show: false, tone: "#EEDDCE", horizonTone: "#F6E8DC", depth: 40, distanceFade: 0.35, shadow: 0, shadowColour: "#9C7C73", shadowWidth: 1.1, shadowDepth: 0.5 };   // depth in world units: far enough to reach the horizon   // how visible the paper texture is
 // each grain is drawn as its own round dot (sizes in cells)
 // edgePixels: width of a dot's soft edge in screen pixels at crispness 0 → 1 (dots stay clean discs at any size)
 // speckDepth: below 1 = darker dots; each dot keeps the reference's own spot, size and ink colour (tools/extractDots.py)
 export const DOTS = { edgePixels: [2.5, 0.8], speckDepth: 1, depthFade: 0, show: true, size: 0.9, crispness: 0.85, minPixels: 1.1, jitter: 0 };
-// the star as a real volume: each grain becomes several dots spread through the star's thickness
+// the tree as a real volume: each grain becomes several dots spread through the tree's thickness
 // the coloured glow behind the specks, taken from the style frame (specks blurred away)
 export const HAZE = { coreGold: 0, coreWhite: 0, show: true, strength: 2, centreLight: 0, cream: "#FCD5BA", edgeVeil: 0.03, block: inCells(8), saturation: 1, edgeTightness: 1.6 };   // the reference's own wash (dots lifted out): it keeps each tier's shape   // block: cells per side of one 'presence' square
 export const VOLUME = { dotsPerGrain: 1, depth: 0, dotStrength: 1, thickPower: 0.7, edgeTranslucency: 1, centreWash: 0 };   // depth in world units (front to centre)

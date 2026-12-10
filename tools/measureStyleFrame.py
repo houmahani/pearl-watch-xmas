@@ -24,7 +24,7 @@ image = np.asarray(Image.open(imagePath).convert("RGB"), dtype=np.float32)
 imageHeight, imageWidth, _ = image.shape
 print(f"image {imageWidth}×{imageHeight}")
 
-# where the tree lands on the grid (same maths as starGeometry)
+# where the tree lands on the grid (same maths as treeGeometry)
 imageLeft, imageRight, imageTop, imageBottom = TREE_IMAGE_BOX
 gridLeft, gridTop, gridRight, gridBottom = fitTreeBox()
 scaleX = (imageRight - imageLeft) / (gridRight - gridLeft)

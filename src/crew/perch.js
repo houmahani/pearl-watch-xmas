@@ -1,4 +1,4 @@
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { inPixels } from "../world/view.js";
 import { SETTINGS } from "../config/settings.js";
 import { PUPPET_PALETTE } from "../config/elf.js";
@@ -7,7 +7,7 @@ import { drawLadder } from "../elf/drawElf.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { elfScale, walkTowards, LADDER_TOP_GAP } from "./updateElf.js";
 
-export const perchCell = starGeometry().perch;
+export const perchCell = treeGeometry().perch;
 export function drawLeaningLadder(screenX, groundY, scale, facing, height) {
   context.save();
   context.translate(screenX, groundY);

@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import { uniform, float, uv, pow, mix, smoothstep, color } from "three/tsl";
 import { GRID, WORLD } from "../config/grid.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { FLOOR } from "../config/look.js";
 import { CAMERA_DISTANCE, scene } from "../render/renderer.js";
 
@@ -24,16 +24,16 @@ floorSheet.renderOrder = -0.5;
 floorSheet.visible = FLOOR.show;
 scene.add(floorSheet);
 
-// the shadow: a soft warm oval under the star; fainter and wider the higher the star floats
+// the shadow: a soft warm oval under the tree; fainter and wider the higher the tree floats
 export const shadowStrength = uniform(FLOOR.shadow);
 export const shadowMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
 export const shadowDistance = uv().sub(0.5).mul(2).length();       // 0 in the middle, 1 at the rim
 shadowMaterial.colorNode = color(FLOOR.shadowColour);
 shadowMaterial.opacityNode = pow(float(1).sub(smoothstep(float(0), float(1), shadowDistance)), float(1.8)).mul(shadowStrength);
-export const starShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
-starShadow.rotation.x = -Math.PI / 2;
-export const starWorldWidth = starGeometry().width / GRID.width * WORLD.width;
-starShadow.scale.set(starWorldWidth * FLOOR.shadowWidth, starWorldWidth * FLOOR.shadowDepth, 1);   // (scale.y is depth once it lies flat)
-starShadow.position.set(0, WORLD.bottom - 0.001, 0);
-starShadow.renderOrder = -0.4;
-scene.add(starShadow);
+export const treeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMaterial);
+treeShadow.rotation.x = -Math.PI / 2;
+export const treeWorldWidth = treeGeometry().width / GRID.width * WORLD.width;
+treeShadow.scale.set(treeWorldWidth * FLOOR.shadowWidth, treeWorldWidth * FLOOR.shadowDepth, 1);   // (scale.y is depth once it lies flat)
+treeShadow.position.set(0, WORLD.bottom - 0.001, 0);
+treeShadow.renderOrder = -0.4;
+scene.add(treeShadow);

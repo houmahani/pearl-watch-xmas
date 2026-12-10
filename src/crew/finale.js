@@ -1,6 +1,6 @@
 import { inGrains } from "../config/grid.js";
 import { inPixels } from "../world/view.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { SETTINGS } from "../config/settings.js";
 import { PUPPET_PALETTE } from "../config/elf.js";
 import { context } from "../draw/overlay.js";
@@ -15,7 +15,7 @@ export const BRAVO_POSES = { eager: "cheer", clumsy: "clap", sleepy: "slowClap",
 export const FINALE = { minimumDamage: inGrains(200), climbBoost: 2, placeTime: 0.6, twinkleTime: 1.3, cheerTime: 1.6 };
 export const finale = { episodePeak: 0, elf: null, twinkleStart: -Infinity, cheerUntil: 0, quietSince: null };
 export const FINALE_QUIET = 0.8;   // seconds the work must stay done (readings can flicker)
-export const topTipCell = starGeometry().topTip;
+export const topTipCell = treeGeometry().topTip;
 
 export function checkForFinale(seconds) {
   if (finale.elf) return;
@@ -58,7 +58,7 @@ export function updateFinaleElf(elf, deltaSeconds, seconds) {
   }
 }
 
-// the star twinkles once: fine lines burst from the tip and fade
+// the tree twinkles once: fine lines burst from the tip and fade
 export function drawTwinkle(seconds) {
   const elapsed = seconds - finale.twinkleStart;
   if (elapsed < 0 || elapsed > FINALE.twinkleTime) return;

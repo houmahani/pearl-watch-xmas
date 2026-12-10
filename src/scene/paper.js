@@ -2,10 +2,10 @@ import * as THREE from "three/webgpu";
 import { uniform, vec2, hash, uv, color, float, mix, smoothstep, positionWorld, exp } from "three/tsl";
 import { PALETTE, PAPER } from "../config/look.js";
 import { GRID, WORLD } from "../config/grid.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { scene } from "../render/renderer.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 // the tree's heart in world units, pushed back to the paper's depth (the paper sits behind, so it looks larger there)
 const TREE_CENTRE = vec2(GEOMETRY.centreX / GRID.width * WORLD.width - WORLD.width / 2, WORLD.bottom + WORLD.height - GEOMETRY.centreY / GRID.height * WORLD.height);
 const PAPER_DEPTH_SCALE = 1.8;

@@ -1,6 +1,6 @@
 import { GRID, WORLD } from "../../config/grid.js";
 import { DUST } from "../../config/look.js";
-import { starGeometry } from "../../star/starGeometry.js";
+import { treeGeometry } from "../../tree/treeGeometry.js";
 import { pickFrom, randomIn, writeSpeck } from "../writeSpeck.js";
 
 const CELL_WORLD = WORLD.width / GRID.width;
@@ -8,7 +8,7 @@ const DEPTH = 0.3;   // world units in front of / behind the grains' plane
 
 // fine dust starting near the shape's own grains, pushed outwards: it follows the shape and escapes all around
 export function placeAroundDust(layout, firstIndex, heldCells) {
-  const { centreX, centreY } = starGeometry();
+  const { centreX, centreY } = treeGeometry();
   for (let index = 0; index < DUST.around.count; index++) {
     const home = pickFrom(heldCells);
     const cellX = home % GRID.width, cellY = Math.floor(home / GRID.width);

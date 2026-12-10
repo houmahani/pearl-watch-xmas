@@ -2,7 +2,7 @@ import { Fn, If, instanceIndex, uniform, uint, float, vec2, atomicAdd, atomicSub
 import { CELL, GRID, inGrains } from "../config/grid.js";
 import { SETTINGS } from "../config/settings.js";
 import { renderer } from "../render/renderer.js";
-import { cellCount, cells, counters, homeLooks, starMask } from "./grid.js";
+import { cellCount, cells, counters, homeLooks, homeMask } from "./grid.js";
 
 // Scooping and placing each have their own values, so they can never use each other's.
 export const scoopWork = { cellX: uniform(0), radius: uniform(SETTINGS.scoopRadius), budget: uniform(SETTINGS.bowlSize), bowl: uniform(3, "uint") };
@@ -24,18 +24,18 @@ export const scoopGrains = Fn(() => {
   });
 })().compute(cellCount);
 
-// Put back: tidy loose grains stuck in the star, and fill empty star cells with what is in the bowl.
+// Put back: tidy loose grains stuck in the tree, and fill empty tree cells with what is in the bowl.
 // The bowl size is read on the GPU, so the CPU never has to wait for it.
 export const placeGrains = Fn(() => {
   const cellX = float(instanceIndex.mod(uint(GRID.width)));
   const cellY = float(instanceIndex.div(uint(GRID.width)));
   const cell = cells.element(instanceIndex);
   const distance = vec2(cellX.sub(placeWork.cellX), cellY.sub(placeWork.cellY)).length();
-  const isStarCell = starMask.element(instanceIndex).equal(uint(1)).and(distance.lessThan(placeWork.radius));
-  If(isStarCell.and(cell.bitAnd(uint(3)).equal(uint(CELL.loose))), () => {
+  const isTreeCell = homeMask.element(instanceIndex).equal(uint(1)).and(distance.lessThan(placeWork.radius));
+  If(isTreeCell.and(cell.bitAnd(uint(3)).equal(uint(CELL.loose))), () => {
     cell.assign(cell.bitAnd(uint(0xFFFFFFFC)).bitOr(uint(CELL.held)));
   });
-  If(isStarCell.and(cell.equal(uint(CELL.empty))), () => {
+  If(isTreeCell.and(cell.equal(uint(CELL.empty))), () => {
     const ticket = atomicAdd(counters.element(2), uint(1));
     If(ticket.lessThan(atomicLoad(counters.element(placeWork.bowl))), () => {
       cell.assign(uint(CELL.held).bitOr(homeLooks.element(instanceIndex)));   // the grain that was here: same size, colour and spot

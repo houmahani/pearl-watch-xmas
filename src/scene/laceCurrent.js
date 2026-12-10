@@ -1,8 +1,8 @@
 import { float, vec2, sin, time } from "three/tsl";
 import { MAGIC } from "../config/look.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 
 // a soft current runs along each tier, from the trunk out to the tip and back, as if the branch breathed outwards (in cells)
 export function computeLaceCurrent(cellX, cellY) {

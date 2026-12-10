@@ -13,4 +13,4 @@ function buildTree() {
 }
 
 const GEOMETRY = buildTree();
-export function starGeometry() { return GEOMETRY; }
+export function treeGeometry() { return GEOMETRY; }

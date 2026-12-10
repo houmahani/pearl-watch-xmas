@@ -2,12 +2,12 @@ import "./styles/main.scss";
 // every module, in the order the scene is built
 
 import "./config/grid.js";
-import "./star/starGeometry.js";
+import "./tree/treeGeometry.js";
 import "./config/settings.js";
 import "./config/look.js";
-import "./star/starShape.js";
-import "./star/speckPalette.js";
-import "./star/buildStarGrid.js";
+import "./tree/treeThickness.js";
+import "./tree/speckPalette.js";
+import "./tree/buildTreeGrid.js";
 import "./render/renderer.js";
 import "./sand/grid.js";
 import "./sand/stepSand.js";
@@ -47,14 +47,14 @@ import "./crew/idles.js";
 import "./crew/play.js";
 import "./crew/drawCrew.js";
 import "./gui/copySettings.js";
-import "./star/rebuildStar.js";
+import "./tree/rebuildTree.js";
 
 import * as THREE from "three/webgpu";
 import { GRID } from "./config/grid.js";
 import { SETTINGS } from "./config/settings.js";
 import { DOTS, FLOOR } from "./config/look.js";
 import { camera, renderer, scene } from "./render/renderer.js";
-import { hit, initialStar } from "./sand/grid.js";
+import { hit, initialTree } from "./sand/grid.js";
 import { sandSteps } from "./sand/stepSand.js";
 import { knockLoose } from "./sand/knockLoose.js";
 import { armNextJobs, runArmedJobs } from "./sand/elfGpuWork.js";
@@ -78,7 +78,7 @@ import { stepGaze } from "./scene/gaze.js";
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
 export const statusLabel = document.getElementById("status");
-export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "WebGL fallback"}  ·  ${initialStar.grainCount.toLocaleString("en")} grains  ·  drag to knock them loose  ·  ${SETTINGS.crewSize} elves`;
+export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "WebGL fallback"}  ·  ${initialTree.grainCount.toLocaleString("en")} grains  ·  drag to knock them loose  ·  ${SETTINGS.crewSize} elves`;
 statusLabel.textContent = baseStatus;
 export const clock = new THREE.Clock();
 export let framesPerSecond = 60;
@@ -91,7 +91,7 @@ renderer.setAnimationLoop(() => {
     renderer.compute(knockLoose);
     if (cell.x > 0 && cell.x < GRID.width && cell.y > 0 && cell.y < GRID.height) {
       rememberHole(cell.x, cell.y);
-      if (initialStar.starMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
+      if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
     }
   }
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {

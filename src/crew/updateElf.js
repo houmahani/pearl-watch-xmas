@@ -15,7 +15,7 @@ import { clock } from "../main.js";
 export const LADDER_TOP_GAP = 30;   // px between the top of the ladder and the gap it reaches
 
 export const REST_TASKS = new Set(["rest", "toPerch", "climbPerch", "perched"]);
-export const DONE_THRESHOLD = inGrains(30);   // grains: below this the star counts as whole (a few stragglers are not worth a trip)
+export const DONE_THRESHOLD = inGrains(30);   // grains: below this the tree counts as whole (a few stragglers are not worth a trip)
 export function hasWork() {
   return sensingIsLive() ? totalMissing() > DONE_THRESHOLD : holes.length > 0;
 }
@@ -26,11 +26,11 @@ export function walkTowards(elf, targetScreenX, deltaSeconds) {
   elf.x += Math.sign(distance) * stepLength;
   return Math.abs(distance) < 1;
 }
-export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows and shrinks with the star
+export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows and shrinks with the tree
 
 export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
-  // playing on the star: if there is work, climb back down first
+  // playing on the tree: if there is work, climb back down first
   if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
     if (hasWork()) {
       if (elf.task === "toPerch") { elf.task = "rest"; }
@@ -53,7 +53,7 @@ export function updateElf(elf, deltaSeconds) {
             return;
           }
           elf.waited += deltaSeconds;
-          if (elf.waited > PILE_WAIT) { elf.carrying = 0; elf.task = "toStar"; elf.waited = 0; }
+          if (elf.waited > PILE_WAIT) { elf.carrying = 0; elf.task = "toTree"; elf.waited = 0; }
           return;
         }
       } else holes.length = 0;
@@ -84,9 +84,9 @@ export function updateElf(elf, deltaSeconds) {
     if (walkTowards(elf, pileX, deltaSeconds)) {
       scoopJobs.push({ column: elf.pileColumn, elfIndex: elf.index });
       elf.carrying = SETTINGS.bowlSize;   // only used to choose the "carry" pose
-      elf.task = "toStar";
+      elf.task = "toTree";
     }
-  } else if (elf.task === "toStar") {
+  } else if (elf.task === "toTree") {
     if (walkTowards(elf, holeScreen.x, deltaSeconds)) {
       // within arm's reach: paint from the ground; otherwise fetch the ladder
       const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);

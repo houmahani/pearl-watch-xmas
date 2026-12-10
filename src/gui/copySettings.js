@@ -19,7 +19,7 @@ export function collectSettings() {
     paintTime: SETTINGS.paintTime,
     elfScale: ELF.scale,
     dotSize: dotSize.value, scatter: dotJitter.value,
-    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, dotDarkness: dotStrength.value, starShadow: FLOOR.shadow,
+    thickness: volumeDepth.value, glowStrength: hazeStrength.value, centreLight: centreLight.value, edgeGlow: edgeVeil.value, centreWash: centreWash.value, edgeSpecks: edgeTranslucency.value, glowRichness: hazeSaturation.value, crispness: dotCrispness.value, paperGrain: paperGrain.value, paperFibres: paperFibres.value, dotDarkness: dotStrength.value, treeShadow: FLOOR.shadow,
   };
 }
 export const copiedText = { value: "" };

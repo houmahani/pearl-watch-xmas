@@ -1,8 +1,8 @@
 import { float, vec2, sin, cos, fract, time, smoothstep, step } from "three/tsl";
 import { MAGIC } from "../config/look.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 
 // the tree breathes out its dust: now and then a fine grain at a branch's edge lifts off, spirals up and away, fades,
 // then settles back in its place; returns its offset (cells) and how visible it is (0–1)

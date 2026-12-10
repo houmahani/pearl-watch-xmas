@@ -1,8 +1,8 @@
 import { float, vec2, vec3, sin, cos, fract, time, smoothstep, select } from "three/tsl";
 import { MAGIC } from "../config/look.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
-const GEOMETRY = starGeometry();
+const GEOMETRY = treeGeometry();
 const TREE_TOP = GEOMETRY.topTip.y;
 const TREE_HEIGHT = GEOMETRY.centreY + GEOMETRY.outerRadius - TREE_TOP;
 

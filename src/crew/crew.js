@@ -3,7 +3,7 @@ import { SETTINGS } from "../config/settings.js";
 import { pseudoRandom } from "../helpers/math.js";
 import { cellToScreen } from "../world/screenMapping.js";
 import { CORE_PERSONALITIES } from "./personalities.js";
-import { starGeometry } from "../star/starGeometry.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
 import { TREE } from "../config/tree.js";
 
@@ -38,7 +38,7 @@ export function placeCrewAtHome() {
     if (elf.helper) continue;
     const side = elf.index % 2 === 0 ? -1 : 1;
     const homeShare = HOME_SPOTS[Math.min(Math.floor(elf.index / 2), HOME_SPOTS.length - 1)];
-    const spot = starGeometry().centreX + side * homeShare * starGeometry().width / 2;
+    const spot = treeGeometry().centreX + side * homeShare * treeGeometry().width / 2;
     elf.home = cellToScreen(spot, GRID.height).x;
     if (!elf.x) elf.x = elf.home;
   }
