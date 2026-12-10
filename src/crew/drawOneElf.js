@@ -11,12 +11,9 @@ import { elfScale } from "./updateElf.js";
 import { drawPlayingElf, drawSleepBubbles } from "./play.js";
 import { drawLappingElf } from "./treeLap.js";
 import { TEAMWORK } from "../config/teamwork.js";
-import { BRANCH_TASKS } from "./climbing/climbBranches.js";
-import { drawClimbingElf } from "./climbing/drawClimbingElf.js";
 import { GATHER_TASKS, gatherLadderHeight } from "./gatherFromBranches.js";
 
 export function drawOneElf(elf, seconds) {
-  if (BRANCH_TASKS.has(elf.task)) { drawClimbingElf(elf, seconds); return; }
   // ease the feet onto the sand surface, so it walks up and down the piles
   const surface = surfaceScreenY(elf.x);
   elf.y = elf.y ? elf.y + (surface - elf.y) * 0.2 : surface;

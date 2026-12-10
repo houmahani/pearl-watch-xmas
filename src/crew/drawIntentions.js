@@ -30,15 +30,6 @@ function drawHelpLine(elf) {
   const job = elf.request.kind === "holdLadder" ? "holding" : "bringing sand to";
   context.fillText(`${elf.personality}: ${job} ${climber.personality}`, elf.x, elf.y + LABEL_LIFT * 2);
 }
-// a climber in the branches: its route, hop by hop
-function drawRoute(elf) {
-  context.beginPath();
-  elf.route.forEach((cell, spotIndex) => {
-    const spot = cellToScreen(cell.x, cell.y);
-    if (spotIndex === 0) context.moveTo(spot.x, spot.y); else context.lineTo(spot.x, spot.y);
-  });
-  context.stroke();
-}
 // with the senses view: a dotted line from each working elf to the gap it chose, and why.
 export function drawIntentions() {
   context.strokeStyle = PUPPET_PALETTE.ink;
@@ -47,7 +38,6 @@ export function drawIntentions() {
   context.setLineDash(DASH);
   for (const elf of crew) {
     if (elf.request) { drawHelpLine(elf); continue; }
-    if (elf.route) drawRoute(elf);
     if (!CREW_STATE_BUSY.has(elf.task) || !elf.hole || !elf.choice) continue;
     const target = cellToScreen(elf.hole.x, elf.hole.y);
     context.beginPath();

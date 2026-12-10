@@ -9,7 +9,6 @@ import { senseAt } from "../senses/senses.js";
 import { crew } from "./crew.js";
 import { totalMissing } from "./senseSand.js";
 import { DONE_THRESHOLD } from "./updateElf.js";
-import { prefersBranches, startBranchClimb } from "./climbing/climbBranches.js";
 
 export const GATHER_TASKS = new Set(["climbToGather", "climbFromGather"]);
 const MIN_STUCK_GRAINS = 6;        // loose grains in a tile before it's worth climbing for (any at all once the tree is nearly whole)
@@ -43,10 +42,9 @@ function scoopStuck(elf) {
   scoopJobs.push({ column: elf.gather.x, row: elf.gather.y, elfIndex: elf.index });
   elf.carrying = SETTINGS.bowlSize;
 }
-// At the foot of the clump: scoop it from the ground if it's within reach, otherwise climb for it (branches or ladder).
+// At the foot of the clump: scoop it from the ground if it's within reach, otherwise climb for it.
 export function startGathering(elf, scale) {
   const climbNeeded = groundScreenY() - cellToScreen(elf.gather.x, elf.gather.y).y > reach(scale);
-  if (climbNeeded && prefersBranches(elf, elf.gather) && startBranchClimb(elf, elf.gather, "gather")) return;
   if (climbNeeded) { elf.climb = 0; elf.task = "climbToGather"; return; }
   scoopStuck(elf);
   elf.gather = null;
