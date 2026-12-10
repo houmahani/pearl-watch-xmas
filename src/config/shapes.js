@@ -12,14 +12,16 @@ export const SHAPES = {
   },
   tree: {
     name: "tree", dataSuffix: "-tree", regionTint: 0, speckTint: 0, dotsFromImage: true,   // dotsFromImage: the reference's own dots, 1:1 (tools/extractDots.py)   // the tree's own measured colours, no re-tint
-    imageBox: { left: 430, right: 1250, top: 60, bottom: 760 }, heightShare: 0.97, widthStretch: 0.86,   // widthStretch: slimmer than the image, so taller-looking (keep in step with tools/gridFit.py)   // bottom: the dense base, so the tree stands on the ground
+    imageBox: { left: 430, right: 1250, top: 60, bottom: 760 }, heightShare: 0.97, widthStretch: 1,   // widthStretch: slimmer than the image, so taller-looking (keep in step with tools/gridFit.py)   // bottom: the dense base, so the tree stands on the ground
     core: { x: 0.49, y: 0.6 }, topTip: { x: 0.5, y: 0 }, perch: { x: 0.69, y: 0.47 },
     look: {
-      // the reference's own dots, each at its exact spot, size and ink colour (tools/extractDots.py), on a light wash
-      DOTS: { size: 1, minPixels: 1.1, crispness: 1, minOpacity: 1, speckDepth: 1, jitter: 0, depthFade: 0 },
-      HAZE: { strength: 0.55, centreLight: 0.8, edgeVeil: 0.45, saturation: 1.2, edgeTightness: 1.2 },   // the dots make the tree, the wash only warms it
-      VOLUME: { dotStrength: 1, dotsPerGrain: 1, depth: 0 },   // flat: depth seen in perspective would move the dots off their pattern
-      PAPER: { fibres: 0.01 },
+      // the reference's own dots, each at its exact spot, size and ink colour (tools/extractDots.py), on its own wash; tuned by eye in the panel
+      DOTS: { size: 1, sizeSpread: 2.75, jitter: 0, darkBias: 1.5, minPixels: 1.1, crispness: 1, minOpacity: 1, speckDepth: 1, depthFade: 0 },
+      HAZE: { strength: 2, centreLight: 0, edgeVeil: 0.03, saturation: 1, edgeTightness: 1.6, coreGold: 0, coreWhite: 0 },   // the reference's own wash (dots lifted out): it keeps each tier's shape
+      VOLUME: { dotStrength: 1, dotsPerGrain: 1, depth: 0 },   // no scatter, no depth: every dot stays on its spot in the reference, so the tiers keep their outline
+      CORE_LIGHT: { strength: 0.76 },
+      PAPER: { grain: 0.016, fibres: 0.014 },
+      FLOOR: { shadow: 0.16, distanceFade: 0.65 },
       COOL_EDGE: { strength: 1 },   // the blue, blurred lower right of the reference
       // evenSpacing: on the branches the reference's dots sit ~2 cells (~5 px) apart, evenly, almost a pattern; wider apart where it is sparse
       STAR: { densityGain: 8, centreBoost: 0.4, densityContrast: 1, evenSpacing: { minCells: 1.6, maxCells: 6 } },
