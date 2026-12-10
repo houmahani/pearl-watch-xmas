@@ -10,5 +10,5 @@ export const inGrains = (value) => Math.round(value * GRID_SCALE * GRID_SCALE); 
 // WORLD_ZOOM: how big the grid (and so the star) is on screen; the elves keep their size
 export const WORLD_ZOOM = 1.2;
 export const WORLD = { width: 2.56 * WORLD_ZOOM, height: 1.6 * WORLD_ZOOM, bottom: -0.92 };   // where the grid sits on screen (screen height = 2)
-// A cell is one number: bits 0–1 = type, bits 8–15 = shade, bits 16–23 = hue (where the grain was in the star), bits 24–31 = softness (out of focus).
+// A cell is one number: bits 0–1 = type, bits 8–15 = shade, bits 16–23 = hue (where the grain was in the star), bits 24–31 = a measured dot's spot inside its cell.
 export const CELL = { empty: 0, held: 1, loose: 2, wall: 3 };

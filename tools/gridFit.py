@@ -2,6 +2,7 @@
 
 # keep in step with src/config/grid.js (GRID) and SHAPES.tree in src/config/shapes.js (imageBox, heightShare, widthStretch)
 GRID_WIDTH, GRID_HEIGHT = 960, 600
+REFERENCE_WIDTH = 1672                  # the original reference's width: boxes are in its pixels (a 4K upscale scales them)
 TREE_IMAGE_BOX = (430, 1250, 60, 760)   # the tree's box in its image (pixels): left, right, top, bottom
 TREE_HEIGHT_SHARE = 0.97                # the tree's height on the grid
 TREE_WIDTH_STRETCH = 0.86               # below 1 = slimmer than the image: a taller-looking tree at the same height

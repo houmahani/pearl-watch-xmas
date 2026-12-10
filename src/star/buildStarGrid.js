@@ -7,8 +7,8 @@ import { measuredDots } from "./measuredDots.js";
 
 // the tree as the reference's own dots: one grain per dot, its size in the shade bits, its colour index
 function placeMeasuredDots(cells, starMask, homeColours) {
-  for (const { cellIndex, size, colourIndex, softness } of measuredDots) {
-    cells[cellIndex] = (CELL.held | (size << 8) | (colourIndex << 16) | (softness << 24)) >>> 0;
+  for (const { cellIndex, size, colourIndex, spot } of measuredDots) {
+    cells[cellIndex] = (CELL.held | (size << 8) | (colourIndex << 16) | (spot << 24)) >>> 0;
     starMask[cellIndex] = 1;
     homeColours[cellIndex] = colourIndex;
   }
