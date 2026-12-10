@@ -22,6 +22,7 @@ import { updateFinaleElf } from "./finale.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
 import { learnFromRepair } from "./learning/lessons.js";
+import { staresAtTheHand } from "../visitor/crewWariness.js";
 export const LADDER_TOP_GAP = 30;
 export const WAIT_BESIDE_LADDER = 50;   // px from the ladder where the next elf waits its turn   // px between the top of the ladder and the gap it reaches
 
@@ -98,7 +99,7 @@ export function updateElf(elf, deltaSeconds) {
     }
     elf.hole = null;
     const atHome = walkTowards(elf, elf.home, deltaSeconds);   // nothing to do: go back to its spot and sit
-    if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY) elf.task = "toPerch";
+    if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY && !staresAtTheHand()) elf.task = "toPerch";   // with a breaker about, it stays down
     return;
   }
   const holeScreen = cellToScreen(elf.hole.x, elf.hole.y);

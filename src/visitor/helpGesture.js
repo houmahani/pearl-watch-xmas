@@ -1,0 +1,22 @@
+import { pointer } from "../input/drag.js";
+import { sandUnder } from "./fallenSand.js";
+import { giveSand, sandRecipientNear } from "./giveSand.js";
+import { launchGift } from "./drawGifts.js";
+import { noteHelpEvidence } from "./visitorBelief.js";
+import { thankElf } from "./thank.js";
+
+// A click on the fallen sand: the grains there go to the elf that needs them most nearby, who waves its thanks.
+export function answerTaps(seconds) {
+  for (const tap of pointer.taps) {
+    if (tap.intent === "break") continue;
+    const column = sandUnder(tap.x, tap.y);
+    if (column === null) continue;
+    const elf = sandRecipientNear(tap.x);
+    if (!elf) continue;
+    giveSand(elf, column);
+    launchGift(tap, elf, seconds);
+    noteHelpEvidence(seconds);
+    thankElf(elf, seconds);
+  }
+  pointer.taps.length = 0;
+}

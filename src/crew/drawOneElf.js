@@ -15,6 +15,7 @@ import { GATHER_TASKS, gatherLadderHeight } from "./gatherFromBranches.js";
 import { faceTheHand, gazeAt } from "./watchHand.js";
 import { isShooing } from "./standGuard.js";
 import { pointer } from "../input/drag.js";
+import { drawVisitorMood } from "./drawVisitorMood.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -30,6 +31,10 @@ export function drawOneElf(elf, seconds) {
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale) };
   if (elf.idle?.name === "lap") {
     drawLappingElf(elf, seconds, elfSeconds, ELF.scale, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (drawVisitorMood(elf, seconds, elfSeconds, react)) {
     ELF.scale = baseScale;
     return;
   }

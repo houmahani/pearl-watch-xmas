@@ -7,6 +7,7 @@ import { isClaimedByAnother } from "./claims.js";
 import { measureSandDistances } from "./sandDistances.js";
 import { traitsOf } from "./personalities.js";
 import { ladderNear } from "./ladders.js";
+import { wariness } from "../visitor/crewWariness.js";
 
 const CONTINUITY_RADIUS = 60;   // cells: a gap this close to the last one counts as "the same job"
 const TIE_BREAK = 0.05;         // a little taste of its own, so two elves alike don't always want the same spot
@@ -22,7 +23,7 @@ function feelingsAbout(tile, elf, elfColumn, sandDistances, largestPatch) {
     height: 1 - tile.tileY / TILES.height,
     distance: Math.min(1, trip / GRID.width),
     crowd: Math.min(1, tile.busy),
-    danger: Math.min(1, tile.danger),
+    danger: Math.min(1, tile.danger) * wariness(),   // the hand feels more dangerous with a breaker, less with a helper
     continuity: Math.max(0, 1 - sinceLast / CONTINUITY_RADIUS),
     ladder: ladderNear(cellToScreen(tile.cellX, GRID.height).x) ? 1 : 0,
   };

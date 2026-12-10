@@ -1,16 +1,20 @@
 import { VISITOR } from "../config/visitor.js";
-import { pointer } from "../input/drag.js";
+import { hand } from "../visitor/handIntent.js";
+import { guardAfter, guardRelease, guardsWanted, shooDistance } from "../visitor/crewWariness.js";
 import { inPixels } from "../world/view.js";
 import { memoryAt, mostBrokenStrip } from "./rememberHits.js";
 import { traitsOf } from "./personalities.js";
 import { ladders } from "./ladders.js";
 import { crew } from "./crew.js";
+import { pointer } from "../input/drag.js";
 
-// One elf stands in front of the spot the visitor keeps breaking, and shoos the hand away.
+const guardsNow = () => crew.filter((elf) => elf.task === "guard");
+
+// An elf stands in front of the spot the visitor keeps breaking, and shoos the hand away; sooner, and two of them, the warier the crew.
 export function appointGuard(crew) {
-  if (crew.some((elf) => elf.task === "guard")) return;
+  if (guardsNow().length >= guardsWanted()) return;
   const spot = mostBrokenStrip();
-  if (spot.amount < VISITOR.guardAfter) return;
+  if (spot.amount < guardAfter()) return;
   const free = crew.filter((elf) => elf.task === "rest" && !elf.hole && elf.idle?.name !== "lap");
   if (!free.length) return;
   const guard = free.reduce((best, elf) => (traitsOf(elf).guard > traitsOf(best).guard ? elf : best));
@@ -18,7 +22,8 @@ export function appointGuard(crew) {
   guard.guardX = spot.screenX;
 }
 export function updateGuard(elf, walkTowards, deltaSeconds) {
-  if (memoryAt(elf.guardX) < VISITOR.guardRelease) { elf.task = "rest"; elf.guardX = null; return; }
+  const notNeeded = guardsNow().indexOf(elf) >= guardsWanted();
+  if (notNeeded || memoryAt(elf.guardX) < guardRelease()) { elf.task = "rest"; elf.guardX = null; return; }
   const spot = mostBrokenStrip();
   if (spot.amount > memoryAt(elf.guardX) * 1.5) elf.guardX = spot.screenX;   // a spot broken much more: moves there
   elf.guardStill = walkTowards(elf, freeSpotNear(elf, elf.guardX), deltaSeconds);
@@ -33,4 +38,4 @@ function freeSpotNear(elf, screenX) {
   return screenX;
 }
 export const isShooing = (elf) =>
-  elf.task === "guard" && pointer.down && pointer.screen && Math.abs(pointer.screen.x - elf.x) < inPixels(VISITOR.shooDistance);
+  elf.task === "guard" && hand.breaking && Math.abs(pointer.screen.x - elf.x) < inPixels(shooDistance());

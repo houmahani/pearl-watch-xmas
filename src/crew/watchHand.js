@@ -1,5 +1,6 @@
 import { ELF } from "../config/elf.js";
 import { VISITOR } from "../config/visitor.js";
+import { noticeDistance } from "../visitor/crewWariness.js";
 import { pointer } from "../input/drag.js";
 import { inPixels } from "../world/view.js";
 
@@ -23,5 +24,5 @@ export function gazeAt(elf, footY, scale) {
 // A resting elf turns to face the hand when it comes close.
 export function faceTheHand(elf) {
   if (elf.task !== "rest" || !pointer.screen) return;
-  if (Math.abs(pointer.screen.x - elf.x) < inPixels(VISITOR.noticeDistance)) ELF.facing = Math.sign(pointer.screen.x - elf.x) || ELF.facing;
+  if (Math.abs(pointer.screen.x - elf.x) < inPixels(noticeDistance())) ELF.facing = Math.sign(pointer.screen.x - elf.x) || ELF.facing;
 }

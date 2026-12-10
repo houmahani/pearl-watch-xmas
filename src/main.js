@@ -52,25 +52,20 @@ import "./gui/copySettings.js";
 import "./tree/rebuildTree.js";
 
 import * as THREE from "three/webgpu";
-import { GRID } from "./config/grid.js";
 import { SETTINGS } from "./config/settings.js";
 import { DOTS } from "./config/look.js";
 import { camera, renderer, scene } from "./render/renderer.js";
-import { hit, initialTree } from "./sand/grid.js";
+import { initialTree } from "./sand/grid.js";
 import { sandSteps } from "./sand/stepSand.js";
-import { knockLoose } from "./sand/knockLoose.js";
 import { armNextJobs, runArmedJobs } from "./sand/elfGpuWork.js";
 import { paintSand } from "./sand/paintSand.js";
 import { hazeSheet, measurePresence, turnHaze } from "./scene/haze.js";
-import { pointer, screenToCell } from "./input/drag.js";
-import { fadeHitMemory, noteBreaking } from "./crew/rememberHits.js";
+import { fadeHitMemory } from "./crew/rememberHits.js";
 import { appointGuard } from "./crew/standGuard.js";
 import { lerp } from "./helpers/math.js";
 import { fitWindow } from "./world/fitWindow.js";
-import { rememberHole } from "./crew/holes.js";
 import { refreshColumns, sensingIsLive } from "./crew/senseSand.js";
 import { crew, placeCrewAtHome } from "./crew/crew.js";
-import { triggerGasp } from "./crew/gasp.js";
 import { checkForHelp, updateHelpersLeaving } from "./crew/help.js";
 import { checkForFinale } from "./crew/finale.js";
 import { updateElf } from "./crew/updateElf.js";
@@ -78,39 +73,36 @@ import { drawCrew } from "./crew/drawCrew.js";
 import { stepHoverStir } from "./scene/hoverStir.js";
 import { stepTreeTurn } from "./scene/treeTurn.js";
 import { stepSenses } from "./senses/senses.js";
-import { leaveMark } from "./senses/trailMarks.js";
 import { drawSenses, senseView } from "./senses/drawSenses.js";
 import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
 import { refreshBowls } from "./crew/readBowls.js";
 import { trackWorkStart } from "./crew/shareWork.js";
 import { hasWork } from "./crew/updateElf.js";
 import { drawIntentions } from "./crew/drawIntentions.js";
-import { learnFromBreak } from "./crew/learning/lessons.js";
 import { relaxTraits } from "./crew/learning/driftTraits.js";
 import { drawLearning } from "./crew/learning/drawLearning.js";
+import { updateHand } from "./visitor/handIntent.js";
+import { breakUnderHand } from "./visitor/breakTree.js";
+import { answerTaps } from "./visitor/helpGesture.js";
+import { stepBelief } from "./visitor/visitorBelief.js";
+import { thankIfNowHelper } from "./visitor/thank.js";
+import { drawGifts } from "./visitor/drawGifts.js";
+import { drawBelief } from "./visitor/drawBelief.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
 export const statusLabel = document.getElementById("status");
-export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "WebGL fallback"}  ·  ${initialTree.grainCount.toLocaleString("en")} grains  ·  drag to knock them loose  ·  ${SETTINGS.crewSize} elves`;
+export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "WebGL fallback"}  ·  ${initialTree.grainCount.toLocaleString("en")} grains  ·  drag to knock them loose, click the fallen sand to hand it to an elf  ·  ${SETTINGS.crewSize} elves`;
 statusLabel.textContent = baseStatus;
 export const clock = new THREE.Clock();
 export let framesPerSecond = 60;
 renderer.setAnimationLoop(() => {
   const deltaSeconds = Math.min(clock.getDelta(), 0.1);
   runArmedJobs();
-  if (pointer.down && pointer.screen) {
-    const cell = screenToCell(pointer.screen.x, pointer.screen.y);
-    hit.cellX.value = cell.x; hit.cellY.value = cell.y;
-    renderer.compute(knockLoose);
-    if (cell.x > 0 && cell.x < GRID.width && cell.y > 0 && cell.y < GRID.height) {
-      rememberHole(cell.x, cell.y);
-      leaveMark(cell.x, cell.y, "danger", deltaSeconds);
-      if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
-      noteBreaking(pointer.screen.x, cell, deltaSeconds);
-      learnFromBreak(cell.x, cell.y, clock.elapsedTime);
-    }
-  }
+  updateHand();
+  breakUnderHand(clock.elapsedTime, deltaSeconds);
+  answerTaps(clock.elapsedTime);
+  thankIfNowHelper(stepBelief(deltaSeconds), clock.elapsedTime);
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
     renderer.compute(sandSteps[0]);
     renderer.compute(sandSteps[1]);
@@ -140,5 +132,6 @@ renderer.setAnimationLoop(() => {
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);
-  if (senseView.visible) { drawSenses(); drawIntentions(); drawLearning(); }
+  drawGifts(clock.elapsedTime);
+  if (senseView.visible) { drawSenses(); drawIntentions(); drawLearning(); drawBelief(); }
 });

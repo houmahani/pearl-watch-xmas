@@ -17,10 +17,12 @@ function isNearTree(cellX, cellY) {
   }
   return false;
 }
+// Returns whether the hand was breaking the tree (not just passing by).
 export function noteBreaking(screenX, cell, deltaSeconds) {
-  if (!isNearTree(cell.x, cell.y)) return;
+  if (!isNearTree(cell.x, cell.y)) return false;
   const strip = Math.floor(screenX / stripWidth());
   if (strip >= 0 && strip < hitMemory.length) hitMemory[strip] += deltaSeconds;
+  return true;
 }
 export function fadeHitMemory(deltaSeconds) {
   const keep = Math.pow(0.5, deltaSeconds / VISITOR.memoryHalfLife);
