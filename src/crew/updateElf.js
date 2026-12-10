@@ -6,7 +6,8 @@ import { ELF } from "../config/elf.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
-import { findPileNear, findTopGap, isClaimedByAnother } from "./claims.js";
+import { findPileNear, isClaimedByAnother } from "./claims.js";
+import { chooseGap } from "./chooseGap.js";
 import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
@@ -43,7 +44,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "rest") {
     if (sensingIsLive()) {
       if (totalMissing() > DONE_THRESHOLD) {
-        const gap = findTopGap(elf);
+        const gap = chooseGap(elf);
         if (gap) {
           elf.hole = gap;
           elf.pileColumn = findPileNear(gap.x);
@@ -103,6 +104,7 @@ export function updateElf(elf, deltaSeconds) {
     elf.timer -= deltaSeconds;
     if (elf.timer <= 0) {
       placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index, pocket: elf.carrying === 0 });
+      elf.lastHole = { x: elf.hole.x, y: elf.hole.y };
       if (!sensingIsLive() && elf.hole.estimate !== undefined) {
         elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;
         if (elf.carrying === 0 || elf.hole.estimate <= 0) holes.splice(holes.indexOf(elf.hole), 1);
