@@ -9,6 +9,8 @@ import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
+import { mayStartWork, sandLeft } from "./shareWork.js";
+import { senseTotal } from "../senses/senses.js";
 import { GATHER_TASKS, findStuckGrains, startGathering, updateGathering } from "./gatherFromBranches.js";
 import { CARRIER_TASKS, answerSandRequest, askForSandIfFar, goForSandIfNobodyCame, updateCarrier, waitForSand } from "./relaySand.js";
 import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
@@ -19,11 +21,13 @@ import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
 export const LADDER_TOP_GAP = 30;   // px between the top of the ladder and the gap it reaches
 
-export const LEFTOVER_WORTH_A_TRIP = inGrains(15);   // grains: fewer than this left in the bowl and it fetches more sand first
+export const LEFTOVER_WORTH_A_TRIP = inGrains(15);   // grains: fewer than this left in the bowl and it fetches more sand first (unless there is no other sand)
 export const REST_TASKS = new Set(["rest", "toPerch", "climbPerch", "perched"]);
 export const DONE_THRESHOLD = inGrains(30);   // grains: below this the tree counts as whole (a few stragglers are not worth a trip)
+// Work while the tree is clearly broken, and after that as long as there are grains left to put back.
 export function hasWork() {
-  return sensingIsLive() ? totalMissing() > DONE_THRESHOLD : holes.length > 0;
+  if (!sensingIsLive()) return holes.length > 0;
+  return totalMissing() > DONE_THRESHOLD || (totalMissing() > 0 && sandLeft());
 }
 export function walkTowards(elf, targetScreenX, deltaSeconds) {
   const distance = targetScreenX - elf.x;
@@ -38,7 +42,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
   // playing on the tree: if there is work, climb back down first
   if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
-    if (hasWork()) {
+    if (hasWork() && mayStartWork(elf, clock.elapsedTime)) {
       if (elf.task === "toPerch") { elf.task = "rest"; }
       else { elf.hole = { x: perchCell.x, y: perchCell.y }; elf.onLadder = true; elf.perched = false; elf.task = "climbDown"; return; }
     } else {
@@ -53,13 +57,15 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "rest") {
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
     if (sensingIsLive()) {
-      if (totalMissing() > DONE_THRESHOLD) {
+      if (hasWork()) {
         if (!bowlsReadSince(elf.placedAt)) return;   // wait to know what is left in its bowl
+        // not needed yet (or not reacted yet): stays home
+        if (!mayStartWork(elf, clock.elapsedTime)) { elf.hole = null; walkTowards(elf, elf.home, deltaSeconds); return; }
         const gap = chooseGap(elf);
         if (gap) {
           elf.hole = gap;
           // grains left from the last gap: straight on to this one
-          if (grainsInBowl(elf) >= LEFTOVER_WORTH_A_TRIP) { elf.carrying = grainsInBowl(elf); elf.task = "toTree"; askForHolderIfHigh(elf, elfScale(elf)); return; }
+          if (grainsInBowl(elf) > 0 && (grainsInBowl(elf) >= LEFTOVER_WORTH_A_TRIP || senseTotal("loose") < 1)) { elf.carrying = grainsInBowl(elf); elf.task = "toTree"; askForHolderIfHigh(elf, elfScale(elf)); return; }
           elf.pileColumn = findPileNear(gap.x);
           if (elf.pileColumn !== null) {
             elf.waited = 0;

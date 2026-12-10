@@ -7,25 +7,26 @@ import { scoopJobs } from "../sand/elfGpuWork.js";
 import { TILES } from "../senses/senseMaps.js";
 import { senseAt } from "../senses/senses.js";
 import { crew } from "./crew.js";
+import { totalMissing } from "./senseSand.js";
+import { DONE_THRESHOLD } from "./updateElf.js";
 
 export const GATHER_TASKS = new Set(["climbToGather", "climbFromGather"]);
-const MIN_STUCK_GRAINS = 6;        // loose grains in a tile before it's worth climbing for
-const GROUND_BAND = SETTINGS.scoopRadius * 1.5;   // cells above the ground a ground scoop already reaches
+const MIN_STUCK_GRAINS = 6;        // loose grains in a tile before it's worth climbing for (any at all once the tree is nearly whole)
 const DISTANCE_COST = 3;           // how much a trip across the whole grid weighs against a full tile
 const GATHER_SPACING = 30;         // cells: two elves don't climb for the same clump
 const LADDER_TOP_GAP = 30;         // px below the clump where the ladder stops
 
 const someoneGathering = (cellX, self) => crew.some((other) => other !== self && other.gather && Math.abs(other.gather.x - cellX) < GATHER_SPACING);
 
-// No sand on the ground: the best clump of grains stuck in the branches, or null.
+// No sand lying on the ground: the best clump of grains stuck anywhere (in the branches, low on a bough), or null.
 export function findStuckGrains(elf, gapX) {
+  const minimum = totalMissing() <= DONE_THRESHOLD ? 1 : MIN_STUCK_GRAINS;
   let best = null;
   for (let tileY = 0; tileY < TILES.height; tileY++) {
     const cellY = (tileY + 0.5) * GRID.height / TILES.height;
-    if (cellY > GRID.height - GROUND_BAND) break;
     for (let tileX = 0; tileX < TILES.width; tileX++) {
       const stuck = senseAt("loose", tileX, tileY);
-      if (stuck < MIN_STUCK_GRAINS) continue;
+      if (stuck < minimum) continue;
       const cellX = (tileX + 0.5) * GRID.width / TILES.width;
       if (someoneGathering(cellX, elf)) continue;
       const score = stuck - DISTANCE_COST * stuck * Math.abs(cellX - gapX) / GRID.width;

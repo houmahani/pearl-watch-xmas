@@ -2,7 +2,7 @@ import { SENSES } from "../config/senses.js";
 import { TILES } from "./senseMaps.js";
 import { senseAt, senseSnapshot } from "./senses.js";
 
-const MIN_TILE_DAMAGE = 4;   // grains missing before a tile is worth a trip
+const MIN_TILE_DAMAGE = 1;   // grains missing before a tile counts (small ones score low, but they get done in the end)
 const cache = { snapshot: null, tiles: [], largestPatch: 1 };
 
 // The tiles with a hole, each with the damage around it (3×3 tiles), rebuilt when a new copy of the maps arrives.

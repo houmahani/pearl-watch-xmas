@@ -80,6 +80,8 @@ import { leaveMark } from "./senses/trailMarks.js";
 import { drawSenses, senseView } from "./senses/drawSenses.js";
 import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
 import { refreshBowls } from "./crew/readBowls.js";
+import { trackWorkStart } from "./crew/shareWork.js";
+import { hasWork } from "./crew/updateElf.js";
 import { drawIntentions } from "./crew/drawIntentions.js";
 
 addEventListener("resize", fitWindow);
@@ -121,6 +123,7 @@ renderer.setAnimationLoop(() => {
   framesPerSecond = lerp(framesPerSecond, 1 / Math.max(deltaSeconds, 0.001), 0.05);
   const statusText = `${baseStatus}  ·  ${sensingLabel}  ·  ${Math.round(framesPerSecond)} fps`;
   if (statusLabel.textContent !== statusText) statusLabel.textContent = statusText;
+  trackWorkStart(clock.elapsedTime, hasWork());
   checkForHelp(clock.elapsedTime);
   checkForFinale(clock.elapsedTime);
   updateHelpersLeaving(clock.elapsedTime);

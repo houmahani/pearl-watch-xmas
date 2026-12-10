@@ -8,6 +8,7 @@ import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { lastSuccessfulRead, sensingIsLive } from "./senseSand.js";
 import { crew } from "./crew.js";
 import { workload } from "./help.js";
+import { WORKING_TASKS } from "./shareWork.js";
 import { DONE_THRESHOLD, elfScale, walkTowards, LADDER_TOP_GAP } from "./updateElf.js";
 
 // how each personality celebrates the last grain
@@ -25,6 +26,7 @@ export function checkForFinale(seconds) {
   if (finale.episodePeak < FINALE.minimumDamage) { finale.episodePeak = 0; return; }
   finale.quietSince ??= seconds;
   if (seconds - finale.quietSince < FINALE_QUIET) return;
+  if (crew.some((elf) => WORKING_TASKS.has(elf.task))) return;   // someone is still tidying up the last grains
   // the work is done after a real repair: the nearest free core elf takes the last grain up
   const tipScreen = cellToScreen(topTipCell.x, topTipCell.y);
   const candidates = crew.filter((elf) => !elf.helper && elf.task === "rest" && seconds >= elf.frozenUntil);

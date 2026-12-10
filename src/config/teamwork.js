@@ -1,9 +1,12 @@
+import { inGrains } from "./grid.js";
+
 // How the elves help each other (src/crew/board.js and its neighbours). Heights and gaps in elf units (they grow with the elf).
 export const TEAMWORK = {
   holdHeight: 70,           // a ladder taller than this is worth someone holding it
   holdGap: 15,              // how far from the ladder's foot the holder stands
   heldClimbBoost: 1.4,      // climbing a held ladder: faster
   unheldClimbSlowdown: 0.75,// climbing a tall ladder nobody holds: slower, careful
+  grainsPerWorker: inGrains(80), // missing grains for each elf that gets up (a small fall: just one)
   relayDistance: 110,       // cells between the gap and the nearest sand before it's worth asking for a carrier
   tossTime: 1.0,            // seconds the carrier takes to toss the bowl up
   tossRelease: 0.35,        // seconds into the toss when the grains leave its hands

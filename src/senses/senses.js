@@ -31,3 +31,14 @@ export function senseAt(kind, tileX, tileY) {
   return senseSnapshot[(tileY * TILES.width + tileX) * 4 + SENSE_CHANNELS[kind]];
 }
 export const tileOfCell = (cellX, cellY) => ({ x: Math.floor(cellX / SENSES.tileSize), y: Math.floor(cellY / SENSES.tileSize) });
+
+const totals = { snapshot: null, values: [0, 0, 0, 0] };
+// The whole map's amount of a sense (how many grains are missing, lying loose…), worked out once per copy.
+export function senseTotal(kind) {
+  if (totals.snapshot !== senseSnapshot) {
+    totals.snapshot = senseSnapshot;
+    totals.values = [0, 0, 0, 0];
+    for (let index = 0; index < senseSnapshot.length; index++) totals.values[index % 4] += senseSnapshot[index];
+  }
+  return totals.values[SENSE_CHANNELS[kind]];
+}
