@@ -104,8 +104,9 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
   const headCentre = fromAngle(neck, Math.PI + pose.bodyTilt + pose.headTilt, unit.headRadius - 1);
   drawInkCircle(headCentre, unit.headRadius);
   const eyeSize = 0.8 + surprise * 0.7;
-  drawDot({ x: headCentre.x + 3.2, y: headCentre.y + 0.5 }, eyeSize);
-  drawDot({ x: headCentre.x + 6.4, y: headCentre.y + 0.3 }, eyeSize);
+  const gaze = scene.gaze ?? { x: 0, y: 0 };   // eyes slide toward what the elf looks at
+  drawDot({ x: headCentre.x + 3.2 + gaze.x, y: headCentre.y + 0.5 + gaze.y }, eyeSize);
+  drawDot({ x: headCentre.x + 6.4 + gaze.x, y: headCentre.y + 0.3 + gaze.y }, eyeSize);
 
   // hat: a soft cone whose tip bends back and sways
   const hatAngle = pose.bodyTilt + pose.headTilt;

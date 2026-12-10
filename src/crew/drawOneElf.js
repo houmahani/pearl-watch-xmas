@@ -12,6 +12,7 @@ import { drawPlayingElf, drawSleepBubbles } from "./play.js";
 import { drawLappingElf } from "./treeLap.js";
 import { TEAMWORK } from "../config/teamwork.js";
 import { GATHER_TASKS, gatherLadderHeight } from "./gatherFromBranches.js";
+import { faceTheHand, gazeAt } from "./watchHand.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -22,7 +23,9 @@ export function drawOneElf(elf, seconds) {
   ELF.facing = elf.facing;
   const elfSeconds = seconds + elf.phase;
   const ground = groundScreenY();
-  const react = { surprise: elf.surprise, reaction: elf.personality };
+  faceTheHand(elf);
+  const footY = elf.climb > 0 ? ground - elf.climb * ELF.scale : elf.y;
+  const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale) };
   if (elf.idle?.name === "lap") {
     drawLappingElf(elf, seconds, elfSeconds, ELF.scale, react);
     ELF.scale = baseScale;
@@ -89,7 +92,7 @@ export function drawOneElf(elf, seconds) {
       { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: elf.task === "paint" ? "brush" : "ladder", ...react });
   } else {
     const atHome = Math.abs(elf.x - elf.home) < 2;
-    if (elf.task === "rest" && atHome && calmTime > REST_DELAY) drawPlayingElf(elf, elfSeconds, seconds);
+    if (elf.task === "rest" && atHome && calmTime > REST_DELAY) drawPlayingElf(elf, elfSeconds, seconds, react.gaze);
     else {
       const poseName = elf.task === "rest" ? (atHome ? "sit" : "walk") : elf.carrying > 0 ? "carry" : "walk";
       drawElf(elf.x, elf.y, poseName, elfSeconds, react);

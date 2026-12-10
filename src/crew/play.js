@@ -13,18 +13,18 @@ export function tossProgress(seconds) {
 }
 export const handHeight = (elf) => (ELF.legLength + ELF.bodyHeight * 0.9) * elfScale(elf);
 
-export function drawPlayingElf(elf, elfSeconds, seconds) {
+export function drawPlayingElf(elf, elfSeconds, seconds, gaze) {
   const idle = elf.idle;
-  if (!idle) { drawElf(elf.x, elf.y, "sit", elfSeconds, { surprise: elf.surprise, reaction: elf.personality }); return; }
+  if (!idle) { drawElf(elf.x, elf.y, "sit", elfSeconds, { surprise: elf.surprise, reaction: elf.personality, gaze }); return; }
   if (idle.partner) ELF.facing = Math.sign(idle.partner.x - elf.x) || 1;
   if (idle.name === "toss") {
     const progress = tossProgress(seconds);
     const distanceToMe = idle.leader ? progress : 1 - progress;
-    drawElf(elf.x, elf.y, "catch", elfSeconds, { reach: Math.max(0, 1 - distanceToMe * 2.2), surprise: elf.surprise, reaction: elf.personality });
+    drawElf(elf.x, elf.y, "catch", elfSeconds, { reach: Math.max(0, 1 - distanceToMe * 2.2), surprise: elf.surprise, reaction: elf.personality, gaze });
     return;
   }
   if (idle.name === "admire") ELF.facing = Math.sign(innerWidth / 2 - elf.x) || 1;
-  drawElf(elf.x, elf.y, idle.name, elfSeconds, { surprise: elf.surprise, reaction: elf.personality });
+  drawElf(elf.x, elf.y, idle.name, elfSeconds, { surprise: elf.surprise, reaction: elf.personality, gaze });
   if (idle.name === "juggle") drawJuggledGrains(elf, seconds);
   const scale = elfScale(elf);
   if (idle.name === "nap") drawSleepBubbles(elf, seconds, elf.x + ELF.facing * 6 * scale, elf.y - (ELF.bodyHeight + ELF.headRadius * 2) * scale);
