@@ -85,6 +85,9 @@ import { refreshBowls } from "./crew/readBowls.js";
 import { trackWorkStart } from "./crew/shareWork.js";
 import { hasWork } from "./crew/updateElf.js";
 import { drawIntentions } from "./crew/drawIntentions.js";
+import { learnFromBreak } from "./crew/learning/lessons.js";
+import { relaxTraits } from "./crew/learning/driftTraits.js";
+import { drawLearning } from "./crew/learning/drawLearning.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -105,6 +108,7 @@ renderer.setAnimationLoop(() => {
       leaveMark(cell.x, cell.y, "danger", deltaSeconds);
       if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(clock.elapsedTime);
       noteBreaking(pointer.screen.x, cell, deltaSeconds);
+      learnFromBreak(cell.x, cell.y, clock.elapsedTime);
     }
   }
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
@@ -132,8 +136,9 @@ renderer.setAnimationLoop(() => {
   updateHelpersLeaving(clock.elapsedTime);
   fadeHitMemory(deltaSeconds);
   appointGuard(crew);
+  relaxTraits(crew, deltaSeconds);
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);
-  if (senseView.visible) { drawSenses(); drawIntentions(); }
+  if (senseView.visible) { drawSenses(); drawIntentions(); drawLearning(); }
 });

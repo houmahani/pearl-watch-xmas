@@ -8,6 +8,7 @@ import { closeRequestsFrom, openRequests, postRequest, requests } from "./board.
 import { findPileNear } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { traitsOf } from "./personalities.js";
+import { learnFromHelp, learnFromSilence } from "./learning/lessons.js";
 
 export const CARRIER_TASKS = new Set(["fetchSand", "bringSand", "tossUp"]);
 const isWaitingForSand = (climber) => climber.awaitingSand && ["toTree", "climbUp", "waitSand"].includes(climber.task);
@@ -15,6 +16,7 @@ const isWaitingForSand = (climber) => climber.awaitingSand && ["toTree", "climbU
 // The sand is far from the gap: ask for a carrier and head straight for the tree.
 export function askForSandIfFar(elf) {
   if (elf.pileColumn === null || Math.abs(elf.pileColumn - elf.hole.x) < TEAMWORK.relayDistance) return false;
+  if (Math.random() >= traitsOf(elf).asks) return false;
   postRequest("bringSand", elf);
   elf.awaitingSand = true;
   elf.carrying = 0;
@@ -25,6 +27,7 @@ export function askForSandIfFar(elf) {
 export function goForSandIfNobodyCame(elf) {
   if (!elf.awaitingSand || requests.some((request) => request.kind === "bringSand" && request.from === elf && request.takenBy)) return false;
   closeRequestsFrom(elf);
+  learnFromSilence(elf);
   elf.awaitingSand = false;
   elf.task = "toPile";
   return true;
@@ -34,6 +37,7 @@ export function waitForSand(elf, deltaSeconds) {
   elf.waited += deltaSeconds;
   if (elf.waited < TEAMWORK.sandPatience) return;
   closeRequestsFrom(elf);
+  learnFromSilence(elf);
   elf.awaitingSand = false;
   elf.waited = 0;
   elf.task = "climbDown";
@@ -71,6 +75,7 @@ export function updateCarrier(elf, walkTowards, deltaSeconds, seconds) {
     climber.task = "paint";
     climber.timer = SETTINGS.paintTime * traitsOf(climber).paintBoost;
     closeRequestsFrom(climber);
+    learnFromHelp(climber);
     elf.task = "rest";
   }
 }

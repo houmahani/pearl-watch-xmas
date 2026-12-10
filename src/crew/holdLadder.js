@@ -1,17 +1,22 @@
 import { TEAMWORK } from "../config/teamwork.js";
 import { pseudoRandom } from "../helpers/math.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
-import { closeRequestsFrom, openRequests, postRequest } from "./board.js";
+import { closeRequestsFrom, openRequests, postRequest, requests } from "./board.js";
 import { traitsOf } from "./personalities.js";
+import { learnFromHelp, learnFromSilence } from "./learning/lessons.js";
 
 const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown", "waitSand", "waitLadder"]);
 const ladderHeightOf = (elf, scale) => (groundScreenY() - cellToScreen(elf.hole.x, elf.hole.y).y) / scale;
 
 // On its way to a high gap, the elf asks for someone to hold its ladder.
 export function askForHolderIfHigh(elf, scale) {
-  if (elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight) postRequest("holdLadder", elf);
+  if (elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight && Math.random() < traitsOf(elf).asks) postRequest("holdLadder", elf);
 }
-export function stopAskingForHolder(elf) { closeRequestsFrom(elf); elf.helpedBy = null; }
+export function stopAskingForHolder(elf) {
+  if (requests.some((request) => request.kind === "holdLadder" && request.from === elf && !request.takenBy)) learnFromSilence(elf);
+  closeRequestsFrom(elf);
+  elf.helpedBy = null;
+}
 
 // A free elf takes a request if it is willing (its own stable mood about this one) and it is the closest willing one.
 export function answerHoldRequest(elf) {
@@ -33,7 +38,7 @@ export function updateHolder(elf, walkTowards, deltaSeconds, scale) {
   if (!climber || !LADDER_TASKS.has(climber.task)) { if (climber) climber.helpedBy = null; elf.request = null; elf.task = "rest"; return; }
   const side = Math.sign(elf.x - climber.x) || 1;
   const footX = climber.x + side * TEAMWORK.holdGap * scale;
-  if (elf.task === "toHold" && walkTowards(elf, footX, deltaSeconds)) { elf.task = "holding"; climber.helpedBy = elf; }
+  if (elf.task === "toHold" && walkTowards(elf, footX, deltaSeconds)) { elf.task = "holding"; climber.helpedBy = elf; learnFromHelp(climber); }
   if (elf.task === "holding") { elf.x = footX; elf.facing = -side; }
 }
 // How fast the climber goes: faster when held, careful on a tall ladder alone.

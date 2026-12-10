@@ -21,6 +21,7 @@ import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
+import { learnFromRepair } from "./learning/lessons.js";
 export const LADDER_TOP_GAP = 30;
 export const WAIT_BESIDE_LADDER = 50;   // px from the ladder where the next elf waits its turn   // px between the top of the ladder and the gap it reaches
 
@@ -140,6 +141,7 @@ export function updateElf(elf, deltaSeconds) {
     if (elf.timer <= 0) {
       placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index });
       elf.placedAt = clock.elapsedTime;
+      learnFromRepair(elf, clock.elapsedTime);
       elf.lastHole = { x: elf.hole.x, y: elf.hole.y };
       if (!sensingIsLive() && elf.hole.estimate !== undefined) {
         elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;
