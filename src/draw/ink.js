@@ -54,3 +54,16 @@ export function drawDot(centre, radius) {
   context.fillStyle = PUPPET_PALETTE.ink;
   context.fill();
 }
+
+// a small filled star, for star eyes and dizzy heads
+export function drawStar(centre, radius, points = 5) {
+  context.beginPath();
+  for (let cornerIndex = 0; cornerIndex < points * 2; cornerIndex++) {
+    const along = radius * (cornerIndex % 2 === 0 ? 1 : 0.45);
+    const angle = -Math.PI / 2 + (cornerIndex * Math.PI) / points;
+    context.lineTo(centre.x + Math.cos(angle) * along, centre.y + Math.sin(angle) * along);
+  }
+  context.closePath();
+  context.fillStyle = PUPPET_PALETTE.ink;
+  context.fill();
+}

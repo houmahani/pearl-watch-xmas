@@ -3,7 +3,7 @@ import { inPixels } from "../world/view.js";
 import { SETTINGS } from "../config/settings.js";
 import { PUPPET_PALETTE } from "../config/elf.js";
 import { context } from "../draw/overlay.js";
-import { drawLadder } from "../elf/drawElf.js";
+import { drawLadder } from "../elf/drawProps.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { elfScale, walkTowards, LADDER_TOP_GAP } from "./updateElf.js";
 
