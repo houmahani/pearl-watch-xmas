@@ -1,14 +1,12 @@
 import { inGrains } from "../config/grid.js";
 import { inPixels } from "../world/view.js";
 import { SETTINGS } from "../config/settings.js";
-import { ELF, PUPPET_PALETTE } from "../config/elf.js";
-import { context } from "../draw/overlay.js";
 import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { createElf, crew } from "./crew.js";
-import { HELPER_PERSONALITIES } from "./personalities.js";
+import { HELPER_PERSONALITY } from "./personalities.js";
 import { passJobs } from "../sand/elfGpuWork.js";
-import { elfScale, hasWork } from "./updateElf.js";
+import { hasWork } from "./updateElf.js";
 export const HELPER_OFFSCREEN_START = 60, HELPER_OFFSCREEN_SPACING = 25;   // px past the screen edge where helpers arrive from
 
 export const HELP = { callDuration: 1.0, grainsPerHelper: inGrains(250), minimumHelpers: 2 };
@@ -42,8 +40,7 @@ export function spawnHelpers(count) {
     const fromLeft = helperNumber % 2 === 0;
     const offscreenDistance = inPixels(HELPER_OFFSCREEN_START + helperNumber * HELPER_OFFSCREEN_SPACING);
     const offscreenX = fromLeft ? -offscreenDistance : innerWidth + offscreenDistance;
-    const personality = HELPER_PERSONALITIES[Math.floor(Math.random() * HELPER_PERSONALITIES.length)];
-    crew.push(createElf(bowlIndex, { helper: true, x: offscreenX, home: offscreenX, restStyle: "leave", phase: Math.random() * 10, personality }));
+    crew.push(createElf(bowlIndex, { helper: true, x: offscreenX, home: offscreenX, restStyle: "leave", phase: Math.random() * 10, personality: HELPER_PERSONALITY }));
   }
 }
 // helpers with nothing left to do wave goodbye (leaving what is in their bowl to the crew), walk off, and are gone
@@ -56,21 +53,4 @@ export function updateHelpersLeaving(seconds) {
     const elf = crew[index];
     if (elf.helper && elf.saidGoodbye && seconds > elf.wavingUntil && Math.abs(elf.x - elf.home) < 2) crew.splice(index, 1);
   }
-}
-export function drawSoundArcs(elf, seconds) {
-  const scale = elfScale(elf);
-  const mouthX = elf.x + elf.facing * 10 * scale;
-  const mouthY = elf.y - (ELF.legLength + ELF.bodyHeight + ELF.headRadius) * scale;
-  context.strokeStyle = PUPPET_PALETTE.ink;
-  context.lineWidth = 1;
-  for (let arcIndex = 0; arcIndex < 3; arcIndex++) {
-    const grow = ((seconds * 2 + arcIndex / 3) % 1);
-    const radius = (4 + grow * 14) * scale;
-    context.globalAlpha = 1 - grow;
-    context.beginPath();
-    const facingAngle = elf.facing > 0 ? 0 : Math.PI;
-    context.arc(mouthX, mouthY, radius, facingAngle - 0.6, facingAngle + 0.6);
-    context.stroke();
-  }
-  context.globalAlpha = 1;
 }

@@ -9,9 +9,11 @@ export const PERSONALITIES = {
   sleepy:        { reaction: 1.5, helpful: 0.25, guard: 0.1, asks: 1, weights: { size: 0.4, height: -1.2, distance: -1.5, crowd: -0.8, danger: -1.0, continuity: 0.8, ladder: 0.9 }, speed: 0.8,  slides: false, paintBoost: 1,   tripChance: 0,    idles: { perch: 1 } },
   perfectionist: { reaction: 0.4, helpful: 0.5, guard: 0.9, asks: 0.7, weights: { size: 0.6, height: 1.2, distance: -0.4, crowd: -0.6, danger: -0.4, continuity: 1.2, ladder: 0.3 }, speed: 1.0,  slides: false, paintBoost: 1.8, tripChance: 0,    idles: { admire: 4, toss: 3, chat: 2, sit: 1 }, admires: true },
   clumsy:        { reaction: 0.7, helpful: 0.85, guard: 0.4, asks: 1, weights: { size: 0.8, height: 0.2, distance: -0.8, crowd: 0.4, danger: -0.8, continuity: 0.2, ladder: 0.5 }, speed: 1.05, slides: false, paintBoost: 1,   tripChance: 0.3,  idles: { sit: 3, nap: 3, stretch: 2, yawn: 2, lap: 2 } },
+  // the extras the crew calls in: no character of their own (plain look, no quirks), so the four stay the ones we know
+  helper:        { reaction: 0.5, helpful: 0.7, guard: 0, asks: 0.5, weights: { size: 0.8, height: 0.2, distance: -0.8, crowd: -0.5, danger: -0.5, continuity: 0.5, ladder: 0.5 }, speed: 1, slides: false, paintBoost: 1, tripChance: 0, idles: { sit: 1 } },
 };
 export const CORE_PERSONALITIES = ["eager", "sleepy", "perfectionist", "clumsy"];
-export const HELPER_PERSONALITIES = ["eager", "perfectionist", "clumsy"];
+export const HELPER_PERSONALITY = "helper";
 
 // Each elf's own living copy of its personality, which drifts with what happens to it (crew/learning/).
 export function livingCopyOf(personalityName) {
