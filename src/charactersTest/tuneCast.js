@@ -4,7 +4,7 @@ import { PERSONALITIES } from "../crew/personalities.js";
 import { CHARACTERS } from "../data/characters.js";
 import { CHARACTERS_PAGE } from "../config/charactersPage.js";
 
-const PROPORTIONS = { headRadius: [5, 14], hatHeight: [10, 40], hatLean: [0, 1], bodyHeight: [8, 24], bodyWidth: [8, 20], legLength: [6, 20], armLength: [6, 18], lineWidth: [0.5, 2], boilAmount: [0, 1.5] };
+const PROPORTIONS = { headRadius: [4, 12], earLength: [0, 9], hatHeight: [4, 30], hatLean: [-0.5, 1.5], bodyHeight: [8, 26], bodyWidth: [6, 18], legLength: [6, 24], armLength: [6, 20], lineWidth: [0.3, 2], boilAmount: [0, 1.5] };
 const WEIGHT_STEP = 0.05;
 
 // Live sliders: the elves' shared design, and each character's traits; "copy settings" puts them on the clipboard.

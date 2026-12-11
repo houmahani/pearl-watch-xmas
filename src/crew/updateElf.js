@@ -2,7 +2,7 @@ import { GRID, inGrains } from "../config/grid.js";
 import { inPixels, view } from "../world/view.js";
 import { SETTINGS } from "../config/settings.js";
 import { placeJobs, scoopJobs } from "../sand/elfGpuWork.js";
-import { ELF } from "../config/elf.js";
+import { ELF, POSE_TIMES } from "../config/elf.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { holes } from "./holes.js";
 import { sensingIsLive, totalMissing } from "./senseSand.js";
@@ -107,7 +107,8 @@ export function updateElf(elf, deltaSeconds) {
     const pileX = cellToScreen(elf.pileColumn, GRID.height).x;
     if (elf.willTrip && Math.abs(pileX - elf.x) < 120) {
       elf.willTrip = false;
-      elf.tripUntil = clock.elapsedTime + 0.8;
+      elf.tripStart = clock.elapsedTime;
+      elf.tripUntil = clock.elapsedTime + POSE_TIMES.tripSeconds;
       elf.frozenUntil = elf.tripUntil;
       return;
     }

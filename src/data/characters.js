@@ -5,9 +5,12 @@ export const CHARACTERS = [
   { personality: "perfectionist", title: "The perfectionist", line: "Paints slowly and well, climbs for the high gaps, finishes what it started, then steps back to admire.", signature: ["paint", "admire", "stare", "slowClap"] },
   { personality: "clumsy", title: "The clumsy one", line: "Always willing to help and happy in a crowd, but trips on the way. Sits and naps between jobs.", signature: ["walk", "trip", "sit", "nap"] },
 ];
-// every pose the elves know (elf/poses.js), shown on the pose sheet
-export const POSE_NAMES = ["idle", "walk", "carry", "paint", "climb", "slide", "hold", "tossUp", "throw", "catch", "call", "wave", "shoo", "cheer", "clap", "slowClap",
-  "admire", "stare", "juggle", "chat", "stretch", "yawn", "sit", "nap", "sleep", "lie", "dangle", "trip"];
+// every pose the elves know (elf/poses.js and elf/poses/), shown on the pose sheet; gasp is idle with a startle
+export const POSE_NAMES = [
+  "idle", "gasp", "walk", "run", "tiptoe", "carry", "paint", "climb", "slide", "hold", "tossUp", "sweep", "pickUp", "throw", "catch",
+  "call", "chat", "point", "wave", "blowKiss", "shoo", "stare", "salute", "bow", "cheer", "clap", "slowClap", "dance", "laugh", "juggle", "peekaboo",
+  "admire", "think", "angry", "puzzled", "shrug", "facepalm", "cry", "shiver", "sneeze", "stretch", "yawn", "sit", "nap", "sleep", "lie", "dangle", "trip",
+]
 // what each trait means, for the bars on the cards
 export const TRAIT_LABELS = {
   reaction: "gets up after (s)", helpful: "answers requests", guard: "keen to guard", speed: "walking speed", tripChance: "trips", paintBoost: "paints",
