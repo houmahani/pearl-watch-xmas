@@ -35,6 +35,17 @@ export const VISITOR = {
   waryFromRelentless: 0.5,   // added by a fully relentless visitor
   secondGuardAbove: 1.5, // wariness above this: a second elf stands guard
   stareAbove: 1.2,       // wariness above this: elves at home stand and stare at a hand coming close
+  tickleRub: 1,          // body heights of wiggling over an elf (pointer not pressed) that make it laugh
+  tickleMemory: 0.8,     // seconds for the wiggling to fade
+  tickleReach: 1.5,      // × body width each side of the elf where the hand tickles it
+  laughMemory: 15,       // seconds for "how much it has laughed lately" to fade
+  laughTooMuch: 4.5,     // seconds of laughing lately past which it gets cross instead
+  crossTime: 2.6,        // seconds it stays cross (shooing the hand)
+  greetAfter: 0.35,      // seconds the hand rests over an elf before it says hello
+  greetTime: 2.6,        // seconds the hello lasts
+  greetCooldown: 6,      // seconds before the same elf says hello again
+  turnDeadZone: 45,      // px the hand must pass the elf before it turns round to follow it
+  laughTime: 2.2,        // seconds it laughs, longer if the tickling goes on
   thankTime: 1.4,        // seconds an elf waves its thanks
   betrayalWindow: 20,    // seconds: breaking this soon after helping (or while seen as a helper) makes them sulk
   sulkTime: 2.5,         // seconds they sulk, back turned

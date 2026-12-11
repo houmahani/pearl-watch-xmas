@@ -4,7 +4,6 @@ import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { surfaceScreenY } from "./senseSand.js";
 import { REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
-import { drawSoundArcs } from "./help.js";
 import { BRAVO_POSES, finale, topTipCell } from "./finale.js";
 import { drawLeaningLadder, perchCell } from "./perch.js";
 import { elfScale } from "./updateElf.js";
@@ -15,6 +14,10 @@ import { GATHER_TASKS, gatherLadderHeight } from "./gatherFromBranches.js";
 import { faceTheHand, gazeAt } from "./watchHand.js";
 import { isShooing } from "./standGuard.js";
 import { pointer } from "../input/drag.js";
+import { reactToHand } from "../visitor/handOnElf.js";
+import { emotionOfHandPose } from "../config/elfEmotions.js";
+import { isShivering } from "../weather/gust.js";
+import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
 
 export function drawOneElf(elf, seconds) {
@@ -28,9 +31,18 @@ export function drawOneElf(elf, seconds) {
   const ground = groundScreenY();
   faceTheHand(elf);
   const footY = elf.climb > 0 ? ground - elf.climb * ELF.scale : elf.y;
-  const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale) };
+  // what it feels shows even when its hands are busy: grief, or the hand over it (a full pose at rest, a turn of the head when busy)
+  const grieving = griefPose(elf, seconds);
+  const handPose = reactToHand(elf.tickle, elf.personality, { x: elf.x, y: footY }, ELF.scale, pointer.down ? null : pointer.screen, seconds);
+  const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null);
+  const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.idle?.name === "lap") {
     drawLappingElf(elf, seconds, elfSeconds, ELF.scale, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (grieving && elf.griefStops) {
+    drawElf(elf.x, elf.y, grieving, elfSeconds, { ...react, emotion: null, facingUs: true });
     ELF.scale = baseScale;
     return;
   }
@@ -40,12 +52,21 @@ export function drawOneElf(elf, seconds) {
   }
   if (seconds < elf.callingUntil) {
     drawElf(elf.x, elf.y, "call", elfSeconds, react);
-    drawSoundArcs(elf, seconds);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (handPose && elf.task === "rest") {
+    drawElf(elf.x, elf.y, handPose.name, handPose.seconds, { ...react, emotion: null, facingUs: true });
+    ELF.scale = baseScale;
+    return;
+  }
+  if (elf.task === "rest" && isShivering(seconds)) {
+    drawElf(elf.x, elf.y, "shiver", elfSeconds, react);
     ELF.scale = baseScale;
     return;
   }
   if (seconds < elf.tripUntil) {
-    drawElf(elf.x, elf.y, "trip", elfSeconds, react);
+    drawElf(elf.x, elf.y, "trip", seconds - elf.tripStart, react);
     ELF.scale = baseScale;
     return;
   }

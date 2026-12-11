@@ -14,12 +14,12 @@ const handIsNear = (elf) => pointer.screen && Math.abs(pointer.screen.x - elf.x)
 export function drawVisitorMood(elf, seconds, elfSeconds, react) {
   if (seconds < elf.sulkUntil) {
     ELF.facing = -sideOfHand(elf);   // back turned
-    drawElf(elf.x, elf.y, "sit", elfSeconds, { ...react, gaze: SULK_GAZE });
+    drawElf(elf.x, elf.y, "sit", elfSeconds, { ...react, gaze: SULK_GAZE, mood: "sulk" });
     return true;
   }
   if (seconds < elf.thankUntil) {
     ELF.facing = sideOfHand(elf);
-    drawElf(elf.x, elf.y, "wave", elfSeconds, react);
+    drawElf(elf.x, elf.y, "wave", elfSeconds, { ...react, facingUs: true });
     return true;
   }
   const atHome = elf.task === "rest" && Math.abs(elf.x - elf.home) < 2;

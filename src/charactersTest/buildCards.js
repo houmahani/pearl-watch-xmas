@@ -4,6 +4,9 @@ import { castState } from "./castState.js";
 import { createElfCanvas, drawElvesOn } from "./elfCanvas.js";
 import { playPose, signaturePoseAt } from "./playPose.js";
 import { drawTraits } from "./drawTraits.js";
+import { gaspEnvelope } from "../elf/gasp.js";
+import { reactToHand } from "../visitor/handOnElf.js";
+import { emotionOfHandPose } from "../config/elfEmotions.js";
 
 const GROUND_SHARE = 0.86;   // where the ground line sits, down the card's canvas
 const cards = [];
@@ -26,7 +29,7 @@ export function buildCards(cardsElement) {
     traitsElement.className = "traits";
     card.append(poseLabel, startle, traitsElement);
     cardsElement.append(card);
-    cards.push({ character, canvas, poseLabel, traitsElement });
+    cards.push({ character, canvas, poseLabel, traitsElement, tickle: {} });
   }
   refreshTraits();
 }
@@ -36,13 +39,20 @@ export function refreshTraits() {
 export function drawCards(seconds) {
   const { width, height } = CHARACTERS_PAGE.cardSize;
   for (const card of cards) {
-    const poseName = castState.pickedPose ?? signaturePoseAt(card.character, seconds);
+    const feet = { x: width / 2, y: height * GROUND_SHARE };
+    const canvasBox = card.canvas.getBoundingClientRect();
+    const point = castState.pointer && { x: castState.pointer.x - canvasBox.left, y: castState.pointer.y - canvasBox.top };
+    const handPose = reactToHand(card.tickle, card.character.personality, feet, CHARACTERS_PAGE.cardElfScale, point, seconds);
+    const layered = handPose && castState.pickedPose;   // a picked pose keeps playing, the reaction shows on its head
+    const poseName = layered ? castState.pickedPose : handPose?.name ?? castState.pickedPose ?? signaturePoseAt(card.character, seconds);
     card.poseLabel.textContent = poseName;
     const startledAt = castState.startledAt[card.character.personality];
     const sinceStartle = startledAt === undefined ? Infinity : seconds - startledAt;
-    const surprise = Math.max(0, 1 - sinceStartle / CHARACTERS_PAGE.startleSeconds);
+    const surprise = gaspEnvelope(sinceStartle);
     drawElvesOn(card.canvas, CHARACTERS_PAGE.cardElfScale, () => {
-      playPose(width / 2, height * GROUND_SHARE, poseName, seconds, { surprise, reaction: card.character.personality });
+      playPose(feet.x, feet.y, poseName, layered ? seconds : handPose?.seconds ?? seconds, {
+        surprise, reaction: card.character.personality, facingUs: Boolean(handPose) && !layered, emotion: layered ? emotionOfHandPose(handPose.name) : null,
+      });
     });
   }
 }
