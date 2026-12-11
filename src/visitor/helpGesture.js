@@ -8,7 +8,7 @@ import { thankElf } from "./thank.js";
 // A click on the fallen sand: the grains there go to the elf that needs them most nearby, who waves its thanks.
 export function answerTaps(seconds) {
   for (const tap of pointer.taps) {
-    if (tap.intent === "break") continue;
+    if (tap.intent === "break" || tap.intent === "shooBird") continue;
     const column = sandUnder(tap.x, tap.y);
     if (column === null) continue;
     const elf = sandRecipientNear(tap.x);

@@ -88,6 +88,12 @@ import { stepBelief } from "./visitor/visitorBelief.js";
 import { thankIfNowHelper } from "./visitor/thank.js";
 import { drawGifts } from "./visitor/drawGifts.js";
 import { drawBelief } from "./visitor/drawBelief.js";
+import { stepBirds } from "./bird/bird.js";
+import { drawBirds } from "./bird/drawBird.js";
+import { answerBirdShoo } from "./visitor/shooBirds.js";
+import { stepGust } from "./weather/gust.js";
+import { drawSnow } from "./weather/drawSnow.js";
+import { grieveIfDevastated } from "./crew/grieve.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -101,6 +107,9 @@ renderer.setAnimationLoop(() => {
   runArmedJobs();
   updateHand();
   breakUnderHand(clock.elapsedTime, deltaSeconds);
+  answerBirdShoo(clock.elapsedTime);
+  stepBirds(clock.elapsedTime);
+  stepGust(clock.elapsedTime);
   answerTaps(clock.elapsedTime);
   thankIfNowHelper(stepBelief(deltaSeconds), clock.elapsedTime);
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
@@ -125,6 +134,7 @@ renderer.setAnimationLoop(() => {
   trackWorkStart(clock.elapsedTime, hasWork());
   checkForHelp(clock.elapsedTime);
   checkForFinale(clock.elapsedTime);
+  grieveIfDevastated(clock.elapsedTime);
   updateHelpersLeaving(clock.elapsedTime);
   fadeHitMemory(deltaSeconds);
   appointGuard(crew);
@@ -132,6 +142,8 @@ renderer.setAnimationLoop(() => {
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
   drawCrew(clock.elapsedTime, deltaSeconds);
+  drawBirds(clock.elapsedTime);
+  drawSnow(clock.elapsedTime);
   drawGifts(clock.elapsedTime);
   if (senseView.visible) { drawSenses(); drawIntentions(); drawLearning(); drawBelief(); }
 });
