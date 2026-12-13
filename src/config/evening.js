@@ -15,11 +15,11 @@ export const EVENING = {
   ],
 };
 // how dots and dust shine at night: each keeps its own hue at full brightness, then a share of warm light is mixed in
-// dustTint / dustTintShare: the cool light the drifting dust takes at night
+// dustTint / dustTintShare: the cool light the drifting dust takes at night; dotGrow: how much bigger a dot gets once lit (0.4 = 40 %)
 // Night colours measured from the night reference ("Sapin étoilé en particules lumineuses").
 // hazeBrightness: the glow's light at full night (it adds to the sky, so less than by day keeps the dots readable on it); shapeBlur: how blurred the tree's outline is for it (texture levels), shapeSoftness: below 1 = fuller inside;
 // halo / haloStrength / haloWidth / haloHeight: the violet light the tree spreads on the sky behind it (world units, paper depth)
-export const NIGHT_LIGHT = { warm: "#D9DCFF", warmShare: 0.1, dustTint: "#AFC0F2", dustTintShare: 0.65, dotBoost: 1.05, hazeBrightness: 0.45, shapeBlur: 1, shapeSoftness: 0.8, halo: "#1E2A5C", haloStrength: 0.8, haloWidth: 1.2, haloHeight: 1.4 };
+export const NIGHT_LIGHT = { warm: "#D9DCFF", warmShare: 0.1, dustTint: "#AFC0F2", dustTintShare: 0.65, dotGrow: 0.4, dotBoost: 1.05, hazeBrightness: 0.45, shapeBlur: 1, shapeSoftness: 0.8, halo: "#1E2A5C", haloStrength: 0.8, haloWidth: 1.2, haloHeight: 1.4 };
 // stars in the night sky (scene/paper.js): share of the paper's tiny squares that hold one, how high they start (0 = horizon, 1 = top), twinkle speed (radians per second)
 // the lighting-up: how long one dot takes to turn (share of the run), how much each dot's moment is scattered (share of the run)
 export const LIGHTING_UP = { turnShare: 0.06, scatter: 0.12 };
@@ -43,3 +43,6 @@ export const NIGHT_DOTS = [
   { colour: "#F2F0FF", share: 0.12 },   // moon white
   { colour: "#FFD88E", share: 0.07 },   // pale gold sparks
 ];
+// The elves at night: at the lighting-up they turn into drawings of light (pale line, night-blue body), quickly so they never fade into the sky halfway.
+// switchAt / switchLength: when (share of the evening) and how fast; lineGlow: the soft light around their lines (px, colour); pompomGlow: how far each pompom's light spreads (px)
+export const ELF_NIGHT = { ink: "#E6E9FF", fill: "#18204A", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 2.5, lineGlow: "rgba(185, 198, 255, A)", lineGlowAlpha: 0.85, pompomGlowPixels: 9 };

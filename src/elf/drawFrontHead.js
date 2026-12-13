@@ -1,5 +1,6 @@
 import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { context } from "../draw/overlay.js";
+import { drawPompom } from "./drawPompom.js";
 import { drawDot, drawInkCircle, drawTaperedCurve } from "../draw/ink.js";
 import { drawBlush, drawBrow, drawEye, drawMouth } from "./drawFace.js";
 
@@ -68,5 +69,5 @@ function drawFrontHat(headCentre, radius, pose, look) {
   drawTaperedCurve(brimLeft, left, tip);
   drawTaperedCurve(tip, right, brimRight);
   drawTaperedCurve(brimRight, band, brimLeft, 0.9);
-  if (look.pompom !== false) drawInkCircle({ x: tip.x, y: tip.y - ELF.pompomRadius * 0.6 }, ELF.pompomRadius);
+  drawPompom(tip, look);
 }

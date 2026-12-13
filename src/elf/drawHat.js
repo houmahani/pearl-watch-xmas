@@ -1,6 +1,7 @@
 import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { context } from "../draw/overlay.js";
-import { drawInkCircle, drawTaperedCurve } from "../draw/ink.js";
+import { drawPompom } from "./drawPompom.js";
+import { drawTaperedCurve } from "../draw/ink.js";
 
 // A soft cone sitting on the head, its tip pointing up with a pompom.
 export function drawHat(headCentre, pose, look) {
@@ -26,5 +27,5 @@ export function drawHat(headCentre, pose, look) {
   drawTaperedCurve(brimFront, front, tip);
   drawTaperedCurve(tip, back, brimBack);
   drawTaperedCurve(brimBack, band, brimFront, 0.9);
-  if (look.pompom !== false) drawInkCircle({ x: tip.x, y: tip.y - ELF.pompomRadius * 0.6 }, ELF.pompomRadius);
+  drawPompom(tip, look);
 }

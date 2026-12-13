@@ -1,6 +1,7 @@
 import { Color } from "three/webgpu";
 import { uniform } from "three/tsl";
-import { EVENING } from "../config/evening.js";
+import { ELF_NIGHT, EVENING } from "../config/evening.js";
+import { elfNight } from "./elfNight.js";
 import { PUPPET_PALETTE } from "../config/elf.js";
 import { mixHex } from "../helpers/color.js";
 
@@ -19,7 +20,7 @@ function findMoments(progress) {
   return { before, after, amount: Math.min(1, Math.max(0, (progress - before.at) / (after.at - before.at))) };
 }
 
-const applied = { progress: -1, pageSky: "" };
+const applied = { progress: -1, pageSky: "", lineGlow: "" };
 
 // Sets the sky, the light and the elves' ink for this point of the evening (only when it moved: the page's colour costs a style pass).
 export function applyEveningLight(progress) {
@@ -30,8 +31,13 @@ export function applyEveningLight(progress) {
   eveningLight.skyTop.value.set(blend("skyTop"));
   eveningLight.skyHorizon.value.set(blend("skyHorizon"));
   for (const key of NUMBERS) eveningLight[key].value = before[key] + (after[key] - before[key]) * amount;
-  PUPPET_PALETTE.ink = blend("ink");
-  PUPPET_PALETTE.paper = blend("elfFill");
+  // the elves turn into drawings of light at the lighting-up, quickly
+  elfNight.amount = Math.min(1, Math.max(0, (progress - ELF_NIGHT.switchAt) / ELF_NIGHT.switchLength));
+  PUPPET_PALETTE.ink = mixHex(blend("ink"), ELF_NIGHT.ink, elfNight.amount);
+  PUPPET_PALETTE.paper = mixHex(blend("elfFill"), ELF_NIGHT.fill, elfNight.amount);
+  const lineGlow = ELF_NIGHT.lineGlow.replace("A", (ELF_NIGHT.lineGlowAlpha * elfNight.amount).toFixed(2));
+  if (lineGlow !== applied.lineGlow) document.getElementById("overlay").style.filter = elfNight.amount > 0 ? `drop-shadow(0 0 ${ELF_NIGHT.lineGlowPixels}px ${lineGlow})` : "";
+  applied.lineGlow = lineGlow;
   const pageSky = blend("skyHorizon");
   if (pageSky === applied.pageSky) return;
   applied.pageSky = pageSky;
