@@ -14,7 +14,7 @@ export function startPearlJob(elf, seconds) {
   if (elf.helper || seconds < elf.frozenUntil) return false;
   if (crew.filter((other) => PEARL_TASKS.has(other.task)).length >= PEARLS.workers) return false;
   const free = pearls.filter((pearl) => !pearl.carrier && (pearl.state === "fallen" || pearl.state === "basket"));
-  const pearl = free.find((candidate) => candidate.state === "fallen") ?? free[0];
+  const pearl = free.find((candidate) => candidate.state === "fallen") ?? free.sort((first, second) => second.spot.y - first.spot.y)[0];   // from the bottom up, so the star crowns it
   if (!pearl) return false;
   pearl.carrier = elf;
   elf.pearl = pearl;

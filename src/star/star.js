@@ -6,11 +6,13 @@ import { evening } from "../evening/eveningClock.js";
 import { cellToScreen } from "../world/screenMapping.js";
 import { allPearlsHung } from "../pearls/pearls.js";
 import { announceVerdict } from "../verdict/verdict.js";
+import { starWave } from "./starWave.js";
 
 // The evening's goal: the star waits at the tip as an outline; once every pearl hangs and night has come, an elf carries it up.
 export const star = { state: "waiting", placedAt: -Infinity };
 
 export function checkForStar(seconds) {
+  starWave.value = seconds - star.placedAt;
   if (star.state !== "waiting" || finale.elf || !allPearlsHung() || evening.progress < STAR.nightFrom || hasWork()) return;
   const tipScreen = cellToScreen(topTipCell.x, topTipCell.y);
   const candidates = crew.filter((elf) => !elf.helper && elf.task === "rest" && seconds >= elf.frozenUntil);

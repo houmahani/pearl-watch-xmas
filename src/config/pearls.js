@@ -29,4 +29,10 @@ export const STAR = {
   raysTurn: 0.15,           // turns per second of its fine rays
   flareSeconds: 2.5,        // how long every pearl flares when it goes up
   cheerSeconds: 4,          // how long the crew cheers
+  waveSpeedCells: 220,      // the wave of light that runs down the tree from the star: cells per second
+  waveWidthCells: 26,
+  waveLight: 0.7,           // how much brighter a dot gets as it passes (more bleaches the colours into a white band)
+  waveGrow: 0.6,            // how much bigger
+  afterglow: 0.3,           // the light it leaves behind, fading over afterglowSeconds
+  afterglowSeconds: 5,
 };
