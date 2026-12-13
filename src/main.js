@@ -98,6 +98,7 @@ import { answerBirdShoo } from "./visitor/shooBirds.js";
 import { stepGust } from "./weather/gust.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
+import { leaveFootprints } from "./snow/footprints.js";
 import { stepEveningClock } from "./evening/eveningClock.js";
 import { applyEveningLight, eveningLight } from "./evening/eveningLight.js";
 import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
@@ -156,6 +157,7 @@ renderer.setAnimationLoop(() => {
   relaxTraits(crew, deltaSeconds);
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
   armNextJobs();
+  leaveFootprints(clock.elapsedTime);
   drawCrew(clock.elapsedTime, deltaSeconds);
   drawBirds(clock.elapsedTime);
   drawSnow(clock.elapsedTime);

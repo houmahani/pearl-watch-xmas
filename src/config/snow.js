@@ -12,3 +12,7 @@ export const SNOW = {
   ground: { depth: 0.5, edgeSoftness: 0.035, hazeDepth: 0.22, rise: 0.012, bumps: 0.006, bumpWaves: 9, day: "#FFFFFF", dayWhiteness: 0.45, dayShade: "#D9D2DE", night: "#111A3C", nightNear: "#25346A", nightLight: "#4D62AE",
     sparkleShare: 0.03, glintSpacing: 0.012, sparkleSpeed: 1.6, sparkleNight: 2.2, sparkleColour: "#F4F7FF" },
 };
+// Footprints the elves leave in the snow (snow/footprints.js): one print every stride (elf units), left and right feet a little apart (elf units, across the line),
+// each a flat soft oval (elf units, each print up to `variety` bigger or smaller), filling back in over lifetime seconds; only where snow has settled (snowCover); colour by day and at night, the packed edge catching light
+export const FOOTPRINTS = { stride: 9, feetApart: 2.2, width: 2.2, height: 0.6, variety: 0.3, lifetime: 45, max: 240, fromCover: 0.2,
+  day: "rgba(120, 110, 140, A)", night: "rgba(3, 6, 22, A)", dayStrength: 0.22, nightStrength: 0.38, rim: "rgba(220, 228, 255, A)", rimStrength: 0.25, groundTolerance: 4 };

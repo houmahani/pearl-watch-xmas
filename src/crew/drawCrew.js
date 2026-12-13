@@ -12,10 +12,12 @@ import { drawLadders, foldIdleLadders } from "./ladders.js";
 import { drawOrbitRunner } from "./orbitRunner.js";
 import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
+import { drawFootprints } from "../snow/footprints.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
   setBoilFrame(seconds);
+  drawFootprints(seconds);   // under everything the crew draws
   const everyoneHome = crew.every((elf) => elf.helper || (REST_TASKS.has(elf.task) && !(elf.task === "rest" && elf.hole)));
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
