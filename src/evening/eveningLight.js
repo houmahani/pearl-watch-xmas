@@ -33,6 +33,8 @@ export function applyEveningLight(progress) {
   PUPPET_PALETTE.ink = blend("ink");
   PUPPET_PALETTE.paper = blend("elfFill");
   const pageSky = blend("skyHorizon");
-  if (pageSky !== applied.pageSky) document.documentElement.style.setProperty("--sky", pageSky);
+  if (pageSky === applied.pageSky) return;
   applied.pageSky = pageSky;
+  document.documentElement.style.setProperty("--sky", pageSky);
+  document.documentElement.style.setProperty("--verdict-ink", blend("words"));
 }

@@ -97,6 +97,8 @@ import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { stepEveningClock } from "./evening/eveningClock.js";
 import { applyEveningLight } from "./evening/eveningLight.js";
+import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
+import { belief } from "./visitor/visitorBelief.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -115,7 +117,10 @@ renderer.setAnimationLoop(() => {
   stepBirds(clock.elapsedTime);
   stepGust(clock.elapsedTime);
   answerTaps(clock.elapsedTime);
-  thankIfNowHelper(stepBelief(deltaSeconds), clock.elapsedTime);
+  const beliefBefore = stepBelief(deltaSeconds);
+  thankIfNowHelper(beliefBefore, clock.elapsedTime);
+  if (beliefBefore) announceVerdict(belief.label);
+  stepVerdict(clock.elapsedTime);
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
     renderer.compute(sandSteps[0]);
     renderer.compute(sandSteps[1]);
