@@ -1,11 +1,14 @@
 import { renderer } from "../render/renderer.js";
 import { hit } from "./grid.js";
 import { knockLoose } from "./knockLoose.js";
+import { KNOCK_CAUSE, knockCause } from "./workLedger.js";
 
-// Knocks the tree's grains loose round a cell, with its own radius (a bird, a gust), then gives the hand its radius back.
+// The world knocks the tree's grains loose round a cell, with its own radius (a bird, a gust), then gives the hand its radius back.
 export function knockAt(cellX, cellY, radius) {
   const handRadius = hit.radius.value;
   hit.cellX.value = cellX; hit.cellY.value = cellY; hit.radius.value = radius;
+  knockCause.value = KNOCK_CAUSE.world;
   renderer.compute(knockLoose);
   hit.radius.value = handRadius;
+  knockCause.value = KNOCK_CAUSE.hand;
 }
