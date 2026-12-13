@@ -15,7 +15,7 @@ export function drawSnow(seconds) {
   context.save();
   context.strokeStyle = GUST.flakeColour;
   context.lineCap = "round";
-  for (let flakeIndex = 0; flakeIndex < GUST.flakes; flakeIndex++) {
+  for (let flakeIndex = 0; flakeIndex < gust.flakes; flakeIndex++) {
     const speedShare = 0.6 + pseudoRandom(flakeIndex * 5.7 + 2) * 0.8;
     const along = (pseudoRandom(flakeIndex * 7.1) * travel + blowing * GUST.flakeSpeed * speedShare) % travel - SCREEN_MARGIN;
     const x = gust.direction > 0 ? along : innerWidth - along;

@@ -17,3 +17,14 @@ export const GUST = {
   flakeWidth: 1.6,         // px
   flakeColour: "rgba(120, 136, 170, 0.75)",   // slate-blue, like the tree's cool edge
 };
+
+// Now and then, after dusk, the gust is a snowstorm instead (weather/gust.js): longer, heavier snow, many more tears in the windward edge, the snowfall thickening.
+export const STORM = {
+  from: 0.5,               // share of the evening before storms can come
+  chance: 0.4,             // chance a gust after that is a storm
+  duration: 13,            // seconds
+  knocks: 22,
+  flakes: 520,
+  snowfall: 0.8,           // how much falling snow it adds at its height (0–1)
+  windCells: 0.5,          // world units the falling snow is blown sideways at its height
+};
