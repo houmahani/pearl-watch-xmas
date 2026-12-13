@@ -46,7 +46,8 @@ export const NIGHT_DOTS = [
 ];
 // The elves at night: at the lighting-up they turn into drawings of light (pale line, night-blue body), quickly so they never fade into the sky halfway.
 // switchAt / switchLength: when (share of the evening) and how fast; glow / lineGlowPixels / lineGlowAlpha: the soft light around their lines (colour, px, strength); lineThicker: how much thicker their line is at night (0.45 = 45 %); pompomGlow: how far each pompom's light spreads (px)
-export const ELF_NIGHT = { ink: "#262B58", fill: "#DCDDF0", glow: "#E6E9FF", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 3.5, lineGlowAlpha: 1, lineThicker: 0.45, pompomGlowPixels: 11 };
+// scarvesFrom / scarvesLength: when the evening turns cold enough for the elves to put their scarves on (share of the evening), and over how long
+export const ELF_NIGHT = { scarvesFrom: 0.45, scarvesLength: 0.04, ink: "#262B58", fill: "#DCDDF0", glow: "#E6E9FF", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 3.5, lineGlowAlpha: 1, lineThicker: 0.45, pompomGlowPixels: 11 };
 // night looks to try for the elves (panel: evening → elves at night): line (ink), body (fill), the light around the line (glow)
 export const ELF_NIGHT_LOOKS = {
   "moonlit paper": { ink: "#262B58", fill: "#DCDDF0", glow: "#E6E9FF" },

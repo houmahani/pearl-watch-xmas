@@ -2,6 +2,8 @@ import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { lerp } from "../helpers/math.js";
 import { context } from "../draw/overlay.js";
 import { drawDot, drawTaperedCurve } from "../draw/ink.js";
+import { drawScarf } from "./drawScarf.js";
+import { elfNight } from "../evening/elfNight.js";
 
 const FRECKLES = [[0.05, 0.25], [0.28, 0.3], [0.15, 0.45]];   // spots on the cheek, × head radius
 const FRECKLE_RADIUS = 0.28;
@@ -24,14 +26,10 @@ export function drawFaceTouch(touch, headCentre, gaze) {
   }
 }
 
-// ...or on its body: a scarf with a tail blowing back, a patch sewn on the smock.
-export function drawBodyTouch(touch, neck, hip, seconds) {
-  if (touch === "scarf") {
-    const flutter = Math.sin(seconds * 3) * 0.8;
-    const knot = { x: neck.x - 1, y: neck.y + 1 };
-    drawTaperedCurve({ x: neck.x - 3.2, y: neck.y + 0.6 }, { x: neck.x, y: neck.y + 2.4 }, { x: neck.x + 3.2, y: neck.y + 0.6 }, 1.6);
-    drawTaperedCurve(knot, { x: knot.x - 3, y: knot.y + 2 + flutter }, { x: knot.x - 5, y: knot.y + 5 - flutter }, 1.2);
-  }
+// ...or on its body: a scarf in its own colour (the sleepy one wears it all day; the others put one on as the evening turns cold), a patch sewn on the smock.
+export function drawBodyTouch(look, neck, hip, seconds) {
+  const touch = look.touch;
+  drawScarf(neck, seconds, look.colour, touch === "scarf" ? 1 : elfNight.cold * (look.colour ? 1 : 0));
   if (touch === "patch") {
     const centre = { x: lerp(hip.x, neck.x, 0.3) + 1.5, y: lerp(hip.y, neck.y, 0.3) };
     context.lineWidth = ELF.lineWidth * 0.55;

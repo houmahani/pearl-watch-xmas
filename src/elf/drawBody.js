@@ -44,7 +44,7 @@ export function drawBody(pose, look, face, { onLadder, climbOffset, seconds, gaz
   drawLeg(backHip, pose.backLeg, feet.back, pose.facingUs ? -1 : 1);
   if (!backArmInFront && !pose.armsCrossed) drawBackArm();
   drawTunic(neck, hip);
-  drawBodyTouch(look.touch, neck, hip, seconds);
+  drawBodyTouch(look, neck, hip, seconds);
   drawLeg(frontHip, pose.frontLeg, feet.front, 1);
   if (tuckedIn) drawQuilt(neck, pose.bedding.breath);
   if (pose.broom) drawBroom(pose.broom);

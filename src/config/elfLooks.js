@@ -1,25 +1,25 @@
 // What sets each elf apart: the same body, its own resting face (config/elfFaces.js), hat, one small touch and its manner.
-// nightPompom: the colour its pompom shines at night (one of the night's fairy lights); hatLength: × ELF.hatHeight; hatLift: the tip stands straighter (+) or leans back more (−); touch: freckles, scarf, glasses or patch
+// colour: its own colour, on its pompom day and night and on its scarf (one of the night's fairy lights), so the four are told apart at a glance; hatLength: × ELF.hatHeight; hatLift: the tip stands straighter (+) or leans back more (−); touch: freckles, scarf, glasses or patch
 // manner, on top of every pose: pace (× the pose's speed), lean (degrees, + forward), headTilt (degrees, + head held back, − hanging forward),
 // bounce (elf units of spring in the step), stride (× the walk's leg swing), arms (swing, dangle, checklist or balance), wobble (degrees of sway)
 export const ELF_LOOKS = {
   eager: {
-    nightPompom: "#FFD88E",
+    colour: "#FFD88E",
     face: "bright", hatLength: 1, hatLift: 0.45, touch: "freckles", greetings: ["wave", "peekaboo"], grief: "angry",
     manner: { pace: 1.25, lean: 6, headTilt: 4, bounce: 1.4, stride: 1.3, arms: "swing", wobble: 0 },
   },
   sleepy: {
-    nightPompom: "#B4A2FF",
+    colour: "#B4A2FF",
     face: "drowsy", hatLength: 1.1, hatLift: -0.8, touch: "scarf", greetings: ["peekaboo", "wave"], grief: "cry",
     manner: { pace: 0.7, lean: -3, headTilt: -16, bounce: 0, stride: 0.55, arms: "dangle", wobble: 0 },
   },
   perfectionist: {
-    nightPompom: "#8FE0F2",
+    colour: "#8FE0F2",
     face: "focused", hatLength: 0.9, hatLift: 0.2, touch: "glasses", greetings: ["salute", "bow"], grief: "angry",
     manner: { pace: 0.9, lean: -2, headTilt: -6, bounce: 0.2, stride: 0.75, arms: "checklist", wobble: 0 },
   },
   clumsy: {
-    nightPompom: "#D3A4F6",
+    colour: "#D3A4F6",
     face: "sweet", hatLength: 1, hatLift: -0.3, touch: "patch", greetings: ["blowKiss", "wave"], grief: "cry",
     manner: { pace: 1.05, lean: 3, headTilt: -5, bounce: 0.6, stride: 1.1, arms: "balance", wobble: 5 },
   },

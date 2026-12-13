@@ -37,6 +37,7 @@ export function applyEveningLight(progress) {
   for (const key of NUMBERS) eveningLight[key].value = before[key] + (after[key] - before[key]) * amount;
   // the elves turn into drawings of light at the lighting-up, quickly
   elfNight.amount = Math.min(1, Math.max(0, (progress - ELF_NIGHT.switchAt) / ELF_NIGHT.switchLength));
+  elfNight.cold = Math.min(1, Math.max(0, (progress - ELF_NIGHT.scarvesFrom) / ELF_NIGHT.scarvesLength));
   PUPPET_PALETTE.ink = mixHex(blend("ink"), ELF_NIGHT.ink, elfNight.amount);
   PUPPET_PALETTE.paper = mixHex(blend("elfFill"), ELF_NIGHT.fill, elfNight.amount);
   ELF.lineWidth = DAY_LINE_WIDTH * (1 + ELF_NIGHT.lineThicker * elfNight.amount);
