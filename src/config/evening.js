@@ -44,5 +44,5 @@ export const NIGHT_DOTS = [
   { colour: "#FFD88E", share: 0.07 },   // pale gold sparks
 ];
 // The elves at night: at the lighting-up they turn into drawings of light (pale line, night-blue body), quickly so they never fade into the sky halfway.
-// switchAt / switchLength: when (share of the evening) and how fast; lineGlow: the soft light around their lines (px, colour); pompomGlow: how far each pompom's light spreads (px)
-export const ELF_NIGHT = { ink: "#E6E9FF", fill: "#18204A", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 2.5, lineGlow: "rgba(185, 198, 255, A)", lineGlowAlpha: 0.85, pompomGlowPixels: 9 };
+// switchAt / switchLength: when (share of the evening) and how fast; lineGlow: the soft light around their lines (px, colour); lineThicker: how much thicker their line is at night (0.45 = 45 %); pompomGlow: how far each pompom's light spreads (px)
+export const ELF_NIGHT = { ink: "#F6F7FF", fill: "#3D4C96", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 3.5, lineGlow: "rgba(200, 212, 255, A)", lineGlowAlpha: 1, lineThicker: 0.45, pompomGlowPixels: 11 };

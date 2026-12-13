@@ -2,7 +2,7 @@ import { Color } from "three/webgpu";
 import { uniform } from "three/tsl";
 import { ELF_NIGHT, EVENING } from "../config/evening.js";
 import { elfNight } from "./elfNight.js";
-import { PUPPET_PALETTE } from "../config/elf.js";
+import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { mixHex } from "../helpers/color.js";
 
 const FIRST = EVENING.moments[0];
@@ -11,6 +11,7 @@ export const eveningLight = {
   skyTop: uniform(new Color(FIRST.skyTop)), skyHorizon: uniform(new Color(FIRST.skyHorizon)),
   glow: uniform(FIRST.glow), dots: uniform(FIRST.dots), stars: uniform(FIRST.stars), dust: uniform(FIRST.dust), shadowLight: uniform(FIRST.shadowLight), wash: uniform(FIRST.wash),
 };
+const DAY_LINE_WIDTH = ELF.lineWidth;
 const NUMBERS = ["glow", "dots", "stars", "dust", "shadowLight", "wash"];
 
 // the two moments around a point of the evening, and how far we are from the first to the second
@@ -35,6 +36,7 @@ export function applyEveningLight(progress) {
   elfNight.amount = Math.min(1, Math.max(0, (progress - ELF_NIGHT.switchAt) / ELF_NIGHT.switchLength));
   PUPPET_PALETTE.ink = mixHex(blend("ink"), ELF_NIGHT.ink, elfNight.amount);
   PUPPET_PALETTE.paper = mixHex(blend("elfFill"), ELF_NIGHT.fill, elfNight.amount);
+  ELF.lineWidth = DAY_LINE_WIDTH * (1 + ELF_NIGHT.lineThicker * elfNight.amount);
   const lineGlow = ELF_NIGHT.lineGlow.replace("A", (ELF_NIGHT.lineGlowAlpha * elfNight.amount).toFixed(2));
   if (lineGlow !== applied.lineGlow) document.getElementById("overlay").style.filter = elfNight.amount > 0 ? `drop-shadow(0 0 ${ELF_NIGHT.lineGlowPixels}px ${lineGlow})` : "";
   applied.lineGlow = lineGlow;
