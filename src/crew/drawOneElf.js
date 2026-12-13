@@ -17,6 +17,7 @@ import { pointer } from "../input/drag.js";
 import { reactToHand } from "../visitor/handOnElf.js";
 import { emotionOfHandPose } from "../config/elfEmotions.js";
 import { isShivering } from "../weather/gust.js";
+import { isMarvelling } from "../wonder/marvel.js";
 import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
 
@@ -67,6 +68,13 @@ export function drawOneElf(elf, seconds) {
   }
   if (seconds < elf.tripUntil) {
     drawElf(elf.x, elf.y, "trip", seconds - elf.tripStart, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (isMarvelling(elf, seconds)) {
+    const { pose, start, lookX, facingUs } = elf.marvel;
+    if (lookX !== null) ELF.facing = Math.sign(lookX - elf.x) || 1;
+    drawElf(elf.x, elf.y, pose, seconds - start, { ...react, emotion: null, facingUs });
     ELF.scale = baseScale;
     return;
   }

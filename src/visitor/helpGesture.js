@@ -4,6 +4,7 @@ import { giveSand, sandRecipientNear } from "./giveSand.js";
 import { launchGift } from "./drawGifts.js";
 import { noteHelpEvidence } from "./visitorBelief.js";
 import { thankElf } from "./thank.js";
+import { answerHelp } from "../wonder/answerHelp.js";
 
 // A click on the fallen sand: the grains there go to the elf that needs them most nearby, who waves its thanks.
 export function answerTaps(seconds) {
@@ -17,6 +18,7 @@ export function answerTaps(seconds) {
     launchGift(tap, elf, seconds);
     noteHelpEvidence(seconds);
     thankElf(elf, seconds);
+    answerHelp(elf, seconds);
   }
   pointer.taps.length = 0;
 }
