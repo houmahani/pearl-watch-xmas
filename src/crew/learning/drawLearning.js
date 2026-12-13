@@ -5,6 +5,7 @@ import { groundScreenY } from "../../world/screenMapping.js";
 import { crew } from "../crew.js";
 import { elfScale } from "../updateElf.js";
 import { driftOf, learnableTraits } from "./driftTraits.js";
+import { workOf } from "../readWork.js";
 
 const TRAIT_LABELS = { size: "big holes", height: "high up", distance: "long walks", crowd: "company", danger: "the hand", continuity: "habit", ladder: "ladders", helpful: "helps", guard: "guards", asks: "asks" };
 const LABEL_FONT = "10px ui-monospace, monospace";
@@ -14,7 +15,7 @@ const BAR_HEIGHT = 3;       // px
 const LABEL_WIDTH = 62;     // px before the bar
 const ABOVE_HEAD = 10;      // px between the hat and the lowest line
 
-// With the senses view: above each elf, how far its traits have drifted from its personality (bar right = more, left = less).
+// With the senses view: above each elf, its own grains in the tree (and how many the hand and the world broke), and how far its traits have drifted (bar right = more, left = less).
 export function drawLearning() {
   context.font = LABEL_FONT;
   context.fillStyle = PUPPET_PALETTE.ink;
@@ -22,7 +23,6 @@ export function drawLearning() {
   context.lineWidth = 1;
   for (const elf of crew) {
     const drifts = learnableTraits(elf).map((trait) => [trait, driftOf(elf, trait)]).filter(([, drift]) => Math.abs(drift) > LEARNING_SHOWN_ABOVE);
-    if (!drifts.length) continue;
     const scale = elfScale(elf);
     const footY = elf.climb > 0 ? groundScreenY() - elf.climb * scale : elf.y;
     const bottom = footY - (ELF.legLength + ELF.bodyHeight + ELF.headRadius * 2 + ELF.hatHeight) * scale - ABOVE_HEAD;
@@ -37,6 +37,7 @@ export function drawLearning() {
       context.lineTo(centreX, y + 1);
       context.stroke();
     });
-    context.fillText(`${elf.personality} learned`, left, bottom - drifts.length * LINE_HEIGHT);
+    const work = workOf(elf);
+    context.fillText(`${elf.personality} · ${work.standing} mine · broken ${work.brokenByHand} hand, ${work.brokenByWorld} world`, left, bottom - drifts.length * LINE_HEIGHT);
   }
 }

@@ -143,7 +143,7 @@ export function updateElf(elf, deltaSeconds) {
     if (elf.timer <= 0) {
       placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index });
       elf.placedAt = clock.elapsedTime;
-      learnFromRepair(elf, clock.elapsedTime);
+      learnFromRepair(elf);
       elf.lastHole = { x: elf.hole.x, y: elf.hole.y };
       if (!sensingIsLive() && elf.hole.estimate !== undefined) {
         elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;

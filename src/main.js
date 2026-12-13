@@ -76,6 +76,7 @@ import { stepSenses } from "./senses/senses.js";
 import { drawSenses, senseView } from "./senses/drawSenses.js";
 import { leaveCrewMarks } from "./crew/leaveCrewMarks.js";
 import { refreshBowls } from "./crew/readBowls.js";
+import { refreshWork } from "./crew/readWork.js";
 import { trackWorkStart } from "./crew/shareWork.js";
 import { hasWork } from "./crew/updateElf.js";
 import { drawIntentions } from "./crew/drawIntentions.js";
@@ -126,6 +127,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   refreshColumns(clock.elapsedTime);
   refreshBowls(clock.elapsedTime);
+  refreshWork(clock.elapsedTime);
   const sensingLabel = sensingIsLive() ? "sand sensing: live" : "sand sensing: estimated";
   // frames per second, smoothed, so we can see if the dots cost too much
   framesPerSecond = lerp(framesPerSecond, 1 / Math.max(deltaSeconds, 0.001), 0.05);

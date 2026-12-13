@@ -7,7 +7,6 @@ import { rememberHole } from "../crew/holes.js";
 import { leaveMark } from "../senses/trailMarks.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { noteBreaking } from "../crew/rememberHits.js";
-import { learnFromBreak } from "../crew/learning/lessons.js";
 import { hand } from "./handIntent.js";
 import { noteBreakEvidence } from "./visitorBelief.js";
 import { sulkIfBetrayed } from "./sulk.js";
@@ -23,7 +22,6 @@ export function breakUnderHand(seconds, deltaSeconds) {
   leaveMark(cell.x, cell.y, "danger", deltaSeconds);
   if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(seconds);
   if (!noteBreaking(pointer.screen.x, cell, deltaSeconds)) return;
-  learnFromBreak(cell.x, cell.y, seconds);
   noteBreakEvidence(deltaSeconds);
   if (!pointer.press.strokeNoted) { pointer.press.strokeNoted = true; sulkIfBetrayed(seconds); }
 }
