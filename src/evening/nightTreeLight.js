@@ -24,5 +24,5 @@ export function computeNightTreeLight(cellX, cellY) {
     .sub(smoothstep(float(NIGHT_TREE.brightest), float(0), down).mul(NIGHT_TREE.tipDim))
     .sub(smoothstep(float(NIGHT_TREE.brightest), float(1), down).mul(NIGHT_TREE.baseDim));
   const brightness = mix(float(NIGHT_TREE.edgeLight), float(1), column).mul(alongHeight);
-  return { colour: vec3(colour), brightness };
+  return { colour: vec3(colour), brightness, column: column.mul(alongHeight) };
 }

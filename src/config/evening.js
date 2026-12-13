@@ -9,23 +9,26 @@ export const EVENING = {
     { at: 0.3, name: "golden hour", skyTop: "#E6CFD0", skyHorizon: "#F8DBC4", ink: "#33282A", elfFill: "#F7E0CF", glow: 0.06, dots: 0, stars: 0, dust: 0.1, shadowLight: 0.1, words: "#4A3540" },
     { at: 0.55, name: "dusk", skyTop: "#8F84AE", skyHorizon: "#E4B8AE", ink: "#2A2234", elfFill: "#EBCFC4", glow: 0.3, dots: 0, stars: 0.1, dust: 0.45, shadowLight: 0.5, words: "#2E2640" },
     { at: 0.62, name: "lighting up", skyTop: "#5A5388", skyHorizon: "#B48FA8", ink: "#221D32", elfFill: "#E3CBC4", glow: 0.55, dots: 0, stars: 0.3, dust: 0.6, shadowLight: 0.7, words: "#F3E7EE" },
-    { at: 0.72, name: "blue hour", skyTop: "#2A2550", skyHorizon: "#5A4A7C", ink: "#1C1A30", elfFill: "#D9C4C0", glow: 0.85, dots: 1, stars: 0.6, dust: 0.85, shadowLight: 0.9, words: "#F4ECF2" },
-    { at: 1, name: "night", skyTop: "#19162E", skyHorizon: "#3A2C50", ink: "#15142A", elfFill: "#CDB8B6", glow: 1, dots: 1, stars: 1, dust: 1, shadowLight: 1, words: "#F7EFF2" },
+    { at: 0.72, name: "blue hour", skyTop: "#141B45", skyHorizon: "#3B3F78", ink: "#1C1A30", elfFill: "#D9C4C0", glow: 0.85, dots: 1, stars: 0.6, dust: 0.85, shadowLight: 0.9, words: "#F4ECF2" },
+    { at: 1, name: "night", skyTop: "#050817", skyHorizon: "#141A3A", ink: "#15142A", elfFill: "#CDB8B6", glow: 1, dots: 1, stars: 1, dust: 1, shadowLight: 1, words: "#F7EFF2" },
   ],
 };
 // how dots and dust shine at night: each keeps its own hue at full brightness, then a share of warm light is mixed in
 // Night colours measured from the night reference ("Sapin étoilé en particules lumineuses").
 // hazeBrightness: the glow's light at full night (it adds to the sky, so less than by day keeps the dots readable on it); shapeBlur: how blurred the tree's outline is for it (texture levels), shapeSoftness: below 1 = fuller inside;
 // halo / haloStrength / haloWidth / haloHeight: the violet light the tree spreads on the sky behind it (world units, paper depth)
-export const NIGHT_LIGHT = { warm: "#FFE7CF", warmShare: 0.12, dotBoost: 1.05, hazeBrightness: 0.8, shapeBlur: 1, shapeSoftness: 0.8, halo: "#4A3762", haloStrength: 0.9, haloWidth: 1.2, haloHeight: 1.4 };
+export const NIGHT_LIGHT = { warm: "#FFE7CF", warmShare: 0.12, dotBoost: 1.05, hazeBrightness: 0.62, shapeBlur: 1, shapeSoftness: 0.8, halo: "#262452", haloStrength: 0.85, haloWidth: 1.2, haloHeight: 1.4 };
 // stars in the night sky (scene/paper.js): share of the paper's tiny squares that hold one, how high they start (0 = horizon, 1 = top), twinkle speed (radians per second)
 // the lighting-up: how long one dot takes to turn (share of the run), how much each dot's moment is scattered (share of the run)
 export const LIGHTING_UP = { turnShare: 0.06, scatter: 0.12 };
 export const STARS = { density: 0.0009, from: 0.35, size: 900, twinkleSpeed: 1.3, colour: "#F4F1FF" };
 // The tree's own light at night, measured across and down the night reference (blurred): a narrow amber column on the trunk, rose around it, mauve to the edges, bluish low right.
 // ramp: colour by distance from the trunk (0 = trunk, 1 = the tier's edge); column: width of the bright column (share of the tier's half width), narrowest: the least that half width counts for near the tip (share of the tree's width, so the column stays soft there);
-// brightest / tipDim / baseDim: where down the tree it is brightest (0 = tip, 1 = base) and how much dimmer the tip and the base are; edgeLight: light left at the tier's edge; dotsTake: how much the dots take the ramp's colour
+// brightest / tipDim / baseDim: where down the tree it is brightest (0 = tip, 1 = base) and how much dimmer the tip and the base are; edgeLight: light left at the tier's edge; heat / dotHeat: how far above white the column's light and its dots go (so they spill the most); dotsTake: how much the dots take the ramp's colour
 export const NIGHT_TREE = {
-  ramp: [[0, "#FFBC82"], [0.3, "#E9998F"], [0.55, "#C98CA8"], [0.8, "#8E6CA0"], [1, "#5E4775"]],
-  coolLowRight: "#8780B1", column: 0.38, narrowest: 0.14, brightest: 0.55, tipDim: 0.55, baseDim: 0.65, edgeLight: 0.12, dotsTake: 0.55,
+  ramp: [[0, "#FF9A4A"], [0.22, "#FF8F6A"], [0.42, "#E48A9C"], [0.55, "#C98CA8"], [0.8, "#8E6CA0"], [1, "#5E4775"]],
+  coolLowRight: "#8780B1", column: 0.38, narrowest: 0.14, brightest: 0.55, tipDim: 0.55, baseDim: 0.65, edgeLight: 0.06, heat: 1.1, dotHeat: 2.4, dotsTake: 0.55,
 };
+// Real glow (render/glowPass.js): bright light spills around itself, only as night falls (times the evening's glow).
+// strength: how much it spills, radius: how far (0–1), threshold: how bright a pixel must be to spill (light above 1 spills most)
+export const BLOOM = { strength: 0.85, radius: 0.45, threshold: 0.72 };

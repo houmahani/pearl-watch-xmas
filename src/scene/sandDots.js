@@ -123,7 +123,7 @@ export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), flo
 // by day ink on paper, at night each dot shines in its own hue
 // at night each dot shines: its own hue, taking the tree's night light where it stands (amber on the trunk, rose, mauve to the edges), brighter where the light is
 const nightHere = computeNightTreeLight(dotCellX, dotCellY);
-const dotNight = varying(vec4(nightHere.colour.mul(nightHere.brightness.mul(0.5).add(0.6)), computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))))));
+const dotNight = varying(vec4(nightHere.colour.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(nightHere.column.mul(NIGHT_TREE.dotHeat - 1).add(1)), computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))))));
 const dotLitUp = dotNight.w;
 const dotNightColour = mix(liftForNight(dotDayColour, float(1)), dotNight.xyz, NIGHT_TREE.dotsTake);
 useGlowBlend(dotMaterial, mix(dotDayColour, dotNightColour, dotLitUp), dotOpacity, dotLitUp);

@@ -96,7 +96,8 @@ import { stepGust } from "./weather/gust.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { stepEveningClock } from "./evening/eveningClock.js";
-import { applyEveningLight } from "./evening/eveningLight.js";
+import { applyEveningLight, eveningLight } from "./evening/eveningLight.js";
+import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
 import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
 import { belief } from "./visitor/visitorBelief.js";
 
@@ -132,7 +133,8 @@ renderer.setAnimationLoop(() => {
   turnHaze();
   if (hazeSheet.visible) renderer.compute(measurePresence);
   if (!DOTS.show) renderer.compute(paintSand);
-  renderer.render(scene, camera);
+  setGlowSpill(eveningLight.glow.value);
+  renderWithGlow();
   refreshColumns(clock.elapsedTime);
   refreshBowls(clock.elapsedTime);
   refreshWork(clock.elapsedTime);
