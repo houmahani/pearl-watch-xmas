@@ -13,11 +13,16 @@ import { drawOrbitRunner } from "./orbitRunner.js";
 import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { drawFootprints } from "../snow/footprints.js";
+import { drawBasket, drawCarriedPearl, drawTreePearls } from "../pearls/drawPearls.js";
+import { drawStar } from "../star/drawStar.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
   setBoilFrame(seconds);
   drawFootprints(seconds);   // under everything the crew draws
+  drawTreePearls(seconds);
+  drawStar(seconds);
+  drawBasket(seconds);
   const everyoneHome = crew.every((elf) => elf.helper || (REST_TASKS.has(elf.task) && !(elf.task === "rest" && elf.hole)));
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);
@@ -29,6 +34,7 @@ export function drawCrew(seconds, deltaSeconds) {
   for (const elf of crew) {
     elf.surprise = gaspAmount(elf, seconds);
     drawOneElf(elf, seconds);
+    drawCarriedPearl(elf, seconds);
   }
   drawTossedGrain(seconds);
   drawTossedSand(seconds);

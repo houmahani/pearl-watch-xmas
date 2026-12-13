@@ -99,6 +99,8 @@ import { stepGust } from "./weather/gust.js";
 import { stepTremor } from "./globe/tremor.js";
 import { feelShake } from "./globe/feelShake.js";
 import { stepWonderMoments } from "./wonder/wonderMoments.js";
+import { stepPearls } from "./pearls/pearls.js";
+import { checkForStar } from "./star/star.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { leaveFootprints } from "./snow/footprints.js";
@@ -106,6 +108,7 @@ import { stepEveningClock } from "./evening/eveningClock.js";
 import { applyEveningLight, eveningLight } from "./evening/eveningLight.js";
 import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
 import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
+announceVerdict("tonight");   // the evening's goal, said once on arrival
 import { belief } from "./visitor/visitorBelief.js";
 
 addEventListener("resize", fitWindow);
@@ -127,6 +130,8 @@ renderer.setAnimationLoop(() => {
   feelShake(clock.elapsedTime, deltaSeconds);
   stepTremor(clock.elapsedTime);
   stepWonderMoments(clock.elapsedTime);
+  stepPearls(deltaSeconds);
+  checkForStar(clock.elapsedTime);
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
   thankIfNowHelper(beliefBefore, clock.elapsedTime);

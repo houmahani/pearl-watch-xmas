@@ -10,11 +10,12 @@ import { crew } from "./crew.js";
 import { workload } from "./help.js";
 import { WORKING_TASKS } from "./shareWork.js";
 import { DONE_THRESHOLD, elfScale, walkTowards, LADDER_TOP_GAP } from "./updateElf.js";
+import { placeStar } from "../star/star.js";
 
 // how each personality celebrates the last grain
 export const BRAVO_POSES = { eager: "cheer", clumsy: "clap", sleepy: "slowClap", perfectionist: "stare" };
 export const FINALE = { minimumDamage: inGrains(200), climbBoost: 2, placeTime: 0.6, twinkleTime: 1.3, cheerTime: 1.6 };
-export const finale = { episodePeak: 0, elf: null, twinkleStart: -Infinity, cheerUntil: 0, quietSince: null };
+export const finale = { star: false, episodePeak: 0, elf: null, twinkleStart: -Infinity, cheerUntil: 0, quietSince: null };
 export const FINALE_QUIET = 0.8;   // seconds the work must stay done (readings can flicker)
 export const topTipCell = treeGeometry().topTip;
 
@@ -54,6 +55,7 @@ export function updateFinaleElf(elf, deltaSeconds, seconds) {
       elf.carrying = 0;
       finale.twinkleStart = seconds;
       finale.cheerUntil = seconds + FINALE.cheerTime;
+      if (finale.star) { finale.star = false; placeStar(seconds); }
       elf.task = "climbDown";
       finale.elf = null;
     }

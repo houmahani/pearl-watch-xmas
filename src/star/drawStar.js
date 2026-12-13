@@ -1,0 +1,86 @@
+import { STAR } from "../config/pearls.js";
+import { ELF, PUPPET_PALETTE } from "../config/elf.js";
+import { context } from "../draw/overlay.js";
+import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
+import { view } from "../world/view.js";
+import { eveningLight } from "../evening/eveningLight.js";
+import { finale, topTipCell } from "../crew/finale.js";
+import { elfScale } from "../crew/updateElf.js";
+import { star } from "./star.js";
+
+const POINTS = 5;
+const INNER = 0.45;   // inner corners, × its radius
+const RAYS = 10;
+
+function traceStar(x, y, radius) {
+  context.beginPath();
+  for (let corner = 0; corner < POINTS * 2; corner++) {
+    const angle = -Math.PI / 2 + corner * Math.PI / POINTS;
+    const length = corner % 2 === 0 ? radius : radius * INNER;
+    context.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+  }
+  context.closePath();
+}
+
+// The star: a faint dotted outline waiting at the tip, in an elf's hand on the way up, then shining with fine turning rays.
+export function drawStar(seconds) {
+  const unit = ELF.scale * view.scale;
+  const tip = cellToScreen(topTipCell.x, topTipCell.y);
+  const radius = STAR.radius * unit, night = eveningLight.glow.value;
+  context.save();
+  if (star.state === "waiting" || star.state === "carried") {
+    context.globalAlpha = STAR.outline;
+    context.strokeStyle = night > 0.5 ? STAR.colour : PUPPET_PALETTE.ink;
+    context.lineWidth = ELF.lineWidth * 0.5 * unit;
+    context.setLineDash([1.5 * unit, 2 * unit]);
+    traceStar(tip.x, tip.y - radius * 0.6, radius);
+    context.stroke();
+  }
+  context.restore();
+  if (star.state === "carried" && finale.elf) drawCarriedStar(finale.elf, seconds);
+  if (star.state === "up") drawShiningStar(tip.x, tip.y - radius * 0.6, radius, seconds, night);
+}
+
+function drawShiningStar(x, y, radius, seconds, night) {
+  const growing = Math.min(1, (seconds - star.placedAt) / 0.6);
+  context.save();
+  context.strokeStyle = STAR.colour;
+  context.lineCap = "round";
+  context.globalAlpha = 0.35 + night * 0.4;
+  context.lineWidth = ELF.lineWidth * 0.4 * ELF.scale * view.scale;
+  for (let ray = 0; ray < RAYS; ray++) {
+    const angle = seconds * STAR.raysTurn * Math.PI * 2 + ray / RAYS * Math.PI * 2;
+    const length = radius * (ray % 2 === 0 ? 2.6 : 1.8) * growing;
+    context.beginPath();
+    context.moveTo(x + Math.cos(angle) * radius * 1.2, y + Math.sin(angle) * radius * 1.2);
+    context.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    context.stroke();
+  }
+  context.globalAlpha = 1;
+  context.shadowColor = STAR.colour;
+  context.shadowBlur = STAR.glowPixels * (0.4 + night);
+  context.fillStyle = STAR.colour;
+  traceStar(x, y, radius * growing);
+  context.fill();
+  context.shadowBlur = 0;
+  context.lineWidth = ELF.lineWidth * 0.6 * ELF.scale * view.scale * (1 - night);
+  context.strokeStyle = PUPPET_PALETTE.ink;
+  if (night < 1) context.stroke();
+  context.restore();
+}
+
+function drawCarriedStar(elf, seconds) {
+  const scale = elfScale(elf);
+  const footY = elf.climb > 0 ? groundScreenY() - elf.climb * scale : elf.y;
+  const x = elf.x + elf.facing * 5 * scale, y = footY - (ELF.legLength + ELF.bodyHeight) * scale;
+  context.save();
+  context.shadowColor = STAR.colour;
+  context.shadowBlur = STAR.glowPixels * 0.5;
+  context.fillStyle = STAR.colour;
+  context.strokeStyle = PUPPET_PALETTE.ink;
+  context.lineWidth = ELF.lineWidth * 0.5 * scale;
+  traceStar(x, y + Math.sin(seconds * 4) * scale * 0.4, STAR.radius * 0.55 * scale);
+  context.fill();
+  context.stroke();
+  context.restore();
+}

@@ -1,0 +1,38 @@
+import { STAR } from "../config/pearls.js";
+import { crew } from "../crew/crew.js";
+import { finale, topTipCell } from "../crew/finale.js";
+import { hasWork } from "../crew/updateElf.js";
+import { evening } from "../evening/eveningClock.js";
+import { cellToScreen } from "../world/screenMapping.js";
+import { allPearlsHung } from "../pearls/pearls.js";
+import { announceVerdict } from "../verdict/verdict.js";
+
+// The evening's goal: the star waits at the tip as an outline; once every pearl hangs and night has come, an elf carries it up.
+export const star = { state: "waiting", placedAt: -Infinity };
+
+export function checkForStar(seconds) {
+  if (star.state !== "waiting" || finale.elf || !allPearlsHung() || evening.progress < STAR.nightFrom || hasWork()) return;
+  const tipScreen = cellToScreen(topTipCell.x, topTipCell.y);
+  const candidates = crew.filter((elf) => !elf.helper && elf.task === "rest" && seconds >= elf.frozenUntil);
+  if (!candidates.length) return;
+  candidates.sort((first, second) => Math.abs(first.x - tipScreen.x) - Math.abs(second.x - tipScreen.x));
+  finale.elf = candidates[0];
+  finale.star = true;
+  finale.elf.task = "finaleWalk";
+  finale.elf.carrying = 1;
+  star.state = "carried";
+}
+
+// the elf has reached the top
+export function placeStar(seconds) {
+  star.state = "up";
+  star.placedAt = seconds;
+  finale.cheerUntil = seconds + STAR.cheerSeconds;
+  announceVerdict("star");
+}
+
+// how much every pearl flares as the star goes up (0–1)
+export function pearlFlare(seconds) {
+  const share = (seconds - star.placedAt) / STAR.flareSeconds;
+  return share < 0 || share > 1 ? 0 : Math.sin(share * Math.PI);
+}
