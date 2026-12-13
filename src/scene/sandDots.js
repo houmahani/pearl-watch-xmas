@@ -73,9 +73,10 @@ export const dotDepth = select(isHeld, depthRoll.mul(thicknessField.element(dotC
 // it's alive and round: held grains sit in the tree's volume, swing round the trunk, float around their spot and sway in the breeze
 export const volumeOffset = select(isHeld, computeVolume(dotCellX, dotCellY, hash(dotCellIndex.add(uint(5151)))), vec3(0, 0, 0));
 export const backness = computeBackness(volumeOffset.y);
-export const hoverStir = select(isHeld, computeHoverStir(dotCellX, dotCellY), vec3(0, 0, 0));
+const hoverRoll = hash(dotCellIndex.add(uint(1717)));   // each dot feels the hand its own way
+export const hoverStir = select(isHeld, computeHoverStir(dotCellX, dotCellY, hoverRoll), vec3(0, 0, 0));
 // the hand's light on this dot, and the ripple's push
-export const hoverLight = computeHoverLight(dotCellX, dotCellY);
+export const hoverLight = computeHoverLight(dotCellX, dotCellY, hoverRoll);
 const handLight = select(isHeld, hoverLight.light, float(0));
 export const driftingLight = computeDriftingLight(hash(dotCellIndex.add(uint(2323))));
 export const exhale = computeExhale(hash(dotCellIndex.add(uint(6161))), dotCellX, thicknessHere.oneMinus());

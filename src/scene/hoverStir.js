@@ -1,4 +1,4 @@
-import { float, vec2, vec3, uniform, exp, atan, sin, time } from "three/tsl";
+import { float, vec2, vec3, uniform, sin, cos, fract, mix, time } from "three/tsl";
 import { HOVER, MAGIC } from "../config/look.js";
 import { pointer, screenToCell } from "../input/drag.js";
 import { lerp } from "../helpers/math.js";
@@ -36,26 +36,27 @@ export function stepHoverStir(deltaSeconds) {
   handDrift.value.y = lerp(handDrift.value.y, direction.y, driftFollow);
 }
 
-// How far a dot is from the hand, measured so the touched zone is never a circle: its edge wavers and drifts, and it stretches along the hand's movement.
-export function computeHandDistance(cellX, cellY) {
+// How far a dot is from the hand, as this dot feels it: each dot has its own reach (roll 0–1), so the touched zone has no edge or shape, only dots stirred here and there, fewer further out.
+export function computeHandDistance(cellX, cellY, roll) {
   const away = vec2(cellX, cellY).sub(stirCell);
-  const angle = atan(away.y, away.x);
-  const waver = float(1).add(sin(angle.mul(3).add(time.mul(0.7))).mul(0.6).add(sin(angle.mul(5).sub(time.mul(1.1))).mul(0.4)).mul(HOVER.waver));
-  const driftLength = handDrift.length();
-  const alongMovement = away.dot(handDrift.div(driftLength.max(0.001)));
-  const stretched = away.length().pow(2).sub(alongMovement.pow(2).mul(driftLength.mul(HOVER.stretch).div(driftLength.mul(HOVER.stretch).add(1))));
-  return { away, distance: stretched.max(0).sqrt().mul(waver) };
+  const ownReach = mix(float(HOVER.reachSpread[0]), float(HOVER.reachSpread[1]), roll.pow(2));
+  return { away, distance: away.length().div(ownReach) };
 }
 
+// how much the hand reaches a dot at this distance: a long soft tail rather than a disc
+export const computeReach = (distance, radius) => float(1).div(distance.div(radius).pow(2).add(1).pow(1.5));
+
 // how far this dot is moved: across and down (cells), and towards the eye (cells)
-export function computeHoverStir(cellX, cellY) {
-  const { away, distance } = computeHandDistance(cellX, cellY);
-  const reach = exp(distance.div(MAGIC.stirRadiusCells).pow(2).negate());
+export function computeHoverStir(cellX, cellY, roll) {
+  const { away, distance } = computeHandDistance(cellX, cellY, roll);
+  const reach = computeReach(distance, float(MAGIC.stirRadiusCells));
   const outwards = away.div(away.length().max(0.001));
   const roundTheHand = vec2(outwards.y.negate(), outwards.x);
+  const ownAngle = fract(roll.mul(91.7)).mul(Math.PI * 2).add(time.mul(HOVER.jostleSpin));
+  const jostled = vec2(cos(ownAngle), sin(ownAngle)).mul(reach).mul(stirAmount).mul(HOVER.jostleCells);   // each dot knocked its own way, like dust
   const night = eveningLight.dots;
-  const carried = handDrift.mul(reach).mul(HOVER.wakeCells);
+  const carried = handDrift.mul(reach).mul(HOVER.wakeCells).mul(fract(roll.mul(37.3)).mul(0.8).add(0.6));
   const turned = roundTheHand.mul(reach).mul(stirAmount).mul(HOVER.swirlCells);
   const parted = outwards.mul(reach).mul(stirAmount).mul(MAGIC.stirCells).mul(night);   // parting leaves a hole ringed by darker dots: only at night
-  return vec3(carried.add(turned).add(parted), reach.mul(stirAmount).mul(MAGIC.stirLiftCells).mul(night.mul(0.75).add(0.25)));
+  return vec3(carried.add(turned).add(jostled).add(parted), reach.mul(stirAmount).mul(MAGIC.stirLiftCells).mul(night.mul(0.75).add(0.25)));
 }

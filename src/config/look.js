@@ -52,9 +52,9 @@ export const MAGIC = { floatCells: 0.2, floatSpeed: 0.22, breezeCells: 0.9, bree
   focusFrom: 0.1, focusTo: 0.95, focusTopFrom: -0.1, focusTopTo: 0.5, focusStrength: 1, focusBlur: 0.7, focusFade: 0.55};
 export const COOL_EDGE = { strength: 1, dots: "#6E7DA3", mist: "#F4F7FB", mistLift: 0.35, from: 0.3, to: 0.95, topFrom: -0.35, topTo: 0.25, blur: 0.5, fade: 0.65 };
 // the hand over the tree (scene/hoverStir.js, scene/hoverLight.js): the dots swirl slowly round it, light up as it passes, and rings of light ripple out while it moves
-// wakeCells: how far the dots are carried along the hand's movement (cells); waver: how much the touched zone's edge wavers (0 = a circle); stretch: how much it stretches along the movement;
+// wakeCells: how far the dots are carried along the hand's movement (cells); reachSpread: how far each dot feels the hand, smallest and largest (× the radius; a wide spread leaves no edge); jostleCells: how far each dot is knocked its own way; jostleSpin: how fast that way turns;
 // swirlCells: how far a dot turns round the hand at most (cells); lightRadiusCells: how far its light reaches; light: how much the dots light up at night (0–1; by day they are only carried along; parting, rings and light are for the night);
 // nightFlare: at night how far above white a dot under the hand goes (so it blooms); grow: how much bigger a lit dot gets;
 // ripple…: rings per second, how fast they travel (cells per second), how wide (cells), how far they go (cells), how much they push dots outward (cells) and light them
-export const HOVER = { wakeCells: 6, waver: 0.35, stretch: 1.6, swirlCells: 4, lightRadiusCells: 22, light: 0.85, nightFlare: 2.2, grow: 0.5,
+export const HOVER = { wakeCells: 6, reachSpread: [0.35, 2.2], jostleCells: 3, jostleSpin: 0.6, swirlCells: 3, lightRadiusCells: 22, light: 0.85, nightFlare: 2.2, grow: 0.5,
   ripplesPerSecond: 0.9, rippleSpeedCells: 70, rippleWidthCells: 5, rippleReachCells: 75, ripplePushCells: 1.6, rippleLight: 0.6 };
