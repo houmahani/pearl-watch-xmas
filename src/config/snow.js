@@ -7,7 +7,8 @@ export const SNOW = {
     nearFrom: 0.9, nearBlur: 0.42, opacity: [0.3, 0.75], day: "#BCC3D8", night: "#C3CDF2", nightGlow: 0.5 },
   // ground: the snow lying below the ground line: how deep it shows at full cover (world units below the line), how far its soft top rises above the line,
   // the bumps of its surface (world units, waves along the line), its colour by day (white mixed into the sky's colour by dayWhiteness) and at night (lit bluish, brighter towards the tree),
-  // sparkles: share of its tiny squares that glint, how fast they twinkle, how bright at night (above 1 blooms)
-  ground: { depth: 0.5, rise: 0.012, bumps: 0.006, bumpWaves: 9, day: "#FFFFFF", dayWhiteness: 0.45, dayShade: "#D9D2DE", night: "#111A3C", nightNear: "#25346A", nightLight: "#4D62AE",
-    sparkleShare: 0.004, sparkleGrid: [700, 140], sparkleSpeed: 1.6, sparkleNight: 2.2, sparkleColour: "#F4F7FF" },
+  // edgeSoftness: how softly its far edge melts into the sky (world units), hazeDepth: how far down the sky's colour reaches into it (world units);
+// sparkles: share of the glint spots that glint, how far apart the spots are (world units), how fast they twinkle, how bright at night (above 1 blooms)
+  ground: { depth: 0.5, edgeSoftness: 0.035, hazeDepth: 0.22, rise: 0.012, bumps: 0.006, bumpWaves: 9, day: "#FFFFFF", dayWhiteness: 0.45, dayShade: "#D9D2DE", night: "#111A3C", nightNear: "#25346A", nightLight: "#4D62AE",
+    sparkleShare: 0.03, glintSpacing: 0.012, sparkleSpeed: 1.6, sparkleNight: 2.2, sparkleColour: "#F4F7FF" },
 };
