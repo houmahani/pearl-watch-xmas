@@ -4,6 +4,8 @@ import { GRID, WORLD } from "../config/grid.js";
 import { GROUND_SHADOW } from "../config/look.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { scene } from "../render/renderer.js";
+import { eveningLight } from "../evening/eveningLight.js";
+import { useGlowBlend } from "../evening/glowBlend.js";
 
 const GEOMETRY = treeGeometry();
 const TRUNK_X = GEOMETRY.centreX / GRID.width * WORLD.width - WORLD.width / 2;
@@ -22,8 +24,10 @@ const reach = select(up.lessThan(0), float(GROUND_SHADOW.below), float(GROUND_SH
 const contact = exp(across.div(GROUND_SHADOW.contactWidth).pow(2).negate()).mul(exp(up.div(reach).pow(2).negate())).mul(GROUND_SHADOW.contact);
 const alongCast = across.sub(GROUND_SHADOW.castShift).div(GROUND_SHADOW.castLength);
 const cast = exp(alongCast.pow(2).negate()).mul(exp(up.div(GROUND_SHADOW.castThickness).pow(2).negate())).mul(GROUND_SHADOW.cast);
-shadowMaterial.colorNode = mix(color(GROUND_SHADOW.contactColour), color(GROUND_SHADOW.castColour), cast.div(contact.add(cast).max(0.0001)));
-shadowMaterial.opacityNode = contact.add(cast).min(1).mul(shadowStrength);
+const shadowColour = mix(color(GROUND_SHADOW.contactColour), color(GROUND_SHADOW.castColour), cast.div(contact.add(cast).max(0.0001)));
+// by day a shadow, at night the tree's light pooled on the ground
+const pooledLight = mix(shadowColour, color(GROUND_SHADOW.nightLight), eveningLight.shadowLight);
+useGlowBlend(shadowMaterial, pooledLight, contact.add(cast).min(1).mul(shadowStrength), eveningLight.shadowLight);
 export const groundShadow = new THREE.Mesh(new THREE.PlaneGeometry(CARD_HALF_WIDTH * 2, CARD_HEIGHT), shadowMaterial);
 groundShadow.position.set(TRUNK_X, WORLD.bottom - BELOW_GROUND + CARD_HEIGHT / 2, 0);
 groundShadow.frustumCulled = false;

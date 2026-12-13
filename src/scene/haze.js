@@ -6,6 +6,10 @@ import { scene } from "../render/renderer.js";
 import { breath } from "./twinkle.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { hazeTexture } from "./hazeTexture.js";
+import { eveningLight } from "../evening/eveningLight.js";
+import { useGlowBlend } from "../evening/glowBlend.js";
+import { liftForNight } from "../evening/nightLift.js";
+import { NIGHT_LIGHT } from "../config/evening.js";
 
 const FLOOR_EDGE_SOFTNESS = 0.035;   // world units over which the glow fades in above the ground line, into the tree's shadow
 import { cells, homeMask } from "../sand/grid.js";
@@ -53,7 +57,7 @@ export const edgeVeil = uniform(HAZE.edgeVeil);
 export const lightCore = pow(hazeCloseness, float(2.5));                  // 1 at the centre, gone halfway out
 export const richHaze = mix(vec3(hazeGrey), hazeSample.rgb, hazeSaturation);  // above 1 = richer colours
 // the core's light: vivid gold, almost white at its heart
-hazeMaterial.colorNode = mix(mix(mix(richHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(HAZE.coreGold)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)).mul(HAZE.coreWhite));
+export const hazeColour = mix(mix(mix(richHaze, color(COOL_EDGE.mist), computeCoolEdge(hazeCell.x, hazeCell.y)), color(CORE_LIGHT.gold), lightCore.mul(HAZE.coreGold)), color(CORE_LIGHT.white), pow(lightCore, float(2.5)).mul(HAZE.coreWhite));
 // strength: a thin veil at the edges, the slider's value in the body, full light at the centre
 export const hazeAmount = mix(edgeVeil, hazeStrength, hazeCloseness.mul(2).min(1)).add(lightCore.mul(centreLight).mul(breath)).min(1);
 // cut at the floor: the glow never shows below the ground line
@@ -61,7 +65,9 @@ export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + F
 // tight to the shape: the glow's soft outer edge is pulled in, so no coloured veil around it
 // the cool edge's icy mist, almost snow white, shows even where the glow's edges are dimmed
 export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
-hazeMaterial.opacityNode = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
+export const hazeOpacity = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
+// by day the glow is a wash of colour on the paper, at night the tree's light
+useGlowBlend(hazeMaterial, liftForNight(hazeColour, eveningLight.glow.mul(NIGHT_LIGHT.hazeLift)).mul(mix(float(1), float(NIGHT_LIGHT.hazeBrightness), eveningLight.glow)), hazeOpacity, eveningLight.glow);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(-TRUNK_WORLD_X, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the trunk
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);

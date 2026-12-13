@@ -95,6 +95,8 @@ import { answerBirdShoo } from "./visitor/shooBirds.js";
 import { stepGust } from "./weather/gust.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
+import { stepEveningClock } from "./evening/eveningClock.js";
+import { applyEveningLight } from "./evening/eveningLight.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -105,6 +107,7 @@ export const clock = new THREE.Clock();
 export let framesPerSecond = 60;
 renderer.setAnimationLoop(() => {
   const deltaSeconds = Math.min(clock.getDelta(), 0.1);
+  applyEveningLight(stepEveningClock(deltaSeconds));
   runArmedJobs();
   updateHand();
   breakUnderHand(clock.elapsedTime, deltaSeconds);

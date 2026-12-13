@@ -12,6 +12,7 @@ import { centreLight, edgeVeil, hazeSaturation, hazeSheet, hazeStrength } from "
 import { ELF } from "../config/elf.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
 import { senseView } from "../senses/drawSenses.js";
+import { evening } from "../evening/eveningClock.js";
 
 export const gui = new GUI({ title: "sand" });
 const SMALL_SCREEN_WIDTH = 600;   // px: below this the panel starts folded, out of the tree's way
@@ -23,6 +24,10 @@ gui.add(SETTINGS, "bowlSize", inGrains(10), inGrains(1000), 5).name("grains per 
 gui.add(SETTINGS, "walkSpeed", 20, 600, 5).name("elf walk speed");
 gui.add(SETTINGS, "climbSpeed", 10, 500, 5).name("elf climb speed");
 gui.add(SETTINGS, "paintTime", 0.1, 2, 0.05).name("paint time (s)");
+export const eveningFolder = gui.addFolder("evening");
+eveningFolder.add(evening, "progress", 0, 1, 0.001).name("time (afternoon → night)").listen();
+eveningFolder.add(evening, "paused").name("stop the clock");
+eveningFolder.add(evening, "speed", 0, 30, 0.5).name("clock speed");
 export const looks = gui.addFolder("look");
 looks.add(DOTS, "show").name("round dots (off = old pixels)").onChange((on) => { sandDots.visible = on; sandSheet.visible = !on; });
 looks.add(dotSize, "value", 0.2, 2, 0.05).name("dot size");

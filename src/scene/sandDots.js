@@ -18,6 +18,10 @@ import { CAMERA_DISTANCE, scene } from "../render/renderer.js";
 import { cellCount, cells } from "../sand/grid.js";
 import { isEmpty } from "../sand/stepSand.js";
 import { sandSheet } from "./sandSheet.js";
+import { eveningLight } from "../evening/eveningLight.js";
+import { liftForNight } from "../evening/nightLift.js";
+import { computeLightingUp } from "../evening/lightingUp.js";
+import { useGlowBlend } from "../evening/glowBlend.js";
 
 export const dotSize = uniform(DOTS.size);
 export const dotJitter = uniform(DOTS.jitter);
@@ -109,11 +113,14 @@ export const dotPlace = varying(vec4(coolEdge, softFocus, backness, centreLightH
 export const dotLife = varying(vec4(depthAndEdgeFade, dotWorldSize.mul(screenPixelsPerWorld).max(1), breathing.max(litHere), litHere));
 export const dotCentreLight = dotPlace.w;
 export const dotLit = dotLife.w;
-dotMaterial.colorNode = mix(mix(mix(grainVariety.colour, color(COOL_EDGE.dots), dotPlace.x), color(HAZE.cream), dotCentreLight.mul(centreWash)), color(MAGIC.lightColour), dotLit);
+export const dotDayColour = mix(mix(mix(grainVariety.colour, color(COOL_EDGE.dots), dotPlace.x), color(HAZE.cream), dotCentreLight.mul(centreWash)), color(MAGIC.lightColour), dotLit);
 // the cool edge, the soft lower left and the back of the tree are out of focus
 export const edgeWidth = mix(float(DOTS.edgePixels[0]), float(DOTS.edgePixels[1]), dotCrispness).div(dotLife.y).max(dotPlace.x.mul(0.45)).max(dotPlace.y.mul(0.45)).max(dotPlace.z.mul(MAGIC.backBlur * 0.45)).min(0.45);
-dotMaterial.opacityNode = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), float(0.5), distanceFromDotCentre))   // edges in rising order: reversed smoothstep is undefined in WGSL
+export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), float(0.5), distanceFromDotCentre))   // edges in rising order: reversed smoothstep is undefined in WGSL
   .mul(dotStrength).mul(dotLife.x).mul(float(1).sub(dotPlace.x.mul(COOL_EDGE.fade))).mul(float(1).sub(dotPlace.y.mul(MAGIC.focusFade))).mul(float(1).sub(dotPlace.z.mul(MAGIC.backFade))).mul(dotLife.z).mul(float(1).sub(dotCentreLight.mul(centreWash).mul(0.5)));
+// by day ink on paper, at night each dot shines in its own hue
+const dotLitUp = varying(computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383)))));
+useGlowBlend(dotMaterial, liftForNight(dotDayColour, dotLitUp), dotOpacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;
