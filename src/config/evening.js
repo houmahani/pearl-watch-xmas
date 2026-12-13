@@ -4,7 +4,9 @@
 // stars: how many stars show; dust: how much the drifting dust lights up; shadowLight: how much the tree's shadow turns into a pool of its light; words: the colour of the elves' verdict line;
 // snowfall: how much snow is falling (0–1); snowCover: how much has settled on the ground (0–1)
 // wash: how much of the daytime glow sheet shows (it only suits the afternoon; later the light comes from the dots themselves)
+// pace: how the clock's time (share of seconds) turns into the evening's progress: a long afternoon, a quick change of light, a long night
 export const EVENING = {
+  pace: [[0, 0], [0.42, 0.3], [0.56, 0.75], [1, 1]],
   seconds: 240,
   moments: [
     { at: 0, name: "late afternoon", skyTop: "#F1E3DC", skyHorizon: "#F6E8DC", ink: "#2F2823", elfFill: "#F6E8DC", glow: 0, dots: 0, stars: 0, dust: 0, shadowLight: 0, words: "#4A3A3E", wash: 1, snowfall: 0, snowCover: 0.15 },
