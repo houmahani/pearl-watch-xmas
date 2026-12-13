@@ -3,7 +3,7 @@ import { uniform } from "three/tsl";
 import { ELF_NIGHT, EVENING } from "../config/evening.js";
 import { elfNight } from "./elfNight.js";
 import { ELF, PUPPET_PALETTE } from "../config/elf.js";
-import { mixHex } from "../helpers/color.js";
+import { hexToRgb, mixHex } from "../helpers/color.js";
 
 const FIRST = EVENING.moments[0];
 // what every layer reads from the evening: the sky's two colours and how much light each kind of thing gives
@@ -21,11 +21,14 @@ function findMoments(progress) {
   return { before, after, amount: Math.min(1, Math.max(0, (progress - before.at) / (after.at - before.at))) };
 }
 
-const applied = { progress: -1, pageSky: "", lineGlow: "" };
+const applied = { progress: -1, pageSky: "", overlayFilter: "", stale: false };
+// after a setting changed by hand (the panel): apply again even if the evening did not move
+export function refreshEveningLight() { applied.stale = true; }
 
 // Sets the sky, the light and the elves' ink for this point of the evening (only when it moved: the page's colour costs a style pass).
 export function applyEveningLight(progress) {
-  if (progress === applied.progress) return;
+  if (progress === applied.progress && !applied.stale) return;
+  applied.stale = false;
   applied.progress = progress;
   const { before, after, amount } = findMoments(progress);
   const blend = (key) => mixHex(before[key], after[key], amount);
@@ -37,9 +40,10 @@ export function applyEveningLight(progress) {
   PUPPET_PALETTE.ink = mixHex(blend("ink"), ELF_NIGHT.ink, elfNight.amount);
   PUPPET_PALETTE.paper = mixHex(blend("elfFill"), ELF_NIGHT.fill, elfNight.amount);
   ELF.lineWidth = DAY_LINE_WIDTH * (1 + ELF_NIGHT.lineThicker * elfNight.amount);
-  const lineGlow = ELF_NIGHT.lineGlow.replace("A", (ELF_NIGHT.lineGlowAlpha * elfNight.amount).toFixed(2));
-  if (lineGlow !== applied.lineGlow) document.getElementById("overlay").style.filter = elfNight.amount > 0 ? `drop-shadow(0 0 ${ELF_NIGHT.lineGlowPixels}px ${lineGlow})` : "";
-  applied.lineGlow = lineGlow;
+  const lineGlow = `rgba(${hexToRgb(ELF_NIGHT.glow).join(", ")}, ${(ELF_NIGHT.lineGlowAlpha * elfNight.amount).toFixed(2)})`;
+  const overlayFilter = elfNight.amount > 0 ? `drop-shadow(0 0 ${ELF_NIGHT.lineGlowPixels}px ${lineGlow})` : "";
+  if (overlayFilter !== applied.overlayFilter) document.getElementById("overlay").style.filter = overlayFilter;
+  applied.overlayFilter = overlayFilter;
   const pageSky = blend("skyHorizon");
   if (pageSky === applied.pageSky) return;
   applied.pageSky = pageSky;

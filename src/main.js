@@ -27,6 +27,7 @@ import "./scene/haze.js";
 import "./dust/dust.js";
 import "./input/drag.js";
 import "./gui/gui.js";
+import "./gui/eveningGui.js";
 import "./config/elf.js";
 import "./helpers/math.js";
 import "./draw/overlay.js";
