@@ -15,11 +15,17 @@ export const EVENING = {
 };
 // how dots and dust shine at night: each keeps its own hue at full brightness, then a share of warm light is mixed in
 // Night colours measured from the night reference ("Sapin étoilé en particules lumineuses").
-// hazeBrightness: the glow's light at full night (it adds to the sky, so less than by day keeps the dots readable on it); hazeLift: how much it turns to its own hues (less grey smoke); hazeFalloff: how fast its light dims from the heart to the tips (higher = a tighter heart);
-// core / coreAmount: the amber at the heart of the glow, coreDots: how much the dots there take it; halo / haloStrength / haloWidth / haloHeight: the violet light the tree spreads on the sky behind it (world units, paper depth)
-export const NIGHT_LIGHT = { warm: "#FFE7CF", warmShare: 0.12, dotBoost: 1.05, hazeBrightness: 0.75, hazeLift: 0.3, hazeFalloff: 1.6,
-  core: "#FFA86A", coreAmount: 0.9, coreDots: 0.7, halo: "#4A3762", haloStrength: 0.9, haloWidth: 1.2, haloHeight: 1.4 };
+// hazeBrightness: the glow's light at full night (it adds to the sky, so less than by day keeps the dots readable on it); shapeBlur: how blurred the tree's outline is for it (texture levels), shapeSoftness: below 1 = fuller inside;
+// halo / haloStrength / haloWidth / haloHeight: the violet light the tree spreads on the sky behind it (world units, paper depth)
+export const NIGHT_LIGHT = { warm: "#FFE7CF", warmShare: 0.12, dotBoost: 1.05, hazeBrightness: 0.8, shapeBlur: 1, shapeSoftness: 0.8, halo: "#4A3762", haloStrength: 0.9, haloWidth: 1.2, haloHeight: 1.4 };
 // stars in the night sky (scene/paper.js): share of the paper's tiny squares that hold one, how high they start (0 = horizon, 1 = top), twinkle speed (radians per second)
 // the lighting-up: how long one dot takes to turn (share of the run), how much each dot's moment is scattered (share of the run)
 export const LIGHTING_UP = { turnShare: 0.06, scatter: 0.12 };
 export const STARS = { density: 0.0009, from: 0.35, size: 900, twinkleSpeed: 1.3, colour: "#F4F1FF" };
+// The tree's own light at night, measured across and down the night reference (blurred): a narrow amber column on the trunk, rose around it, mauve to the edges, bluish low right.
+// ramp: colour by distance from the trunk (0 = trunk, 1 = the tier's edge); column: width of the bright column (share of the tier's half width), narrowest: the least that half width counts for near the tip (share of the tree's width, so the column stays soft there);
+// brightest / tipDim / baseDim: where down the tree it is brightest (0 = tip, 1 = base) and how much dimmer the tip and the base are; edgeLight: light left at the tier's edge; dotsTake: how much the dots take the ramp's colour
+export const NIGHT_TREE = {
+  ramp: [[0, "#FFBC82"], [0.3, "#E9998F"], [0.55, "#C98CA8"], [0.8, "#8E6CA0"], [1, "#5E4775"]],
+  coolLowRight: "#8780B1", column: 0.38, narrowest: 0.14, brightest: 0.55, tipDim: 0.55, baseDim: 0.65, edgeLight: 0.12, dotsTake: 0.55,
+};

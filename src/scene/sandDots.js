@@ -21,7 +21,8 @@ import { sandSheet } from "./sandSheet.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { liftForNight } from "../evening/nightLift.js";
 import { computeLightingUp } from "../evening/lightingUp.js";
-import { NIGHT_LIGHT } from "../config/evening.js";
+import { NIGHT_TREE } from "../config/evening.js";
+import { computeNightTreeLight } from "../evening/nightTreeLight.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
 
 export const dotSize = uniform(DOTS.size);
@@ -120,9 +121,12 @@ export const edgeWidth = mix(float(DOTS.edgePixels[0]), float(DOTS.edgePixels[1]
 export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), float(0.5), distanceFromDotCentre))   // edges in rising order: reversed smoothstep is undefined in WGSL
   .mul(dotStrength).mul(dotLife.x).mul(float(1).sub(dotPlace.x.mul(COOL_EDGE.fade))).mul(float(1).sub(dotPlace.y.mul(MAGIC.focusFade))).mul(float(1).sub(dotPlace.z.mul(MAGIC.backFade))).mul(dotLife.z).mul(float(1).sub(dotCentreLight.mul(centreWash).mul(0.5)));
 // by day ink on paper, at night each dot shines in its own hue
-const dotLitUp = varying(computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383)))));
-const dotNightColour = mix(dotDayColour, color(NIGHT_LIGHT.core), dotCentreLight.mul(NIGHT_LIGHT.coreDots).mul(dotLitUp));   // dots at the heart turn amber
-useGlowBlend(dotMaterial, liftForNight(dotNightColour, dotLitUp), dotOpacity, dotLitUp);
+// at night each dot shines: its own hue, taking the tree's night light where it stands (amber on the trunk, rose, mauve to the edges), brighter where the light is
+const nightHere = computeNightTreeLight(dotCellX, dotCellY);
+const dotNight = varying(vec4(nightHere.colour.mul(nightHere.brightness.mul(0.5).add(0.6)), computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))))));
+const dotLitUp = dotNight.w;
+const dotNightColour = mix(liftForNight(dotDayColour, float(1)), dotNight.xyz, NIGHT_TREE.dotsTake);
+useGlowBlend(dotMaterial, mix(dotDayColour, dotNightColour, dotLitUp), dotOpacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;
