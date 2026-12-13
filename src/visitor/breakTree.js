@@ -1,3 +1,4 @@
+import { loosenPearls } from "../pearls/pearls.js";
 import { GRID } from "../config/grid.js";
 import { renderer } from "../render/renderer.js";
 import { hit, initialTree } from "../sand/grid.js";
@@ -17,6 +18,7 @@ export function breakUnderHand(seconds, deltaSeconds) {
   const cell = screenToCell(pointer.screen.x, pointer.screen.y);
   hit.cellX.value = cell.x; hit.cellY.value = cell.y;
   renderer.compute(knockLoose);
+  loosenPearls(cell.x, cell.y, hit.radius.value);
   if (cell.x <= 0 || cell.x >= GRID.width || cell.y <= 0 || cell.y >= GRID.height) return;
   rememberHole(cell.x, cell.y);
   leaveMark(cell.x, cell.y, "danger", deltaSeconds);

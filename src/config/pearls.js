@@ -1,0 +1,32 @@
+// The elves' job for the evening (src/pearls/, src/star/): hang every glowing pearl on the tree, then, once it is night, put the star on top.
+// count: pearls in the basket; colours: one each, in turn; radius: elf units; basketShare: where the basket stands, × half the tree's width from the trunk;
+// workers: elves hanging pearls at once; hangSeconds: how long hanging one takes; spotSpread: how far across a tier the pearls may sit (0–1); margin: rows kept clear at the top and bottom (share of the tree's height)
+export const PEARLS = {
+  count: 11,
+  colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
+  radius: 3,
+  basketShare: 0.18,
+  workers: 2,
+  hangSeconds: 0.9,
+  spotSpread: 0.78,
+  margin: [0.14, 0.1],
+  emptySpot: 0.4,          // opacity of the dotted ring where a pearl is still missing
+  glowPixels: 14,           // its halo at night
+  nightPulse: 0.25,         // how much it breathes at night
+  shakenLoose: 4,           // cells past the knock's radius where a hung pearl is shaken loose
+  gravity: 1400,            // px/s² as it falls
+  bounce: 0.35,             // share of its speed it keeps bouncing
+  roll: 1.6,                // per second: how fast its roll slows down
+};
+
+// The star: waiting as a faint outline at the tip from the start; carried up once every pearl hangs and the evening has reached nightFrom.
+export const STAR = {
+  nightFrom: 0.7,           // share of the evening
+  radius: 9,                // elf units
+  outline: 0.35,            // opacity of the waiting outline
+  colour: "#FFF4D6",
+  glowPixels: 34,
+  raysTurn: 0.15,           // turns per second of its fine rays
+  flareSeconds: 2.5,        // how long every pearl flares when it goes up
+  cheerSeconds: 4,          // how long the crew cheers
+};

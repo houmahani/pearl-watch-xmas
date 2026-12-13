@@ -125,7 +125,10 @@ export function drawOneElf(elf, seconds) {
     drawElf(elf.x, elf.y, "idle", elfSeconds, react);   // waiting its turn, looking at the ladder
   } else if (elf.task === "waitSand") {
     drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: "ladder", ...react });   // still, on its rung
-  } else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
+  } else if (elf.task === "pearlClimb" || (elf.task === "pearlHang" && elf.onLadder)) {
+    drawElf(elf.x, ground, elf.task === "pearlHang" ? "paint" : "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight, prop: elf.task === "pearlHang" ? null : "ladder", ...react });
+  } else if (elf.task === "pearlHang") drawElf(elf.x, elf.y, "paint", elfSeconds, { prop: null, ...react });
+  else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
     drawElf(elf.x, ground, elf.task === "paint" ? "paint" : sliding ? "slide" : "climb", elfSeconds,
       { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: elf.task === "paint" ? "brush" : "ladder", ...react });

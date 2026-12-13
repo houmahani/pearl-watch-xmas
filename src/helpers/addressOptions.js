@@ -6,6 +6,7 @@ export const ADDRESS_OPTIONS = {
   bird: PARAMETERS.has("bird"),   // a bird every few seconds, to see it brush the tree
   gust: PARAMETERS.has("gust"),   // a gust of snowy wind every few seconds
   storm: PARAMETERS.has("storm"),   // every gust a snowstorm, every few seconds
+  pearlsUp: PARAMETERS.has("pearlsUp"),   // every pearl already hangs (to see the star go up)
   shake: PARAMETERS.has("shake"),   // the snow globe shaken hard every few seconds
   evening: PARAMETERS.has("evening") ? Number(PARAMETERS.get("evening")) : null,   // ?evening=0.8 starts the evening that far in (0 = afternoon, 1 = night)
   eveningSpeed: PARAMETERS.has("eveningSpeed") ? Number(PARAMETERS.get("eveningSpeed")) : 1,   // ?eveningSpeed=10 runs it ten times faster

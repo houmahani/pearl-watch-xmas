@@ -1,0 +1,53 @@
+import { PEARLS } from "../config/pearls.js";
+import { ELF } from "../config/elf.js";
+import { SETTINGS } from "../config/settings.js";
+import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
+import { inPixels } from "../world/view.js";
+import { crew } from "../crew/crew.js";
+import { LADDER_TOP_GAP, elfScale, walkTowards } from "../crew/updateElf.js";
+import { basketScreenX, pearls } from "./pearls.js";
+
+export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlHang"]);
+
+// With nothing to repair, a free elf takes a pearl (from the snow first, else from the basket) to hang it on the tree.
+export function startPearlJob(elf, seconds) {
+  if (elf.helper || seconds < elf.frozenUntil) return false;
+  if (crew.filter((other) => PEARL_TASKS.has(other.task)).length >= PEARLS.workers) return false;
+  const free = pearls.filter((pearl) => !pearl.carrier && (pearl.state === "fallen" || pearl.state === "basket"));
+  const pearl = free.find((candidate) => candidate.state === "fallen") ?? free[0];
+  if (!pearl) return false;
+  pearl.carrier = elf;
+  elf.pearl = pearl;
+  elf.hole = { x: pearl.spot.x, y: pearl.spot.y };
+  elf.task = "pearlFetch";
+  return true;
+}
+
+export function updatePearlElf(elf, deltaSeconds) {
+  const pearl = elf.pearl, scale = elfScale(elf);
+  const spotScreen = cellToScreen(pearl.spot.x, pearl.spot.y);
+  if (elf.task === "pearlFetch") {
+    if (!walkTowards(elf, pearl.state === "fallen" ? pearl.x : basketScreenX(), deltaSeconds)) return;
+    pearl.state = "carried";
+    elf.carrying = 1;
+    elf.task = "pearlWalk";
+  } else if (elf.task === "pearlWalk") {
+    if (!walkTowards(elf, spotScreen.x - ELF.facing * 3 * scale, deltaSeconds)) return;
+    const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale;
+    elf.onLadder = groundScreenY() - spotScreen.y > reach;
+    elf.climb = 0;
+    elf.timer = PEARLS.hangSeconds;
+    elf.task = elf.onLadder ? "pearlClimb" : "pearlHang";
+  } else if (elf.task === "pearlClimb") {
+    const ladderTop = Math.max(0, groundScreenY() - spotScreen.y - inPixels(LADDER_TOP_GAP)) / scale;
+    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * deltaSeconds / scale);
+    if (elf.climb >= ladderTop) elf.task = "pearlHang";
+  } else if (elf.task === "pearlHang") {
+    elf.timer -= deltaSeconds;
+    if (elf.timer > 0) return;
+    Object.assign(pearl, { state: "hung", carrier: null, hungAt: performance.now() / 1000 });
+    elf.pearl = null;
+    elf.carrying = 0;
+    elf.task = elf.onLadder ? "climbDown" : "rest";
+  }
+}
