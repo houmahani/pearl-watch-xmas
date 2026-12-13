@@ -20,7 +20,7 @@ import { isEmpty } from "../sand/stepSand.js";
 import { sandSheet } from "./sandSheet.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { computeLightingUp } from "../evening/lightingUp.js";
-import { NIGHT_TREE } from "../config/evening.js";
+import { NIGHT_LIGHT, NIGHT_TREE } from "../config/evening.js";
 import { computeNightTreeLight } from "../evening/nightTreeLight.js";
 import { pickNightDotColour } from "../evening/nightDotColour.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
@@ -96,7 +96,9 @@ const turnAngle = select(isHeld, treeTurn, float(0));
 const fromTrunk = restX.sub(TRUNK_WORLD_X);
 export const placedX = fromTrunk.mul(cos(turnAngle)).add(worldDepth.mul(sin(turnAngle))).add(TRUNK_WORLD_X);
 export const turnedDepth = worldDepth.mul(cos(turnAngle)).sub(fromTrunk.mul(sin(turnAngle)));
-export const placedSize = dotWorldSize.mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
+// lit at night: when the lighting-up reaches this dot (0 → 1); a lit dot grows a little
+export const dotLitUpHere = computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))));
+export const placedSize = dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
 dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), turnedDepth);
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there
@@ -124,7 +126,7 @@ export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), flo
 // at night each dot is a fairy light: its own colour from the night palette, tinted a little by the tree's night light where it stands, as bright as that light
 const nightHere = computeNightTreeLight(dotCellX, dotCellY);
 const fairyLight = mix(pickNightDotColour(hash(dotCellIndex.add(uint(2718)))), nightHere.colour, NIGHT_TREE.dotsTake);
-const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat), computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))))));
+const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat), dotLitUpHere));
 const dotLitUp = dotNight.w;
 useGlowBlend(dotMaterial, mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
