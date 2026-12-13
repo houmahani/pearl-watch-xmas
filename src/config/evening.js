@@ -26,11 +26,20 @@ export const LIGHTING_UP = { turnShare: 0.06, scatter: 0.12 };
 export const STARS = { density: 0.0009, from: 0.35, size: 900, twinkleSpeed: 1.3, colour: "#F4F1FF" };
 // The tree's own light at night: cool and coloured (pale lavender on the trunk → periwinkle → cobalt at the tips), no orange, no pink, not white.
 // ramp: colour by distance from the trunk (0 = trunk, 1 = the tier's edge); column: width of the bright column (share of the tier's half width), narrowest: the least that half width counts for near the tip (share of the tree's width, so the column stays soft there);
-// brightest / tipDim / baseDim: where down the tree it is brightest (0 = tip, 1 = base) and how much dimmer the tip and the base are; edgeLight: light left at the tier's edge; heat / dotHeat: how far above white the column's light and its dots go (so they spill the most); dotsTake: how much the dots take the ramp's colour
+// brightest / tipDim / baseDim: where down the tree it is brightest (0 = tip, 1 = base) and how much dimmer the tip and the base are; edgeLight: light left at the tier's edge; heat / dotHeat: how far above white the column's light and its dots go (so they spill the most); dotsTake: how much the dots' fairy-light colours (NIGHT_DOTS) are tinted by the ramp
 export const NIGHT_TREE = {
   ramp: [[0, "#C9C2FF"], [0.3, "#A79FF6"], [0.6, "#7E92F2"], [0.85, "#5A70DC"], [1, "#3F4FAE"]],
-  coolLowRight: "#7FA2E6", column: 0.5, narrowest: 0.14, brightest: 0.55, tipDim: 0.35, baseDim: 0.55, edgeLight: 0.25, heat: 1, dotHeat: 1.6, dotsTake: 0.6,
+  coolLowRight: "#7FA2E6", column: 0.5, narrowest: 0.14, brightest: 0.55, tipDim: 0.35, baseDim: 0.55, edgeLight: 0.25, heat: 1, dotHeat: 0.95, dotsTake: 0.25,
 };
 // Real glow (render/glowPass.js): bright light spills around itself, only as night falls (times the evening's glow).
 // strength: how much it spills, radius: how far (0–1), threshold: how bright a pixel must be to spill (light above 1 spills most)
-export const BLOOM = { strength: 0.85, radius: 0.45, threshold: 0.72 };
+export const BLOOM = { strength: 1.0, radius: 0.4, threshold: 0.45 };
+// The dots' colours at night, like a string of fairy lights: each grain picks one at random (share = how many take it), the tree's night light (NIGHT_TREE) only tints them by place.
+export const NIGHT_DOTS = [
+  { colour: "#B4A2FF", share: 0.28 },   // lavender
+  { colour: "#8EA6FF", share: 0.24 },   // periwinkle
+  { colour: "#8FE0F2", share: 0.15 },   // ice aqua
+  { colour: "#D3A4F6", share: 0.14 },   // orchid
+  { colour: "#F2F0FF", share: 0.12 },   // moon white
+  { colour: "#FFD88E", share: 0.07 },   // pale gold sparks
+];
