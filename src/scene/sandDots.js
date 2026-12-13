@@ -3,10 +3,11 @@ import { view } from "../world/view.js";
 import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select, sin, cos } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
-import { COOL_EDGE, DOTS, HAZE, MAGIC, VOLUME } from "../config/look.js";
+import { COOL_EDGE, DOTS, HAZE, HOVER, MAGIC, VOLUME } from "../config/look.js";
 import { buildGrainVariety } from "./grainVariety.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { computeHoverStir } from "./hoverStir.js";
+import { computeHoverLight } from "./hoverLight.js";
 import { computeLaceCurrent } from "./laceCurrent.js";
 import { computeDriftingLight } from "./driftingLight.js";
 import { computeExhale } from "./exhale.js";
@@ -73,10 +74,13 @@ export const dotDepth = select(isHeld, depthRoll.mul(thicknessField.element(dotC
 export const volumeOffset = select(isHeld, computeVolume(dotCellX, dotCellY, hash(dotCellIndex.add(uint(5151)))), vec3(0, 0, 0));
 export const backness = computeBackness(volumeOffset.y);
 export const hoverStir = select(isHeld, computeHoverStir(dotCellX, dotCellY), vec3(0, 0, 0));
+// the hand's light on this dot, and the ripple's push
+export const hoverLight = computeHoverLight(dotCellX, dotCellY);
+const handLight = select(isHeld, hoverLight.light, float(0));
 export const driftingLight = computeDriftingLight(hash(dotCellIndex.add(uint(2323))));
 export const exhale = computeExhale(hash(dotCellIndex.add(uint(6161))), dotCellX, thicknessHere.oneMinus());
 export const aliveOffset = computeFloat(hash(instanceIndex.add(uint(7777)))).add(computeBreeze(dotCellX, dotCellY))
-  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset);
+  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(hoverLight.ripplePush).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset);
 export const floatOffset = select(isHeld, aliveOffset, vec2(0, 0));
 export const flatX = dotCellX.add(floatOffset.x).div(GRID.width).mul(WORLD.width).sub(WORLD.width / 2);
 export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOffset.y).div(GRID.height).mul(WORLD.height));
@@ -98,7 +102,7 @@ export const placedX = fromTrunk.mul(cos(turnAngle)).add(worldDepth.mul(sin(turn
 export const turnedDepth = worldDepth.mul(cos(turnAngle)).sub(fromTrunk.mul(sin(turnAngle)));
 // lit at night: when the lighting-up reaches this dot (0 → 1); a lit dot grows a little
 export const dotLitUpHere = computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))));
-export const placedSize = dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
+export const placedSize = dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(handLight.mul(HOVER.grow).add(1)).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
 dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), turnedDepth);
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there
@@ -126,7 +130,7 @@ export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), flo
 // at night each dot is a fairy light: its own colour from the night palette, tinted a little by the tree's night light where it stands, as bright as that light
 const nightHere = computeNightTreeLight(dotCellX, dotCellY);
 const fairyLight = mix(pickNightDotColour(hash(dotCellIndex.add(uint(2718)))), nightHere.colour, NIGHT_TREE.dotsTake);
-const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat), dotLitUpHere));
+const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat).mul(handLight.mul(HOVER.nightFlare).add(1)), dotLitUpHere));   // at night the hand makes them flare
 const dotLitUp = dotNight.w;
 useGlowBlend(dotMaterial, mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
