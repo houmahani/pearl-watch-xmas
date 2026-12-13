@@ -8,7 +8,7 @@ export const FLOOR = { show: false, tone: "#EEDDCE", horizonTone: "#F6E8DC", dep
 // the tree's shadow on the ground (scene/groundShadow.js); widths and offsets in base half widths, heights in world units
 // contact: plum, a dense soft line where the base meets the ground, reaching a little up into the lowest dots; cast: cool slate-violet, trailing off to the right
 export const GROUND_SHADOW = { strength: 1, contact: 0.55, contactColour: "#5E4360", contactWidth: 0.42, below: 0.012, above: 0.05,
-  cast: 0.2, castColour: "#5B6690", castShift: 0.45, castLength: 0.4, castThickness: 0.008, nightLight: "#FFC9A0" };   // nightLight: the colour of its light pooled on the ground at night
+  cast: 0.2, castColour: "#5B6690", castShift: 0.45, castLength: 0.4, castThickness: 0.008, nightLight: "#AFC0FF" };   // nightLight: the colour of its light pooled on the ground at night
 // each grain is drawn as its own round dot (sizes in cells)
 // edgePixels: width of a dot's soft edge in screen pixels at crispness 0 → 1 (dots stay clean discs at any size)
 // speckDepth: below 1 = darker dots; each dot keeps the reference's own spot, size and ink colour (tools/extractDots.py)

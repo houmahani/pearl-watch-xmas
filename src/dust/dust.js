@@ -1,9 +1,10 @@
 import * as THREE from "three/webgpu";
-import { instancedArray, instanceIndex, positionLocal, uv, vec3, float, sin, fract, smoothstep, time, PI } from "three/tsl";
+import { instancedArray, instanceIndex, positionLocal, uv, vec3, float, sin, fract, smoothstep, time, PI, mix, color } from "three/tsl";
 import { scene } from "../render/renderer.js";
 import { buildDustLayout } from "./buildDustLayout.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { liftForNight } from "../evening/nightLift.js";
+import { NIGHT_LIGHT } from "../config/evening.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
 
 const FALL_SHARE = 0.7;   // share of its cycle a falling grain spends falling; it then rests on the ground and fades
@@ -29,7 +30,8 @@ dustMaterial.positionNode = places.xyz.add(wander).add(fallOffset).add(vec3(posi
 const dustOpacity = float(1).sub(smoothstep(float(0.5).sub(softness), float(0.5), uv().sub(0.5).length()))
   .mul(colours.a).mul(isFalling.mul(fallVisibility).add(float(1).sub(isFalling)));
 // at night the dust catches the light
-useGlowBlend(dustMaterial, liftForNight(colours.rgb, eveningLight.dust), dustOpacity, eveningLight.dust);
+const nightDustColour = mix(colours.rgb, color(NIGHT_LIGHT.dustTint), eveningLight.dust.mul(NIGHT_LIGHT.dustTintShare));
+useGlowBlend(dustMaterial, liftForNight(nightDustColour, eveningLight.dust), dustOpacity, eveningLight.dust);
 
 export const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dustMaterial, layout.count);
 dust.frustumCulled = false;
