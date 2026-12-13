@@ -46,11 +46,11 @@ export const NIGHT_DOTS = [
 ];
 // The elves at night: at the lighting-up they turn into drawings of light (pale line, night-blue body), quickly so they never fade into the sky halfway.
 // switchAt / switchLength: when (share of the evening) and how fast; glow / lineGlowPixels / lineGlowAlpha: the soft light around their lines (colour, px, strength); lineThicker: how much thicker their line is at night (0.45 = 45 %); pompomGlow: how far each pompom's light spreads (px)
-export const ELF_NIGHT = { ink: "#F6F7FF", fill: "#3D4C96", glow: "#C8D4FF", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 3.5, lineGlowAlpha: 1, lineThicker: 0.45, pompomGlowPixels: 11 };
+export const ELF_NIGHT = { ink: "#262B58", fill: "#DCDDF0", glow: "#E6E9FF", switchAt: 0.6, switchLength: 0.02, lineGlowPixels: 3.5, lineGlowAlpha: 1, lineThicker: 0.45, pompomGlowPixels: 11 };
 // night looks to try for the elves (panel: evening → elves at night): line (ink), body (fill), the light around the line (glow)
 export const ELF_NIGHT_LOOKS = {
-  "luminous blue": { ink: "#F6F7FF", fill: "#3D4C96", glow: "#C8D4FF" },
   "moonlit paper": { ink: "#262B58", fill: "#DCDDF0", glow: "#E6E9FF" },
+  "luminous blue": { ink: "#F6F7FF", fill: "#3D4C96", glow: "#C8D4FF" },
   "lines of light": { ink: "#F6F7FF", fill: "#0B1029", glow: "#C8D4FF" },
   "lavender": { ink: "#FBFAFF", fill: "#7E78C4", glow: "#D9CCFF" },
   "candlelight": { ink: "#3A2A2A", fill: "#F1D7B5", glow: "#FFD9A0" },
