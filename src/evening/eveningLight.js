@@ -8,9 +8,9 @@ const FIRST = EVENING.moments[0];
 // what every layer reads from the evening: the sky's two colours and how much light each kind of thing gives
 export const eveningLight = {
   skyTop: uniform(new Color(FIRST.skyTop)), skyHorizon: uniform(new Color(FIRST.skyHorizon)),
-  glow: uniform(FIRST.glow), dots: uniform(FIRST.dots), stars: uniform(FIRST.stars), dust: uniform(FIRST.dust), shadowLight: uniform(FIRST.shadowLight),
+  glow: uniform(FIRST.glow), dots: uniform(FIRST.dots), stars: uniform(FIRST.stars), dust: uniform(FIRST.dust), shadowLight: uniform(FIRST.shadowLight), wash: uniform(FIRST.wash),
 };
-const NUMBERS = ["glow", "dots", "stars", "dust", "shadowLight"];
+const NUMBERS = ["glow", "dots", "stars", "dust", "shadowLight", "wash"];
 
 // the two moments around a point of the evening, and how far we are from the first to the second
 function findMoments(progress) {

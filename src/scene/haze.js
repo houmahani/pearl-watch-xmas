@@ -8,8 +8,6 @@ import { computeCoolEdge } from "./coolEdge.js";
 import { hazeTexture } from "./hazeTexture.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
-import { computeNightTreeLight } from "../evening/nightTreeLight.js";
-import { NIGHT_LIGHT, NIGHT_TREE } from "../config/evening.js";
 
 const FLOOR_EDGE_SOFTNESS = 0.035;   // world units over which the glow fades in above the ground line, into the tree's shadow
 import { cells, homeMask } from "../sand/grid.js";
@@ -67,11 +65,8 @@ export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + F
 export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
 export const hazeOpacity = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 // by day the glow is a wash of colour on the paper, at night the tree's light
-// at night: the tree's own light (measured from the night reference) inside a smoothed outline, no daytime wash and no blotches
-const nightLight = computeNightTreeLight(hazeCell.x, hazeCell.y);
-const nightShape = pow(texture(hazeTexture, uv()).level(NIGHT_LIGHT.shapeBlur).a, float(NIGHT_LIGHT.shapeSoftness)).mul(presenceHere).mul(aboveFloor);
-const glowColour = mix(hazeColour, nightLight.colour.mul(nightLight.brightness).mul(NIGHT_LIGHT.hazeBrightness).mul(nightLight.column.mul(NIGHT_TREE.heat - 1).add(1)), eveningLight.glow);
-useGlowBlend(hazeMaterial, glowColour, mix(hazeOpacity, nightShape, eveningLight.glow), eveningLight.glow);
+// the glow sheet only suits the afternoon: it fades out as the evening comes, and the dots carry the light from then on
+useGlowBlend(hazeMaterial, hazeColour, hazeOpacity.mul(eveningLight.wash), float(0));
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(-TRUNK_WORLD_X, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the trunk
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);
