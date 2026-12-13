@@ -2,16 +2,17 @@
 // seconds: how long the whole evening lasts; each moment's colours are reached at its `at` (0 = arrival, 1 = night) and blended in between.
 // sky: top of the frame and horizon; ink / elfFill: the elves' line and their body; glow: how much the tree's glow gives light instead of colour (0 = paper, 1 = night); dots: how far the lighting-up has run down the tree (each dot turns from ink to light at its own moment, the tip first);
 // stars: how many stars show; dust: how much the drifting dust lights up; shadowLight: how much the tree's shadow turns into a pool of its light; words: the colour of the elves' verdict line;
+// snowfall: how much snow is falling (0–1); snowCover: how much has settled on the ground (0–1)
 // wash: how much of the daytime glow sheet shows (it only suits the afternoon; later the light comes from the dots themselves)
 export const EVENING = {
   seconds: 240,
   moments: [
-    { at: 0, name: "late afternoon", skyTop: "#F1E3DC", skyHorizon: "#F6E8DC", ink: "#2F2823", elfFill: "#F6E8DC", glow: 0, dots: 0, stars: 0, dust: 0, shadowLight: 0, words: "#4A3A3E", wash: 1 },
-    { at: 0.3, name: "golden hour", skyTop: "#E6CFD0", skyHorizon: "#F8DBC4", ink: "#33282A", elfFill: "#F7E0CF", glow: 0.06, dots: 0, stars: 0, dust: 0.1, shadowLight: 0.1, words: "#4A3540", wash: 0.55 },
-    { at: 0.55, name: "dusk", skyTop: "#8F84AE", skyHorizon: "#E4B8AE", ink: "#2A2234", elfFill: "#EBCFC4", glow: 0.3, dots: 0.4, stars: 0.1, dust: 0.45, shadowLight: 0.5, words: "#2E2640", wash: 0.15 },
-    { at: 0.62, name: "lighting up", skyTop: "#5A5388", skyHorizon: "#B48FA8", ink: "#221D32", elfFill: "#E3CBC4", glow: 0.55, dots: 0.7, stars: 0.3, dust: 0.6, shadowLight: 0.7, words: "#F3E7EE", wash: 0 },
-    { at: 0.72, name: "blue hour", skyTop: "#141B45", skyHorizon: "#3B3F78", ink: "#1A1C34", elfFill: "#CFCCDD", glow: 0.85, dots: 1, stars: 0.6, dust: 0.85, shadowLight: 0.9, words: "#F4ECF2", wash: 0 },
-    { at: 1, name: "night", skyTop: "#050817", skyHorizon: "#141A3A", ink: "#121530", elfFill: "#C4C6DC", glow: 1, dots: 1, stars: 1, dust: 1, shadowLight: 1, words: "#F7EFF2", wash: 0 },
+    { at: 0, name: "late afternoon", skyTop: "#F1E3DC", skyHorizon: "#F6E8DC", ink: "#2F2823", elfFill: "#F6E8DC", glow: 0, dots: 0, stars: 0, dust: 0, shadowLight: 0, words: "#4A3A3E", wash: 1, snowfall: 0, snowCover: 0.15 },
+    { at: 0.3, name: "golden hour", skyTop: "#E6CFD0", skyHorizon: "#F8DBC4", ink: "#33282A", elfFill: "#F7E0CF", glow: 0.06, dots: 0, stars: 0, dust: 0.1, shadowLight: 0.1, words: "#4A3540", wash: 0.55, snowfall: 0.1, snowCover: 0.25 },
+    { at: 0.55, name: "dusk", skyTop: "#8F84AE", skyHorizon: "#E4B8AE", ink: "#2A2234", elfFill: "#EBCFC4", glow: 0.3, dots: 0.4, stars: 0.1, dust: 0.45, shadowLight: 0.5, words: "#2E2640", wash: 0.15, snowfall: 0.55, snowCover: 0.45 },
+    { at: 0.62, name: "lighting up", skyTop: "#5A5388", skyHorizon: "#B48FA8", ink: "#221D32", elfFill: "#E3CBC4", glow: 0.55, dots: 0.7, stars: 0.3, dust: 0.6, shadowLight: 0.7, words: "#F3E7EE", wash: 0, snowfall: 0.7, snowCover: 0.55 },
+    { at: 0.72, name: "blue hour", skyTop: "#141B45", skyHorizon: "#3B3F78", ink: "#1A1C34", elfFill: "#CFCCDD", glow: 0.85, dots: 1, stars: 0.6, dust: 0.85, shadowLight: 0.9, words: "#F4ECF2", wash: 0, snowfall: 0.85, snowCover: 0.7 },
+    { at: 1, name: "night", skyTop: "#050817", skyHorizon: "#141A3A", ink: "#121530", elfFill: "#C4C6DC", glow: 1, dots: 1, stars: 1, dust: 1, shadowLight: 1, words: "#F7EFF2", wash: 0, snowfall: 1, snowCover: 1 },
   ],
 };
 // how dots and dust shine at night: each keeps its own hue at full brightness, then a share of warm light is mixed in

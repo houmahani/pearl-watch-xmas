@@ -25,6 +25,8 @@ import "./scene/floor.js";
 import "./scene/groundShadow.js";
 import "./scene/haze.js";
 import "./dust/dust.js";
+import "./snow/fallingSnow.js";
+import "./snow/snowGround.js";
 import "./input/drag.js";
 import "./gui/gui.js";
 import "./gui/eveningGui.js";
