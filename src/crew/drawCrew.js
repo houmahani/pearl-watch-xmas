@@ -15,6 +15,7 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { drawFootprints } from "../snow/footprints.js";
 import { drawBasket, drawCarriedPearl, drawTreePearls } from "../pearls/drawPearls.js";
 import { drawStar } from "../star/drawStar.js";
+import { drawGifts } from "../gifts/drawGifts.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
@@ -23,6 +24,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTreePearls(seconds);
   drawStar(seconds);
   drawBasket(seconds);
+  drawGifts();
   const everyoneHome = crew.every((elf) => elf.helper || (REST_TASKS.has(elf.task) && !(elf.task === "rest" && elf.hole)));
   const finaleRunning = finale.elf !== null || seconds < finale.cheerUntil;
   updateCalmTime(everyoneHome && !finaleRunning, deltaSeconds);

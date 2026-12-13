@@ -128,6 +128,7 @@ export function drawOneElf(elf, seconds) {
   } else if (elf.task === "pearlClimb" || (elf.task === "pearlHang" && elf.onLadder)) {
     drawElf(elf.x, ground, elf.task === "pearlHang" ? "paint" : "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight, prop: elf.task === "pearlHang" ? null : "ladder", ...react });
   } else if (elf.task === "pearlHang") drawElf(elf.x, elf.y, "paint", elfSeconds, { prop: null, ...react });
+  else if (elf.task === "giftWrap") drawElf(elf.x, elf.y, "paint", elfSeconds * 1.6, { prop: null, ...react });   // busy hands over the gift
   else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
     drawElf(elf.x, ground, elf.task === "paint" ? "paint" : sliding ? "slide" : "climb", elfSeconds,
