@@ -21,6 +21,7 @@ import { sandSheet } from "./sandSheet.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { liftForNight } from "../evening/nightLift.js";
 import { computeLightingUp } from "../evening/lightingUp.js";
+import { NIGHT_LIGHT } from "../config/evening.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
 
 export const dotSize = uniform(DOTS.size);
@@ -120,7 +121,8 @@ export const dotOpacity = float(1).sub(smoothstep(float(0.5).sub(edgeWidth), flo
   .mul(dotStrength).mul(dotLife.x).mul(float(1).sub(dotPlace.x.mul(COOL_EDGE.fade))).mul(float(1).sub(dotPlace.y.mul(MAGIC.focusFade))).mul(float(1).sub(dotPlace.z.mul(MAGIC.backFade))).mul(dotLife.z).mul(float(1).sub(dotCentreLight.mul(centreWash).mul(0.5)));
 // by day ink on paper, at night each dot shines in its own hue
 const dotLitUp = varying(computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383)))));
-useGlowBlend(dotMaterial, liftForNight(dotDayColour, dotLitUp), dotOpacity, dotLitUp);
+const dotNightColour = mix(dotDayColour, color(NIGHT_LIGHT.core), dotCentreLight.mul(NIGHT_LIGHT.coreDots).mul(dotLitUp));   // dots at the heart turn amber
+useGlowBlend(dotMaterial, liftForNight(dotNightColour, dotLitUp), dotOpacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;

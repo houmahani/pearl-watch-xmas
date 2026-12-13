@@ -67,7 +67,11 @@ export const aboveFloor = smoothstep(float(WORLD.bottom), float(WORLD.bottom + F
 export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mistLift).mul(smoothstep(float(0.02), float(0.3), hazeSample.a));
 export const hazeOpacity = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 // by day the glow is a wash of colour on the paper, at night the tree's light
-useGlowBlend(hazeMaterial, liftForNight(hazeColour, eveningLight.glow.mul(NIGHT_LIGHT.hazeLift)).mul(mix(float(1), float(NIGHT_LIGHT.hazeBrightness), eveningLight.glow)), hazeOpacity, eveningLight.glow);
+// at night its heart turns amber, as in the night reference
+const nightHazeColour = mix(hazeColour, color(NIGHT_LIGHT.core), pow(hazeCloseness, float(1.5)).mul(NIGHT_LIGHT.coreAmount).mul(eveningLight.glow));
+// its light dims from the heart to the tips, so the night glow keeps a shape instead of a flat block
+const nightDimming = mix(float(1), pow(hazeCloseness, float(NIGHT_LIGHT.hazeFalloff)).mul(NIGHT_LIGHT.hazeBrightness), eveningLight.glow);
+useGlowBlend(hazeMaterial, liftForNight(nightHazeColour, eveningLight.glow.mul(NIGHT_LIGHT.hazeLift)).mul(nightDimming), hazeOpacity, eveningLight.glow);
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(-TRUNK_WORLD_X, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the trunk
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);
