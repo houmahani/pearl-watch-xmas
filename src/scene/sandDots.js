@@ -8,6 +8,7 @@ import { buildGrainVariety } from "./grainVariety.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { computeHoverStir } from "./hoverStir.js";
 import { computeHoverLight } from "./hoverLight.js";
+import { computeTremor } from "../globe/tremor.js";
 import { computeLaceCurrent } from "./laceCurrent.js";
 import { computeDriftingLight } from "./driftingLight.js";
 import { computeExhale } from "./exhale.js";
@@ -81,7 +82,7 @@ const handLight = select(isHeld, hoverLight.light, float(0));
 export const driftingLight = computeDriftingLight(hash(dotCellIndex.add(uint(2323))));
 export const exhale = computeExhale(hash(dotCellIndex.add(uint(6161))), dotCellX, thicknessHere.oneMinus());
 export const aliveOffset = computeFloat(hash(instanceIndex.add(uint(7777)))).add(computeBreeze(dotCellX, dotCellY))
-  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(hoverLight.ripplePush).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset);
+  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(hoverLight.ripplePush).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset).add(computeTremor(hoverRoll));
 export const floatOffset = select(isHeld, aliveOffset, vec2(0, 0));
 export const flatX = dotCellX.add(floatOffset.x).div(GRID.width).mul(WORLD.width).sub(WORLD.width / 2);
 export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOffset.y).div(GRID.height).mul(WORLD.height));
