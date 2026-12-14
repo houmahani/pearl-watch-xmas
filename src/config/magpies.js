@@ -3,6 +3,9 @@ import { inCells } from "./grid.js";
 // The thief magpie (src/threats/magpie/): it flies to a lookout near a pearl, eyes it, dives, grabs it and flies off with it, lost for good; tapped, it drops it and flees.
 // Seconds per stage: teach (the first, taught alone) is slower; past pressure 1, eye and dive shorten by quicken per unit of pressure.
 export const MAGPIE = {
+  // an elf calls out to the visitor only when it helps: the magpie hard to see (from nightFrom in the evening, or a faint or quiet one) or far from the hand (farPixels);
+  // never with the hand within nearPixels, never again before cooldownSeconds; its chance is the elf's own helpful trait
+  callOut: { nightFrom: 0.55, farPixels: 420, nearPixels: 200, cooldownSeconds: 9 },
   arriveSeconds: 1.8, eyeSeconds: 1.4, diveSeconds: 0.5, fleeSeconds: 1.8,
   teachSlower: 2,           // × every stage's time the first time
   quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
