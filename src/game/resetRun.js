@@ -19,7 +19,7 @@ import { restartNights } from "./chapter.js";
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
   rebuildTree();
-  for (const pearl of pearls) Object.assign(pearl, { state: "basket", carrier: null, flight: null, offer: null });
+  for (const pearl of pearls) Object.assign(pearl, { state: "later", carrier: null, flight: null, offer: null });
   Object.assign(star, { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null });
   Object.assign(finale, { elf: null, star: false, episodePeak: 0, quietSince: null });
   requests.length = 0;

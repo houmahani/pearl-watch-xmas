@@ -13,6 +13,7 @@ const TAIL_PIXELS = 160;
 
 // A shooting star: in from high on one side, straight at the tree, a long tail of light behind it; it lands as a crater.
 export const shootingStar = {
+  sounds: { launch: "whoosh", hit: "ice", burst: "pop" },
   aim: () => {
     const side = Math.random() < 0.5 ? -1 : 1;
     return { from: { x: side < 0 ? -60 : innerWidth + 60, y: innerHeight * Math.random() * 0.2 - 40 }, target: treeTarget(0.1, 0.75) };

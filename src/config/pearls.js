@@ -2,12 +2,12 @@
 // count: pearls in the basket; colours: one each, in turn; radius: elf units; basketShare: where the basket stands, × half the tree's width from the trunk;
 // workers: elves hanging pearls at once; hangSeconds: how long hanging one takes; spotSpread: how far across a tier the pearls may sit (0–1); margin: rows kept clear at the top and bottom (share of the tree's height)
 export const PEARLS = {
-  count: 11,
+  count: 16,
+  perNight: 8,         // pearls the elves bring each night, the lowest spots first: the decoration climbs night after night
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
   radius: 3,
   basketShare: 0.18,
   workers: 3,
-  remakeSeconds: 6,   // a pearl a thief took: the elves have made another one in the basket after this long
   hangSeconds: 0.9,
   spotSpread: 0.78,
   margin: [0.14, 0.1],

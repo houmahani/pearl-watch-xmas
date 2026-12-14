@@ -25,7 +25,8 @@ export function stepDirector(seconds) {
     state.taughtNight = run.nightIndex;
     const night = currentNight();
     showTip(night.tip);
-    if (night.threat && THREATS[night.threat]) { THREATS[night.threat].start(seconds, true); state.calmUntil = seconds + DIRECTOR.teachCalm; }
+    const first = night.threats[0];
+    if (THREATS[first]) { THREATS[first].start(seconds, true); state.calmUntil = seconds + DIRECTOR.teachCalm; }
     return;
   }
   if (seconds < state.calmUntil) return;

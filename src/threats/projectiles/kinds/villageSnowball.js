@@ -13,6 +13,7 @@ const SCREEN_MARGIN = 40;
 
 // A snowball thrown by the village children, off-screen low on either side, lobbed high at the lower tree.
 export const villageSnowball = {
+  sounds: { launch: "whoosh", hit: "grains", burst: "pop" },
   aim: () => {
     const side = Math.random() < 0.5 ? -1 : 1;
     return { from: { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: groundScreenY() - 30 - Math.random() * 60 }, target: treeTarget(0.35, 0.95) };

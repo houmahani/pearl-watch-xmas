@@ -2,6 +2,7 @@ import { uniform } from "three/tsl";
 import { GUST, STORM } from "../config/weather.js";
 import { evening } from "../evening/eveningClock.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
+import { playSound } from "../sound/sounds.js";
 import { lerp } from "../helpers/math.js";
 import { blowGrainsOff } from "./blowGrainsOff.js";
 
@@ -20,6 +21,7 @@ export function startGust(seconds, storm = isStormNext()) {
   const kind = storm ? STORM : GUST;
   Object.assign(gust, { startedAt: seconds, direction: Math.random() < 0.5 ? 1 : -1, knocksDone: 0, storm, duration: kind.duration, knocks: kind.knocks, flakes: kind.flakes });
   gust.nextAt = seconds + gust.duration + nextWait();
+  playSound("wind", gust.duration);
 }
 export const isBlowing = (seconds) => seconds - gust.startedAt < gust.duration;
 

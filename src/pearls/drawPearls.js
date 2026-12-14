@@ -45,7 +45,7 @@ export function drawTreePearls(seconds) {
       const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
       drawPearl(screen.x, screen.y, pearl.colour, seconds, flare);
     } else {
-      drawEmptySpot(pearl);
+      if (pearl.state !== "later") drawEmptySpot(pearl);   // a stolen pearl leaves its empty ring for good
       if (pearl.state === "stolen") drawPearl(pearl.x, pearl.y, pearl.colour, seconds);
       if (pearl.state === "falling" || pearl.state === "fallen") drawPearl(pearl.x, pearl.y - PEARLS.radius * unit(), pearl.colour, seconds);
       if (pearl.state === "offered") drawCatchRing(pearl.x, pearl.y, seconds, PEARLS.radius * unit() * 1.6);

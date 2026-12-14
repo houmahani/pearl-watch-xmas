@@ -6,7 +6,7 @@ export const pointer = { down: false, screen: null, press: null, taps: [] };
 export const screenToCell = (clientX, clientY) => worldToCell(screenToWorld(clientX, clientY));
 export const nowSeconds = () => performance.now() / 1000;
 addEventListener("pointerdown", (event) => {
-  if (event.target.closest(".lil-gui, #controls")) return;
+  if (event.target.closest(".lil-gui, #controls, #sound-toggle, #try-bar, #card")) return;
   pointer.down = true; pointer.screen = { x: event.clientX, y: event.clientY };
   pointer.press = { x: event.clientX, y: event.clientY, time: nowSeconds(), travelled: 0, intent: null, strokeNoted: false };
 });
@@ -20,3 +20,4 @@ addEventListener("pointerup", () => {
   pointer.down = false;
 });
 addEventListener("pointercancel", () => { pointer.down = false; });
+if (import.meta.env.DEV) window.pointer = pointer;   // debug: the hand

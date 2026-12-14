@@ -1,3 +1,4 @@
+import { playSound } from "../sound/sounds.js";
 import { loosenPearls } from "../pearls/pearls.js";
 import { GRID } from "../config/grid.js";
 import { renderer } from "../render/renderer.js";
@@ -21,6 +22,7 @@ export function breakUnderHand(seconds, deltaSeconds) {
   loosenPearls(cell.x, cell.y, hit.radius.value);
   if (cell.x <= 0 || cell.x >= GRID.width || cell.y <= 0 || cell.y >= GRID.height) return;
   rememberHole(cell.x, cell.y);
+  playSound("grains", 1.4);   // the hand in the tree: the sand hisses
   leaveMark(cell.x, cell.y, "danger", deltaSeconds);
   if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(seconds);
   if (!noteBreaking(pointer.screen.x, cell, deltaSeconds)) return;

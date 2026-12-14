@@ -10,6 +10,10 @@ import { loseStreak } from "../../game/streak.js";
 import { countTonight } from "../../game/nightTally.js";
 import { topTipCell } from "../../crew/finale.js";
 import { star } from "../../star/star.js";
+import { screenToCell } from "../../input/drag.js";
+import { GRID } from "../../config/grid.js";
+import { initialTree } from "../../sand/grid.js";
+import { playSound } from "../../sound/sounds.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -22,11 +26,11 @@ const stageSeconds = (magpie, stage) => {
 };
 
 // king: the magpie king, after the star at the tip; it takes several taps
-export function launchMagpie(seconds, teach = false, king = false) {
-  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(magpies);
-  const side = Math.random() < 0.5 ? -1 : 1;
+export function launchMagpie(seconds, teach = false, king = false, fromSide = null) {
+  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(fromSide);
+  const side = fromSide ?? (Math.random() < 0.5 ? -1 : 1);
   // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
-  const fromTop = Math.random() < MAGPIE.fromTopChance;
+  const fromTop = fromSide === null && Math.random() < MAGPIE.fromTopChance;
   const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
   const angle = -Math.PI / 2 + side * (MAGPIE.lookoutAngle[0] + Math.random() * (MAGPIE.lookoutAngle[1] - MAGPIE.lookoutAngle[0]));
   const distance = MAGPIE.lookoutDistance[0] + Math.random() * (MAGPIE.lookoutDistance[1] - MAGPIE.lookoutDistance[0]);
@@ -34,6 +38,7 @@ export function launchMagpie(seconds, teach = false, king = false) {
   magpie.from = { x: magpie.x, y: magpie.y };
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
+  playSound("magpieCall");
 }
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
@@ -50,12 +55,23 @@ export function stepMagpies(seconds) {
     if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
     if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, share * share);
     if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
+    brushTheTree(magpie, seconds);
     if (share < 1) continue;
     if (magpie.stage === "flee") { finishFlight(magpie, seconds); magpies.splice(index, 1); continue; }
     if (magpie.stage === "dive") grab(magpie, seconds);
     nextStage(magpie, seconds);
     if (magpie.stage === "eye") warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive"));
   }
+}
+
+// over the tree, its wingbeats knock grains loose: a magpie left alone wears the tree away even before it steals
+function brushTheTree(magpie, seconds, radius = MAGPIE.dustRadius) {
+  if (seconds - (magpie.brushedAt ?? -Infinity) < MAGPIE.dustEvery) return;
+  const cell = screenToCell(magpie.x, magpie.y);
+  const column = Math.round(cell.x), row = Math.round(cell.y);
+  if (column < 0 || column >= GRID.width || row < 0 || row >= GRID.height || initialTree.homeMask[row * GRID.width + column] !== 1) return;
+  magpie.brushedAt = seconds;
+  knockAt(column, row, radius);
 }
 
 function moveBetween(magpie, from, to, share) {
@@ -80,13 +96,14 @@ function grab(magpie, seconds) {
   if (pearl?.state === "hung") {
     Object.assign(pearl, { state: "stolen", carrier: "magpie" });
     magpie.carrying = pearl;
+    playSound("stolen");
   }
   knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
   if (!pearl) countTonight("magpiePecked");
   triggerGasp(seconds);
 }
 
-// it got away: the pearl is lost (the elves make another), and the streak of saves with it
+// it got away: the pearl is lost for good, and the streak of saves with it
 function finishFlight(magpie, seconds) {
   if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); }
   if (magpie.carryingStar) { star.state = "waiting"; countTonight("starStolen"); }
@@ -97,12 +114,15 @@ function finishFlight(magpie, seconds) {
 // Tapped: it lets go of the pearl (which falls back into the snow) and flees. The king only backs off and comes again, until its last tap.
 export function shooMagpie(magpie, seconds) {
   magpie.tapsLeft -= 1;
+  playSound("flutter");
   if (magpie.tapsLeft > 0) {
     Object.assign(magpie, { stage: "arrive", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
     magpie.offset = { x: -magpie.offset.x, y: magpie.offset.y * 1.3 };
     return false;
   }
   if (magpie.carryingStar) { star.state = "up"; magpie.carryingStar = false; }
+  magpie.brushedAt = -Infinity;
+  brushTheTree(magpie, seconds, MAGPIE.scrambleRadius);   // it scrambles off the branches
   if (magpie.carrying) Object.assign(magpie.carrying, { state: "falling", carrier: null, speedX: 0, speedY: 0 });
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   magpie.carrying = null;

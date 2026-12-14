@@ -9,6 +9,8 @@ const projectileThreat = (kindName) => ({ start: (seconds, teach) => launchProje
 // Every threat the director can send: how to start one (teach: the first time, slow and alone), and how many are under way.
 export const THREATS = {
   magpie: { start: (seconds, teach) => launchMagpie(seconds, teach), underWay: () => magpies.length },
+  // two at once, from opposite sides: the visitor has to choose
+  magpiePair: { start: (seconds, teach) => { launchMagpie(seconds, teach, false, -1); launchMagpie(seconds, teach, false, 1); }, underWay: () => Math.floor(magpies.length / 2) },
   magpieKing: { start: (seconds) => launchMagpie(seconds, false, true), underWay: () => magpies.filter((magpie) => magpie.king).length },
   villageSnowball: projectileThreat("villageSnowball"),
   shootingStar: projectileThreat("shootingStar"),

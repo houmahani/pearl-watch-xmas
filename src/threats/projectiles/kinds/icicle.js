@@ -14,6 +14,7 @@ const GLINT = "#FFFFFF";
 
 // An icicle grows under a branch high in the tree, then drops straight down through it, punching a hole all the way.
 export const icicle = {
+  sounds: { launch: "creak", hit: "ice", burst: "ice" },
   aim: () => {
     const top = treeTarget(0.1, 0.45);
     return { from: cellToScreen(top.x, top.y), target: { x: top.x, y: Math.min(GRID.height - 2, top.y + SETTING.dropCells) }, top };

@@ -5,10 +5,12 @@ import { pointer } from "../../input/drag.js";
 import { crew } from "../../crew/crew.js";
 import { pearls } from "../../pearls/pearls.js";
 import { initialTree } from "../../sand/grid.js";
+import { treeGeometry } from "../../tree/treeGeometry.js";
 
 // The magpie's choice, as an agent: among the hung pearls nobody else is after, the one furthest from the visitor's hand and from the elves.
 // Or, now and then (always with no pearl to take), a spot on the tree to tear at, away from the hand.
-export function choosePearl() {
+// side (-1 left, 1 right, or null): the side of the tree it came in from, which it keeps to
+export function choosePearl(side = null) {
   const hung = pearls.filter((pearl) => pearl.state === "hung" && !pearl.eyedBy);
   // fewer pearls hanging, more often it tears at the tree instead
   if (Math.random() < MAGPIE.peckChance + (1 - MAGPIE.peckChance) / (1 + hung.length)) return { pearl: null, cell: randomTreeCell() };
@@ -17,7 +19,8 @@ export function choosePearl() {
     const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
     const fromHand = pointer.screen ? Math.min(1, Math.hypot(screen.x - pointer.screen.x, screen.y - pointer.screen.y) / MAGPIE.avoidHand) : 1;
     const fromElves = Math.min(1, Math.min(...crew.map((elf) => Math.hypot(screen.x - elf.x, screen.y - elf.y))) / MAGPIE.avoidElves);
-    const score = fromHand + fromElves * 0.6 + Math.random() * 0.5;
+    const onItsSide = side === null || Math.sign(pearl.spot.x - treeGeometry().centreX) === side ? 1 : 0;
+    const score = fromHand + fromElves * 0.6 + onItsSide * 2 + Math.random() * 0.5;
     if (score > bestScore) { bestScore = score; best = pearl; }
   }
   if (best) return { pearl: best, cell: best.spot };

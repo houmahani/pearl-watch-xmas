@@ -4,8 +4,13 @@ import { game } from "./gameState.js";
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "button"].map((name) => [name, card.querySelector(`.card-${name}`)]));
-let onPress = null;
-parts.button.addEventListener("click", () => { card.hidden = true; onPress?.(); });
+const IGNORE_SECONDS = 1;   // a card ignores presses this long after it shows: a tap meant for a magpie at midnight must not skip the recap
+let onPress = null, shownAt = 0;
+parts.button.addEventListener("click", () => {
+  if (performance.now() / 1000 - shownAt < IGNORE_SECONDS) return;
+  card.hidden = true;
+  onPress?.();
+});
 
 function showCard({ kicker, title, line, button }, then) {
   parts.kicker.textContent = kicker;
@@ -13,6 +18,7 @@ function showCard({ kicker, title, line, button }, then) {
   parts.line.textContent = line;
   parts.button.textContent = button;
   onPress = then;
+  shownAt = performance.now() / 1000;
   card.hidden = false;
 }
 
@@ -22,10 +28,10 @@ export function showOpeningCard(then) {
 }
 
 // The tree fell: on which night, the best so far, and again from the first.
-export function showFallCard(isBest, then) {
+export function showFallCard(score, isBest, then) {
   const night = currentNight();
-  const line = isBest ? "Your furthest yet. The elves will remember." : `Your best: ${NIGHTS[game.best - 1]?.date ?? NIGHTS[0].date} December.`;
-  showCard({ kicker: "The tree fell", title: `on the night of ${night.date} December`, line, button: "Try again" }, then);
+  const best = isBest ? "Your furthest yet." : `Your best: ${NIGHTS[game.best - 1]?.date ?? NIGHTS[0].date} December.`;
+  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls were saved`, line: best, button: "Try again" }, then);
 }
 
 const RECAP_LINES = [
@@ -35,13 +41,12 @@ const RECAP_LINES = [
   ["flockTurned", "flocks turned away", "flock turned away"],
 ];
 // Midnight between two nights: what happened tonight, then on to the next.
-export function showRecapCard(tally, standing, nextDate, then) {
+export function showRecapCard(tally, score, nextDate, then) {
   const counts = RECAP_LINES.filter(([name]) => tally[name]).map(([name, many, one]) => `${tally[name]} ${tally[name] === 1 ? one : many}`);
-  const line = [...counts, `${Math.round(standing * 100)}% of the tree standing`].join(" · ");
-  showCard({ kicker: "Midnight", title: `${currentNight().date} December held`, line, button: `On to ${nextDate} December` }, then);
+  showCard({ kicker: `${currentNight().date} December, midnight`, title: `${score.kept} of ${score.brought} pearls on the tree`, line: counts.join(" · ") || "Not a single one lost.", button: `On to ${nextDate} December` }, then);
 }
 
-// Christmas Eve held: the star is up; how many pearls the thieves left.
-export function showWinCard(pearlsKept, pearlsAll, then) {
-  showCard({ kicker: "Midnight, Christmas Eve", title: "The tree held", line: `Every night, with ${pearlsKept} of its ${pearlsAll} pearls. The elves thank you.`, button: "Play again" }, then);
+// Christmas Eve held: the star is up; the score is the pearls the thieves left.
+export function showWinCard(score, then) {
+  showCard({ kicker: "Midnight, Christmas Eve · the tree held", title: `${score.kept} of ${score.brought} pearls`, line: "The star is up. The elves thank you.", button: "Play again" }, then);
 }

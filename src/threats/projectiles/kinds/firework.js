@@ -13,6 +13,7 @@ const pickColour = () => NIGHT_DOTS[Math.floor(Math.random() * NIGHT_DOTS.length
 
 // A firework meant for the village that veers: up from the snow beside the tree, curving into it, a trail of sparks. Popped early, it blooms in the sky.
 export const firework = {
+  sounds: { launch: "whoosh", hit: "pop", burst: "pop" },
   aim: () => {
     const side = Math.random() < 0.5 ? -1 : 1;
     return { from: { x: innerWidth * (side < 0 ? 0.08 : 0.92), y: groundScreenY() }, target: treeTarget(0.2, 0.65) };

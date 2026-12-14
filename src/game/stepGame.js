@@ -5,7 +5,7 @@ import { initialTree } from "../sand/grid.js";
 import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
-import { pearls } from "../pearls/pearls.js";
+import { bringPearlsFor, pearlScore } from "../pearls/pearls.js";
 import { star, placeStar } from "../star/star.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
@@ -18,10 +18,11 @@ import { isLastNight, run } from "./chapter.js";
 import { showNightBanner } from "./nightBanner.js";
 import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
+import { playSound } from "../sound/sounds.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-const startPlaying = () => { game.phase = "playing"; showNightBanner(); };
+const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); showNightBanner(); playSound("bell"); };
 if (ADDRESS_OPTIONS.try) game.phase = "try";
 else showOpeningCard(startPlaying);
 
@@ -37,23 +38,24 @@ export function stepGame(seconds, deltaSeconds) {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
     stepDirector(seconds);
-    if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); }
+    if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (game.nightHeld >= GAME.nightSeconds) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
     if (seconds - game.fellAt >= GAME.collapseSeconds) {
       game.phase = "card";
-      showFallCard(keepBest(run.nightIndex + 1), () => { resetRun(); startPlaying(); });
+      showFallCard(pearlScore(), keepBest(run.nightIndex + 1), () => { resetRun(); startPlaying(); });
     }
   } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) {
     game.phase = "card";
     keepBest(run.nightIndex + 1);
-    showWinCard(pearls.filter((pearl) => pearl.state === "hung").length, pearls.length, () => { resetRun(); startPlaying(); });
+    showWinCard(pearlScore(), () => { resetRun(); startPlaying(); });
   }
 }
 
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
 function endTheNight(seconds) {
+  playSound("musicBox");
   if (isLastNight()) {
     game.phase = "won";
     game.wonAt = seconds;
@@ -61,7 +63,7 @@ function endTheNight(seconds) {
     return;
   }
   game.phase = "card";
-  showRecapCard(tally, health.value, NIGHTS[run.nightIndex + 1].date, startNextNight);
+  showRecapCard(tally, pearlScore(), NIGHTS[run.nightIndex + 1].date, startNextNight);
 }
 
 // after the recap: the next night, at dusk, with the sky cleared of last night's thieves

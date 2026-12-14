@@ -5,6 +5,7 @@ import { loseStreak } from "../../game/streak.js";
 import { countTonight } from "../../game/nightTally.js";
 import { warnTheCrew } from "../magpie/warnTheCrew.js";
 import { PROJECTILE_KINDS } from "./projectileKinds.js";
+import { playSound } from "../../sound/sounds.js";
 
 // Everything flying at the tree right now. Each kind (kinds/) says where it starts, where it aims, what it does on impact and how it is drawn.
 export const projectiles = [];
@@ -14,6 +15,7 @@ export function launchProjectile(kindName, seconds, teach = false) {
   const { from, target } = kind.aim();
   const projectile = { kindName, from, target, startedAt: seconds, flySeconds: setting.flySeconds * (teach ? PROJECTILES.teachSlower : 1), x: from.x, y: from.y, ...kind.extra?.(seconds) };
   projectiles.push(projectile);
+  playSound(kind.sounds.launch);
   warnTheCrew(cellToScreen(target.x, target.y), seconds, projectile.flySeconds);
 }
 
@@ -29,6 +31,7 @@ export function stepProjectiles(seconds) {
     projectile.y = projectile.from.y + (to.y - projectile.from.y) * share - Math.sin(share * Math.PI) * setting.arc;
     if (share < 1) continue;
     PROJECTILE_KINDS[projectile.kindName].hit(projectile, seconds);
+    playSound(PROJECTILE_KINDS[projectile.kindName].sounds.hit);
     triggerGasp(seconds);
     loseStreak();
     countTonight(`${projectile.kindName}Hit`);
@@ -42,6 +45,7 @@ export const projectileAt = (x, y) => projectiles.find((projectile) => Math.hypo
 export function burstProjectile(projectile, seconds) {
   projectiles.splice(projectiles.indexOf(projectile), 1);
   PROJECTILE_KINDS[projectile.kindName].burst(projectile, seconds);
+  playSound(PROJECTILE_KINDS[projectile.kindName].sounds.burst);
   countTonight(`${projectile.kindName}Stopped`);
 }
 export const resetProjectiles = () => { projectiles.length = 0; };

@@ -8,4 +8,4 @@ export const currentNight = () => NIGHTS[run.nightIndex];
 export const isLastNight = () => run.nightIndex === NIGHTS.length - 1;
 export const restartNights = () => { run.nightIndex = FIRST_NIGHT; };
 // every threat known by now: tonight's and all the earlier nights'
-export const knownThreats = () => NIGHTS.slice(0, run.nightIndex + 1).map((night) => night.threat).filter(Boolean);
+export const knownThreats = () => [...new Set(NIGHTS.slice(0, run.nightIndex + 1).flatMap((night) => night.threats))];

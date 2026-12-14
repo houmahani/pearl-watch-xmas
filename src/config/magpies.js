@@ -18,6 +18,9 @@ export const MAGPIE = {
   avoidHand: 300,           // px: it prefers pearls this far from the hand
   avoidElves: 160,          // px: and from the elves
   king: { size: 2, taps: 3, knockRadius: inCells(16) },   // the magpie king: × size, taps it takes, cells torn round the tip
+  dustEvery: 0.18,          // seconds between two brushes of its wings on the tree, while it is over it
+  dustRadius: inCells(3),   // cells its wings knock loose
+  scrambleRadius: inCells(6),   // cells knocked loose where it is chased off the tree
   feathers: 10,             // feathers burst when it is shooed
   featherSeconds: 0.9,
 };

@@ -3,6 +3,7 @@ import { hit } from "./grid.js";
 import { knockLoose } from "./knockLoose.js";
 import { loosenPearls } from "../pearls/pearls.js";
 import { KNOCK_CAUSE, knockCause } from "./workLedger.js";
+import { playSound } from "../sound/sounds.js";
 
 // The world knocks the tree's grains loose round a cell, with its own radius (a bird, a gust), then gives the hand its radius back.
 export function knockAt(cellX, cellY, radius) {
@@ -11,6 +12,7 @@ export function knockAt(cellX, cellY, radius) {
   knockCause.value = KNOCK_CAUSE.world;
   renderer.compute(knockLoose);
   loosenPearls(cellX, cellY, radius);
+  if (radius > 0) playSound("grains", radius / 6);
   hit.radius.value = handRadius;
   knockCause.value = KNOCK_CAUSE.hand;
 }

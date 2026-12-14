@@ -7,11 +7,20 @@ import { buildPearlSpots } from "./pearlSpots.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepPearlFlight } from "./pearlFlight.js";
 import { stepOfferedPearl } from "../play/invitePearl.js";
+import { playSound } from "../sound/sounds.js";
 
 // Every pearl: its spot on the tree (cells), its colour, and where it is: in the basket, carried (by an elf), offered (tossed up to the visitor), flying (caught), hung, falling or fallen (screen x, y).
-export const pearls = buildPearlSpots().map((spot, pearlIndex) => ({
-  spot, colour: PEARLS.colours[pearlIndex % PEARLS.colours.length], state: ADDRESS_OPTIONS.pearlsUp ? "hung" : "basket", carrier: null, x: 0, y: 0, speedX: 0, speedY: 0, hungAt: -Infinity,
+// night: which night the elves bring it (the lowest spots first); "later" until then. A pearl a thief takes is lost for good.
+export const pearls = buildPearlSpots().sort((first, second) => second.y - first.y).map((spot, pearlIndex) => ({
+  spot, colour: PEARLS.colours[pearlIndex % PEARLS.colours.length], night: Math.floor(pearlIndex / PEARLS.perNight),
+  state: ADDRESS_OPTIONS.pearlsUp ? "hung" : "later", carrier: null, x: 0, y: 0, speedX: 0, speedY: 0, hungAt: -Infinity,
 }));
+// the elves bring tonight's pearls (and any earlier ones not yet out) to the basket
+export function bringPearlsFor(nightIndex) {
+  for (const pearl of pearls) if (pearl.state === "later" && pearl.night <= nightIndex) pearl.state = "basket";
+}
+// the score: pearls on the tree, out of those brought so far
+export const pearlScore = () => ({ kept: pearls.filter((pearl) => pearl.state === "hung").length, brought: pearls.filter((pearl) => pearl.state !== "later").length });
 export const basketScreenX = () => cellToScreen(treeGeometry().centreX + PEARLS.basketShare * treeGeometry().width / 2, GRID.height).x;
 // the next pearl in the basket nobody has taken: the one for the lowest spot, so the decoration climbs towards the star
 export const nextBasketPearl = () => pearls.filter((pearl) => pearl.state === "basket" && !pearl.carrier).sort((first, second) => second.spot.y - first.spot.y)[0];
@@ -33,13 +42,13 @@ export function stepPearls(deltaSeconds, seconds) {
   for (const pearl of pearls) {
     if (pearl.state === "flying") stepPearlFlight(pearl, seconds);
     if (pearl.state === "offered") stepOfferedPearl(pearl, seconds);
-    if (pearl.state === "lost" && seconds - pearl.lostAt >= PEARLS.remakeSeconds) Object.assign(pearl, { state: "basket", carrier: null });
     if (pearl.state !== "falling") continue;
     pearl.speedY += inPixels(PEARLS.gravity) * deltaSeconds;
     pearl.x += pearl.speedX * deltaSeconds;
     pearl.y += pearl.speedY * deltaSeconds;
     pearl.speedX *= Math.max(0, 1 - PEARLS.roll * deltaSeconds);
     if (pearl.y < ground) continue;
+    if (pearl.speedY > inPixels(120)) playSound("pearlLands");
     pearl.y = ground;
     pearl.speedY *= -PEARLS.bounce;
     if (Math.abs(pearl.speedY) < inPixels(40) && Math.abs(pearl.speedX) < inPixels(8)) pearl.state = "fallen";
