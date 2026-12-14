@@ -1,8 +1,9 @@
 import { VISITOR } from "../config/visitor.js";
+import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 // What the crew believes about the visitor, from what its hand has done: shared by every elf.
 // help and breaking: evidence (seconds of breaking on the tree; a helping click weighs helpWorth), slowly forgotten.
-export const belief = { help: 0, breaking: 0, recentBreaking: 0, lastHelpAt: -Infinity, owedTrust: false, label: "unsure" };
+export const belief = { help: 0, breaking: ADDRESS_OPTIONS.naughty ? 60 : 0, recentBreaking: ADDRESS_OPTIONS.naughty ? 60 : 0, lastHelpAt: -Infinity, owedTrust: false, label: "unsure" };
 
 export function noteBreakEvidence(deltaSeconds) {
   belief.breaking += deltaSeconds;
