@@ -2,7 +2,6 @@ import { THREATS } from "../threats/threats.js";
 import { evening } from "../evening/eveningClock.js";
 import { star, placeStar } from "../star/star.js";
 import { startFirstSnow } from "../wonders/firstSnow.js";
-import { startMoonrise } from "../wonders/moon.js";
 import { startFrost } from "../wonders/frost.js";
 import { startAurora } from "../wonders/aurora.js";
 import { startGeese } from "../wonders/geese.js";
@@ -13,7 +12,7 @@ const EVENTS = [
   ["firework", "firework"], ["icicle", "icicle"], ["flock", "flock"], ["gust", "gust"], ["storm", "storm"],
 ];
 // the wonders of the nights
-const WONDER_BUTTONS = [["first snow", startFirstSnow], ["full moon", startMoonrise], ["frost", startFrost], ["northern lights", startAurora], ["wild geese", startGeese]];
+const WONDER_BUTTONS = [["first snow", startFirstSnow], ["frost", startFrost], ["northern lights", startAurora], ["wild geese", startGeese]];
 const DAY = 0.15, NIGHT = 0.95;
 
 export function showTryButtons(clock) {

@@ -1,22 +1,10 @@
-import { uniform, float, vec2, mix, smoothstep, sin, exp, time, screenUV, color } from "three/tsl";
+import { uniform, float, mix, smoothstep, sin, time, screenUV, color } from "three/tsl";
 import { WONDERS } from "../config/wonders.js";
 import { eveningLight } from "../evening/eveningLight.js";
 
-const MOON = WONDERS.moon, AURORA = WONDERS.aurora;
-// set by the wonders: how much of the moon shows and how far it has risen (0 … 1), how much of the northern lights
-export const moonShow = uniform(0), moonRise = uniform(0), auroraShow = uniform(0), screenAspect = uniform(innerWidth / innerHeight);
-addEventListener("resize", () => { screenAspect.value = innerWidth / innerHeight; });
-
-// The full moon: a pale disc with a soft halo, faint grey seas on it, rising behind the tree.
-const moonCentre = vec2(MOON.x, mix(float(MOON.fromY), float(MOON.toY), moonRise));
-const fromMoon = screenUV.sub(moonCentre).mul(vec2(screenAspect, 1)).length().div(MOON.radius);
-// two soft grey seas, like the moon's own
-const seaAt = (offset, size) => smoothstep(float(1), float(0.2), screenUV.sub(moonCentre.add(offset)).mul(vec2(screenAspect, 1)).length().div(MOON.radius * size));
-const seas = seaAt(vec2(0.008, -0.008), 0.5).mul(0.1).add(seaAt(vec2(-0.012, 0.01), 0.35).mul(0.08));
-const disc = float(1).sub(smoothstep(float(0.96), float(1), fromMoon));
-const halo = exp(fromMoon.div(MOON.haloRadius).pow(2).negate()).mul(MOON.haloStrength);
-export const moonLight = disc.add(halo).mul(moonShow);
-const moonColour = color(MOON.colour).mul(float(MOON.heat).sub(seas.mul(disc)));
+const AURORA = WONDERS.aurora;
+// set by the wonders: how much of the northern lights shows (0 … 1)
+export const auroraShow = uniform(0);
 
 // The northern lights: curtains along a wavy lower edge, rays rising from it, aqua low turning violet high, swaying slowly; only in the dark.
 const wave = sin(screenUV.x.mul(5).add(time.mul(0.25))).mul(0.05).add(sin(screenUV.x.mul(13).sub(time.mul(0.4))).mul(0.02));
@@ -30,6 +18,6 @@ const folds = sin(screenUV.x.mul(3.1).add(time.mul(0.15))).mul(0.3).add(0.7).mul
 export const auroraLight = curtain.mul(rays).mul(folds).mul(auroraShow).mul(eveningLight.stars).mul(AURORA.strength);
 const auroraColour = mix(color(AURORA.low), color(AURORA.high), above.clamp(0, 1));
 
-// the sky with tonight's wonders laid on it
-export const addSkyWonders = (sky) => mix(sky, moonColour, moonLight.clamp(0, 1)).add(auroraColour.mul(auroraLight));
-if (import.meta.env.DEV) window.wonders = { moonShow, moonRise, auroraShow };   // debug: the sky's wonders
+// the sky with tonight's wonder laid on it
+export const addSkyWonders = (sky) => sky.add(auroraColour.mul(auroraLight));
+if (import.meta.env.DEV) window.wonders = { auroraShow };   // debug: the sky's wonders

@@ -26,8 +26,6 @@ export const VOICES = {
   // the wonders
   firstSnow: ["Snow! The first snow!", "Look… it's snowing!"],
   firstSnowAnswer: ["It tickles my nose!", "Catch one!"],
-  moon: ["Oh… the moon.", "I'm awake. Look at it…"],
-  moonAnswer: ["Moss is awake! A miracle.", "Make a wish on it!"],
   frost: ["Frost! It's my night!", "Look how it sparkles!"],
   frostAnswer: ["So sparkly…", "It's even prettier than yesterday."],
   aurora: ["The northern lights!", "Ooh… the sky is dancing."],

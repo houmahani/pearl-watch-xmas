@@ -127,7 +127,7 @@ import { belief } from "./visitor/visitorBelief.js";
 import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
 import { stepPatchwork } from "./patchwork/patchwork.js";
 import { stepFirstSnow } from "./wonders/firstSnow.js";
-import { stepMoon } from "./wonders/moon.js";
+import { stepGeese } from "./wonders/geese.js";
 import { stepFrost } from "./wonders/frost.js";
 import { stepAurora } from "./wonders/aurora.js";
 
@@ -168,7 +168,7 @@ renderer.setAnimationLoop(() => {
   }
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
-  stepMoon(clock.elapsedTime);
+  stepGeese(clock.elapsedTime);
   stepFrost(clock.elapsedTime);
   stepAurora(clock.elapsedTime);
   drawHud();

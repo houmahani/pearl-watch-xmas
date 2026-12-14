@@ -9,8 +9,8 @@ export const NIGHTS = [
     beats: [{ at: 0.12, event: "helloTip" }, { at: 0.45, event: "firstSnow" }],
   },
   {
-    date: 18, title: "The full moon", threats: ["magpiePair"], tip: "They come in pairs now.", bonding: true, seconds: 60,
-    beats: [{ at: 0.3, event: "snowballFight" }, { at: 0.6, event: "moonrise" }],
+    date: 18, title: "Two at once", threats: ["magpiePair"], tip: "They come in pairs now.", bonding: true, seconds: 60,
+    beats: [{ at: 0.4, event: "snowballFight" }],
   },
   {
     date: 19, title: "The frost", threats: ["magpieFast"], tip: "This one is fast. Keep your eyes open.", bonding: true, seconds: 55,
