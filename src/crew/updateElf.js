@@ -20,7 +20,6 @@ import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
 import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
 import { PEARL_TASKS, startPearlJob, updatePearlElf } from "../pearls/pearlJob.js";
-import { GIFT_TASKS, startGiftJob, updateGiftElf } from "../gifts/giftJob.js";
 import { updateStarOffer } from "../star/offerStar.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
@@ -49,7 +48,6 @@ export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows a
 export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
   if (PEARL_TASKS.has(elf.task)) { updatePearlElf(elf, deltaSeconds); return; }
-  if (GIFT_TASKS.has(elf.task)) { updateGiftElf(elf, deltaSeconds); return; }
   if (elf.task === "starOffer") { updateStarOffer(elf, deltaSeconds, clock.elapsedTime); return; }
   // playing on the tree: if there is work, climb back down first
   if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
@@ -103,7 +101,7 @@ export function updateElf(elf, deltaSeconds) {
         return;
       }
     }
-    if (!hasWork() && (startPearlJob(elf, clock.elapsedTime) || startGiftJob(elf, clock.elapsedTime))) return;   // nothing to repair: on with the evening's job
+    if (!hasWork() && startPearlJob(elf, clock.elapsedTime)) return;   // nothing to repair: on with the evening's job
     elf.hole = null;
     const atHome = walkTowards(elf, elf.home, deltaSeconds);   // nothing to do: go back to its spot and sit
     if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY && !staresAtTheHand()) elf.task = "toPerch";   // with a breaker about, it stays down
