@@ -3,15 +3,17 @@
 // Per threat: every [at pressure 0, at 1, at 2] seconds between two (a straight line between; past 2 it keeps shrinking); max: at once, the same way.
 export const DIRECTOR = {
   rampSeconds: 40,
-  perNight: 0.45,
+  perNight: 0.2,
   calmNight: 0,             // a calm night is paced like the first
   streakPush: 0.04,
   teachAt: 1.5,             // seconds into a night when its new threat comes, alone, slowly
   teachCalm: 4,             // seconds of calm after it
   breatherBelow: 0.66,      // the tree below this: no new threat for breatherSeconds
   breatherSeconds: 5,
+  magpiesAtOnce: [1, 2, 2, 2, 2, 1, 3, 3],   // per night: never more magpies in the air than this (the midnight rush aside)
+  magpiesPerStart: { magpiePair: 2, magpieFeint: 2, magpieSwarm: 3 },
   kinds: {
-    magpie: { every: [4, 2.2, 1.1], max: [1, 3, 6] },
+    magpie: { every: [4, 2.6, 1.6], max: [1, 2, 3] },
     magpiePair: { every: [6, 4, 2.5], max: [1, 1, 2] },
     magpieFast: { every: [6, 4, 2.6], max: [1, 1, 2] },
     magpieBig: { every: [9, 6, 4], max: [1, 1, 2] },
@@ -19,8 +21,8 @@ export const DIRECTOR = {
     magpieFeint: { every: [8, 6, 4], max: [1, 1, 2] },
     magpieSwarm: { every: [16, 12, 8], max: [1, 1, 1] },
     magpieKing: { every: [14, 10, 7], max: [1, 1, 1] },
-    meteorShower: { every: [18, 12, 8], max: [1, 1, 1] },
-    icicle: { every: [9, 6, 3.5], max: [1, 2, 3] },
+    meteorShower: { every: [22, 16, 12], max: [1, 1, 1] },
+    icicle: { every: [10, 7, 5], max: [1, 1, 2] },
     flock: { every: [14, 9, 5], max: [1, 1, 1] },
     gust: { every: [22, 14, 8], max: [1, 1, 1] },
     storm: { every: [40, 26, 16], max: [1, 1, 1] },

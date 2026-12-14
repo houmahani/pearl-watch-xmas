@@ -17,6 +17,7 @@ import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { isLastNight, run } from "./chapter.js";
 import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
+import { forgetCheckpoint, restoreCheckpoint, saveCheckpoint } from "./checkpoint.js";
 import { resetNightBeats, stepNightBeats } from "./nightBeats.js";
 import { playSound } from "../sound/sounds.js";
 import { spendTheNight } from "../warmth/warmth.js";
@@ -26,7 +27,7 @@ import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); playSound("bell"); };
+const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
 if (ADDRESS_OPTIONS.try) game.phase = "try";
 else showOpeningCard(startPlaying);
 
@@ -49,12 +50,12 @@ export function stepGame(seconds, deltaSeconds) {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
     if (seconds - game.fellAt >= GAME.collapseSeconds) {
       game.phase = "card";
-      showFallCard(pearlScore(), keepBest(run.nightIndex + 1), () => { resetRun(); startPlaying(); });
+      showFallCard(pearlScore(), keepBest(run.nightIndex + 1), () => { resetRun(); restoreCheckpoint(); startPlaying(); });   // tonight again, as it began
     }
   } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) {
     game.phase = "card";
     keepBest(run.nightIndex + 1);
-    showWinCard(pearlScore(), () => { resetRun(); startPlaying(); });
+    showWinCard(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });   // a whole new run
   }
 }
 

@@ -101,7 +101,7 @@ export function showRecapCard(tally, score, nextDate, then) {
 export function showFallCard(score, isBest, then) {
   const night = currentNight();
   const best = isBest ? "Your furthest yet." : `Your best: ${NIGHTS[game.best - 1]?.date ?? NIGHTS[0].date} December.`;
-  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls saved`, line: best, button: "Try again" }, then);
+  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls saved`, line: best, button: `Try the ${night.date}th again` }, then);
 }
 
 // Christmas Eve held: the star is up; the score is the pearls the thieves left.
