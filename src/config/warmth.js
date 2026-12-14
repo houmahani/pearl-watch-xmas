@@ -7,6 +7,8 @@ export const WARMTH = {
   shiverEvery: 6,         // seconds: a cold elf at rest shivers this often
   shiverSeconds: 2.2,
   sneezeEvery: 5,         // an ill elf sneezes this often
-  portrait: { width: 70, height: 92, scale: 1.45 },   // the elves on the midnight card (px)
+  portrait: { width: 70, height: 92, scale: 1.45 },
+  gestureSeconds: 2.8,    // a warm elf on the card changes gesture this often (its thanks, its hellos)
+  hurtSeconds: 1.6,       // an elf whose warmth was taken away looks at you this long before it shivers   // the elves on the midnight card (px)
   leaveMargin: 120,       // px past the screen's edge where a departing elf has gone
 };
