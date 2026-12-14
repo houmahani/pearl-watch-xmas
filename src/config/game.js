@@ -9,7 +9,7 @@ export const GAME = {
   collapseKnocks: 220,
   nightSeconds: 40,          // one night, dusk to midnight
   firstDusk: 0,              // the evening's progress at the start of the first night (0 = afternoon)
-  dusk: 0.5,                 // and of every later night
+  dusk: 0,                   // and of every later night (0: each day starts again in the afternoon)
   bannerSeconds: 2.6,        // the new night's name over the scene
   winCardAfter: 5,           // seconds of the star shining before the card
   bestKey: "xmasxp-best-night",

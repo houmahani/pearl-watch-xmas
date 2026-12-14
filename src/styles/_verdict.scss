@@ -2,7 +2,7 @@
 #verdict {
   position: fixed; bottom: 9vh; left: 50%; transform: translate(-50%, 6px);
   max-width: 80vw; text-align: center; pointer-events: none;
-  font: italic 20px/1.4 var(--serif); letter-spacing: 0.01em; color: var(--verdict-ink, #3A2E34);
+  font: 21px/1.4 var(--hand); letter-spacing: 0.01em; color: var(--verdict-ink, #3A2E34);
   text-shadow: 0 0 18px var(--sky, transparent);
   opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease;
 }

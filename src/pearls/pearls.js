@@ -20,7 +20,11 @@ export function bringPearlsFor(nightIndex) {
   for (const pearl of pearls) if (pearl.state === "later" && pearl.night <= nightIndex) pearl.state = "basket";
 }
 // the score: pearls on the tree, out of those brought so far
-export const pearlScore = () => ({ kept: pearls.filter((pearl) => pearl.state === "hung").length, brought: pearls.filter((pearl) => pearl.state !== "later").length });
+export const pearlScore = () => ({
+  kept: pearls.filter((pearl) => pearl.state === "hung").length,
+  brought: pearls.filter((pearl) => pearl.state !== "later").length,
+  lost: pearls.filter((pearl) => pearl.state === "lost").length,
+});
 export const basketScreenX = () => cellToScreen(treeGeometry().centreX + PEARLS.basketShare * treeGeometry().width / 2, GRID.height).x;
 // the next pearl in the basket nobody has taken: the one for the lowest spot, so the decoration climbs towards the star
 export const nextBasketPearl = () => pearls.filter((pearl) => pearl.state === "basket" && !pearl.carrier).sort((first, second) => second.spot.y - first.spot.y)[0];
