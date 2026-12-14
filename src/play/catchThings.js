@@ -16,7 +16,7 @@ import { burstProjectile, projectileAt } from "../threats/projectiles/projectile
 import { answerBonding, bondingAt } from "../bonding/bonding.js";
 
 const BASKET_REACH = 2;
-const BONDING_KINDS = new Set(["throwBack", "dropped", "cocoa", "giveCocoa", "dozer"]);   // time with the elves (bonding/)   // × catchRadius round the basket
+const BONDING_KINDS = new Set(["throwBack", "dropped", "cocoa", "giveCocoa", "dozer", "playBack"]);   // time with the elves (bonding/)   // × catchRadius round the basket
 
 // What the visitor's hand can take here: a magpie to shoo, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
