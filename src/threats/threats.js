@@ -14,6 +14,7 @@ export const THREATS = {
   magpieKing: { start: (seconds) => launchMagpie(seconds, false, true), underWay: () => magpies.filter((magpie) => magpie.king).length },
   villageSnowball: projectileThreat("villageSnowball"),
   shootingStar: projectileThreat("shootingStar"),
+  wishStar: projectileThreat("wishStar"),
   firework: projectileThreat("firework"),
   icicle: projectileThreat("icicle"),
   flock: { start: (seconds) => launchFlight(seconds), underWay: () => (flight.flying ? 1 : 0) },

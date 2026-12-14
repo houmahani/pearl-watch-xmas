@@ -4,7 +4,7 @@ import { star, placeStar } from "../star/star.js";
 
 // ?try: no game, one button per event, to see each on its own; plus day or night, and the star up (for the magpie king to take).
 const EVENTS = [
-  ["magpie", "magpie"], ["magpieKing", "magpie king"], ["villageSnowball", "snowball"], ["shootingStar", "shooting star"],
+  ["magpie", "magpie"], ["magpieKing", "magpie king"], ["villageSnowball", "snowball"], ["shootingStar", "shooting star"], ["wishStar", "wishing star"],
   ["firework", "firework"], ["icicle", "icicle"], ["flock", "flock"], ["gust", "gust"], ["storm", "storm"],
 ];
 const DAY = 0.15, NIGHT = 0.95;

@@ -38,6 +38,10 @@ const SOUNDS = {
   bell: () => { playBell(392, level.bell, 2.4); playBell(587, level.bell * 0.6, 2, 0.25); },
   // the elves cheering: a quick rising sparkle
   cheer: () => { [1319, 1568, 1976, 2637].forEach((note, step) => playTone({ frequency: note, type: "triangle", level: level.cheer, decay: 0.18, when: step * 0.06 })); },
+  // the clock before midnight: a soft wooden tick, louder for the last seconds
+  tick: (last = false) => { playTone({ frequency: last ? 1760 : 1320, type: "triangle", level: level.tick * (last ? 1.8 : 1), attack: 0.002, decay: 0.06 }); playNoise({ frequency: 3000, q: 4, level: level.tick * 0.5, decay: 0.03 }); },
+  // a wish: a shimmering run of glass notes climbing
+  wish: () => [1047, 1319, 1568, 2093, 2637, 3136].forEach((note, step) => playBell(note, level.wish, 1.6, step * 0.07)),
   // the tree falling: a long low rush of sand
   collapse: () => { playNoise({ filter: "lowpass", frequency: 500, level: level.collapse, attack: 0.3, decay: 3.5, sweepTo: 120 }); playBell(196, level.collapse * 0.4, 3); },
   // the end of a night, or the game won: a short music-box phrase

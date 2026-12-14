@@ -1,0 +1,44 @@
+import { GAME } from "../config/game.js";
+import { BEATS } from "../config/beats.js";
+import { currentNight, run } from "./chapter.js";
+import { game } from "./gameState.js";
+import { showTip } from "./tip.js";
+import { THREATS } from "../threats/threats.js";
+import { launchProjectile } from "../threats/projectiles/projectiles.js";
+import { playSound } from "../sound/sounds.js";
+
+const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] };
+
+// What each beat does when its moment comes.
+const EVENTS = {
+  gust: (seconds) => THREATS.gust.start(seconds),
+  icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
+  wishStar: (seconds) => { showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
+  // the last stretch: the thieves all come at once, the clock ticks
+  midnightRush: (seconds) => {
+    showTip("Midnight is near: they all come at once!");
+    game.rush = true;
+    const kind = currentNight().threats.includes("magpiePair") ? "magpiePair" : "magpie";
+    state.rushLaunches = BEATS.rushWaves.map((delay) => ({ at: seconds + delay, kind }));
+  },
+};
+
+export function resetNightBeats() { Object.assign(state, { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] }); game.rush = false; }
+
+// Each beat of tonight, once, when the night reaches it; in the rush, the waves of thieves and a tick every second to midnight.
+export function stepNightBeats(seconds) {
+  if (state.night !== run.nightIndex) resetNightBeats(), state.night = run.nightIndex;
+  const share = game.nightHeld / GAME.nightSeconds;
+  (currentNight().beats ?? []).forEach((beat, index) => {
+    if (share < beat.at || state.fired.has(index)) return;
+    state.fired.add(index);
+    EVENTS[beat.event]?.(seconds);
+  });
+  for (const launch of state.rushLaunches.filter((wave) => seconds >= wave.at)) {
+    THREATS[launch.kind].start(seconds, false);
+    state.rushLaunches.splice(state.rushLaunches.indexOf(launch), 1);
+  }
+  if (!game.rush) return;
+  const left = Math.ceil(GAME.nightSeconds - game.nightHeld);
+  if (left < state.lastTick) { state.lastTick = left; playSound("tick", left <= BEATS.lastTicks); }
+}

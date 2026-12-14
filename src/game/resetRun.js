@@ -10,6 +10,7 @@ import { evening } from "../evening/eveningClock.js";
 import { health } from "./treeHealth.js";
 import { game } from "./gameState.js";
 import { resetDirector } from "./director.js";
+import { resetNightBeats } from "./nightBeats.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
 import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { clearTally } from "./nightTally.js";
@@ -32,6 +33,7 @@ export function resetRun() {
   health.value = 1;
   Object.assign(game, { held: 0, nightHeld: 0, combo: 0, bestCombo: 0 });
   resetDirector();
+  resetNightBeats();
   resetMagpies();
   resetProjectiles();
   clearTally();

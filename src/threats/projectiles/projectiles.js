@@ -16,7 +16,7 @@ export function launchProjectile(kindName, seconds, teach = false) {
   const projectile = { kindName, from, target, startedAt: seconds, flySeconds: setting.flySeconds * (teach ? PROJECTILES.teachSlower : 1), x: from.x, y: from.y, ...kind.extra?.(seconds) };
   projectiles.push(projectile);
   playSound(kind.sounds.launch);
-  warnTheCrew(cellToScreen(target.x, target.y), seconds, projectile.flySeconds);
+  if (!kind.harmless) warnTheCrew(cellToScreen(target.x, target.y), seconds, projectile.flySeconds);
 }
 
 // how far along its flight (0 to 1), after any wait (an icicle grows before it falls)
@@ -30,12 +30,14 @@ export function stepProjectiles(seconds) {
     projectile.x = projectile.from.x + (to.x - projectile.from.x) * share;
     projectile.y = projectile.from.y + (to.y - projectile.from.y) * share - Math.sin(share * Math.PI) * setting.arc;
     if (share < 1) continue;
-    PROJECTILE_KINDS[projectile.kindName].hit(projectile, seconds);
-    playSound(PROJECTILE_KINDS[projectile.kindName].sounds.hit);
+    const kind = PROJECTILE_KINDS[projectile.kindName];
+    projectiles.splice(index, 1);
+    if (kind.harmless) continue;   // a wishing star just passes
+    kind.hit(projectile, seconds);
+    playSound(kind.sounds.hit);
     triggerGasp(seconds);
     loseStreak();
     countTonight(`${projectile.kindName}Hit`);
-    projectiles.splice(index, 1);
   }
 }
 
