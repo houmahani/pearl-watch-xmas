@@ -102,9 +102,9 @@ import { stepWonderMoments } from "./wonder/wonderMoments.js";
 import { stepPearls } from "./pearls/pearls.js";
 import { checkForStar } from "./star/star.js";
 import { answerCatch } from "./play/catchThings.js";
-import { stepInvitations } from "./play/invitePearl.js";
 import { stepSnowball } from "./play/snowball.js";
 import { stepGame } from "./game/stepGame.js";
+import { hideDebugBehindKey } from "./helpers/debugToggle.js";
 import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
 import { drawSnow } from "./weather/drawSnow.js";
@@ -121,6 +121,7 @@ placeCrewAtHome();
 export const statusLabel = document.getElementById("status");
 export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "WebGL fallback"}  ·  ${initialTree.grainCount.toLocaleString("en")} grains  ·  drag to knock them loose, click the fallen sand to hand it to an elf  ·  ${SETTINGS.crewSize} elves`;
 statusLabel.textContent = baseStatus;
+hideDebugBehindKey();
 export const clock = new THREE.Clock();
 export let framesPerSecond = 60;
 renderer.setAnimationLoop(() => {
@@ -138,7 +139,6 @@ renderer.setAnimationLoop(() => {
   stepPearls(deltaSeconds, clock.elapsedTime);
   checkForStar(clock.elapsedTime);
   answerCatch(clock.elapsedTime);
-  stepInvitations(clock.elapsedTime);
   stepSnowball(clock.elapsedTime, deltaSeconds);
   stepGame(clock.elapsedTime, deltaSeconds);
   stepMagpies(clock.elapsedTime);

@@ -1,6 +1,6 @@
 // The game: the night, the time held, the tree gauge and the streak along the top; the chapter card and the fall card in the middle.
 #hud {
-  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: 20px; left: 24px;   // the top middle is the star's
   display: flex; align-items: center; gap: 16px; pointer-events: none;
   font: italic 16px/1 var(--serif); color: var(--verdict-ink, #3A2E34);
   text-shadow: 0 0 14px var(--sky, transparent);

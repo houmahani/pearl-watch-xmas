@@ -7,6 +7,8 @@ export const GAME = {
   healthFollow: 2.5,
   collapseSeconds: 4.5,
   collapseKnocks: 220,
+  nightSeconds: 150,        // a night, arrival to midnight: hold until then and the night is won
+  winCardAfter: 5,          // seconds of the star shining before the card
   firstDecember: 17,        // the date of the first chapter (night 1)
   bestKey: "xmasxp-best",   // where the best time is kept, per chapter
 };

@@ -20,6 +20,11 @@ export function showChapterCard(then) {
   showCard({ kicker: `Night ${chapter.night} · ${16 + chapter.night} December`, title: chapter.title, line: chapter.line, button: "Protect the tree" }, then);
 }
 
+// Midnight: the tree held, the star is up; how many pearls the magpies left.
+export function showWinCard(pearlsKept, pearlsAll, then) {
+  showCard({ kicker: "Midnight", title: `Night ${chapter.night} is won`, line: `The tree held, with ${pearlsKept} of its ${pearlsAll} pearls. Come back tomorrow for night ${chapter.night + 1}.`, button: "Play again" }, then);
+}
+
 // The tree fell: how long it stood, the best so far, and again.
 export function showFallCard(isBest, then) {
   const line = isBest ? `A new best. The elves will remember this night.` : `Your best: ${formatTime(game.best)}.`;
