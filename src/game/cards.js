@@ -32,8 +32,6 @@ const RECAP_LINES = [
   ["magpieChased", "magpies chased off", "magpie chased off"],
   ["pearlStolen", "pearls stolen", "pearl stolen"],
   ["magpiePecked", "pecks at the tree", "peck at the tree"],
-  ["snowShaken", "branches shaken free", "branch shaken free"],
-  ["snowSlid", "snow slides", "snow slide"],
   ["flockTurned", "flocks turned away", "flock turned away"],
 ];
 // Midnight between two nights: what happened tonight, then on to the next.

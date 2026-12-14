@@ -12,17 +12,16 @@ import { magpieAt, shooMagpie } from "../threats/magpie/magpies.js";
 import { burstFeathers } from "../threats/magpie/drawMagpie.js";
 import { cheerTheSave } from "../game/cheerTheSave.js";
 import { countTonight } from "../game/nightTally.js";
-import { loadScreen, shakeOff, snowLoadAt } from "../threats/snowLoad/snowLoads.js";
-import { puffSnow } from "../threats/snowLoad/drawSnowLoads.js";
+import { burstProjectile, projectileAt } from "../threats/projectiles/projectiles.js";
 
 const BASKET_REACH = 2;   // × catchRadius round the basket
 
-// What the visitor's hand can take here: a magpie to shoo, heavy snow to shake off, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
+// What the visitor's hand can take here: a magpie to shoo, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
   const magpie = magpieAt(x, y);
   if (magpie) return { kind: "magpie", magpie };
-  const snow = snowLoadAt(x, y);
-  if (snow) return { kind: "snow", snow };
+  const flying = projectileAt(x, y);
+  if (flying) return { kind: "projectile", flying };
   if (offeredStarAt(x, y)) return { kind: "star" };
   const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius;
   const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen") && near(pearl));
@@ -40,8 +39,12 @@ export function answerCatch(seconds) {
   press.caught = true;
   const found = catchableAt(press.x, press.y);
   if (!found) return;
-  if (found.kind === "magpie") { shooMagpie(found.magpie, seconds); burstFeathers(found.magpie.x, found.magpie.y, seconds); cheerTheSave(found.magpie.x, seconds); countTonight("magpieChased"); return; }
-  if (found.kind === "snow") { const screen = loadScreen(found.snow); shakeOff(found.snow); puffSnow(screen.x, screen.y, seconds); cheerTheSave(screen.x, seconds); return; }
+  if (found.kind === "magpie") {
+    burstFeathers(found.magpie.x, found.magpie.y, seconds);
+    if (shooMagpie(found.magpie, seconds)) { cheerTheSave(found.magpie.x, seconds); countTonight("magpieChased"); }
+    return;
+  }
+  if (found.kind === "projectile") { burstProjectile(found.flying, seconds); cheerTheSave(found.flying.x, seconds); return; }
   let thanker = null;
   if (found.kind === "star") thanker = takeOfferedStar(seconds);
   else {

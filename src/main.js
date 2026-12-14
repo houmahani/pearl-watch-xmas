@@ -105,9 +105,11 @@ import { answerCatch } from "./play/catchThings.js";
 import { stepSnowball } from "./play/snowball.js";
 import { stepGame } from "./game/stepGame.js";
 import { hideDebugBehindKey } from "./helpers/debugToggle.js";
+import { showTryButtons } from "./game/tryEvents.js";
+import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
-import { stepSnowLoads } from "./threats/snowLoad/snowLoads.js";
+import { stepProjectiles } from "./threats/projectiles/projectiles.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { leaveFootprints } from "./snow/footprints.js";
@@ -124,6 +126,7 @@ export const baseStatus = `${renderer.backend.isWebGPUBackend ? "WebGPU ✓" : "
 statusLabel.textContent = baseStatus;
 hideDebugBehindKey();
 export const clock = new THREE.Clock();
+if (ADDRESS_OPTIONS.try) showTryButtons(clock);
 export let framesPerSecond = 60;
 renderer.setAnimationLoop(() => {
   const deltaSeconds = Math.min(clock.getDelta(), 0.1);
@@ -143,7 +146,7 @@ renderer.setAnimationLoop(() => {
   stepSnowball(clock.elapsedTime, deltaSeconds);
   stepGame(clock.elapsedTime, deltaSeconds);
   stepMagpies(clock.elapsedTime);
-  stepSnowLoads(clock.elapsedTime);
+  stepProjectiles(clock.elapsedTime);
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);

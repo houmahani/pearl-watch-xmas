@@ -14,15 +14,16 @@ export function drawMagpies(seconds) {
     const towards = magpie.stage === "flee" ? (magpie.side < 0 ? 1 : -1) : magpie.side;
     const hurry = magpie.stage === "dive" || magpie.stage === "flee" ? 1.8 : 1;
     const lift = magpie.stage === "dive" ? -0.4 : Math.sin(seconds * FLAP_RATE * hurry * Math.PI * 2 + magpie.side);
-    drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye");
+    drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye", magpie.king ? MAGPIE.king.size : 1);
+    if (magpie.carryingStar) drawStolenStar(magpie.x + towards * 18 * MAGPIE.king.size, magpie.y + 4, seconds);
   }
   drawFeathers(seconds);
 }
 
-function drawOneMagpie(x, y, facing, lift, eyeing) {
+function drawOneMagpie(x, y, facing, lift, eyeing, sizeTimes) {
   context.save();
   context.translate(x, y);
-  context.scale(MAGPIE.size * facing, MAGPIE.size);
+  context.scale(MAGPIE.size * sizeTimes * facing, MAGPIE.size * sizeTimes);
   context.strokeStyle = PUPPET_PALETTE.ink;
   context.lineCap = "round";
   drawWing(lift * 0.7, 0.75, 0.5);
@@ -48,6 +49,26 @@ function drawWing(lift, length, alpha) {
   const tip = { x: shoulder.x - 3.5 * length, y: shoulder.y - 7 * length * lift };
   drawTaperedCurve(shoulder, { x: shoulder.x - 0.6, y: shoulder.y - 3.5 * length * lift - 1.2 }, tip, 1.1);
   context.globalAlpha = 1;
+}
+
+const STAR_LIGHT = "#FFF4D6";
+// the star in the king's beak, five points, glowing
+function drawStolenStar(x, y, seconds) {
+  const outer = 9, inner = 4;
+  context.save();
+  context.translate(x, y);
+  context.rotate(Math.sin(seconds * 6) * 0.2);
+  context.beginPath();
+  for (let point = 0; point < 10; point++) {
+    const angle = -Math.PI / 2 + point * Math.PI / 5, radius = point % 2 ? inner : outer;
+    context.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+  }
+  context.closePath();
+  context.fillStyle = STAR_LIGHT;
+  context.shadowColor = STAR_LIGHT;
+  context.shadowBlur = 14;
+  context.fill();
+  context.restore();
 }
 
 // a puff of feathers where it was shooed

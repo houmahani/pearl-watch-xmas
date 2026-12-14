@@ -8,6 +8,8 @@ import { warnTheCrew } from "./warnTheCrew.js";
 import { pressureNow } from "../../game/director.js";
 import { loseStreak } from "../../game/streak.js";
 import { countTonight } from "../../game/nightTally.js";
+import { topTipCell } from "../../crew/finale.js";
+import { star } from "../../star/star.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -19,15 +21,16 @@ const stageSeconds = (magpie, stage) => {
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1);
 };
 
-export function launchMagpie(seconds, teach = false) {
-  const target = choosePearl(magpies);
+// king: the magpie king, after the star at the tip; it takes several taps
+export function launchMagpie(seconds, teach = false, king = false) {
+  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(magpies);
   const side = Math.random() < 0.5 ? -1 : 1;
   // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
   const fromTop = Math.random() < MAGPIE.fromTopChance;
   const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
   const angle = -Math.PI / 2 + side * (MAGPIE.lookoutAngle[0] + Math.random() * (MAGPIE.lookoutAngle[1] - MAGPIE.lookoutAngle[0]));
   const distance = MAGPIE.lookoutDistance[0] + Math.random() * (MAGPIE.lookoutDistance[1] - MAGPIE.lookoutDistance[0]);
-  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, ...start, offset: { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }, carrying: null, shooedAt: null };
+  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, ...start, offset: { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }, carrying: null, shooedAt: null, king, tapsLeft: king ? MAGPIE.king.taps : 1 };
   magpie.from = { x: magpie.x, y: magpie.y };
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
@@ -68,6 +71,12 @@ function nextStage(magpie, seconds) {
 // at the end of the dive: the pearl if it still hangs there, and grains torn round it; with no pearl, a peck at the tree
 function grab(magpie, seconds) {
   const { cell, pearl } = magpie.target;
+  if (magpie.king) {
+    if (star.state === "up") { star.state = "stolen"; magpie.carryingStar = true; }
+    knockAt(cell.x, cell.y, MAGPIE.king.knockRadius);
+    triggerGasp(seconds);
+    return;
+  }
   if (pearl?.state === "hung") {
     Object.assign(pearl, { state: "stolen", carrier: "magpie" });
     magpie.carrying = pearl;
@@ -80,12 +89,20 @@ function grab(magpie, seconds) {
 // it got away: the pearl is lost (the elves make another), and the streak of saves with it
 function finishFlight(magpie, seconds) {
   if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); }
+  if (magpie.carryingStar) { star.state = "waiting"; countTonight("starStolen"); }
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   if (magpie.shooedAt === null) loseStreak();
 }
 
-// Tapped: it lets go of the pearl (which falls back into the snow) and flees.
+// Tapped: it lets go of the pearl (which falls back into the snow) and flees. The king only backs off and comes again, until its last tap.
 export function shooMagpie(magpie, seconds) {
+  magpie.tapsLeft -= 1;
+  if (magpie.tapsLeft > 0) {
+    Object.assign(magpie, { stage: "arrive", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
+    magpie.offset = { x: -magpie.offset.x, y: magpie.offset.y * 1.3 };
+    return false;
+  }
+  if (magpie.carryingStar) { star.state = "up"; magpie.carryingStar = false; }
   if (magpie.carrying) Object.assign(magpie.carrying, { state: "falling", carrier: null, speedX: 0, speedY: 0 });
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   magpie.carrying = null;
@@ -93,6 +110,7 @@ export function shooMagpie(magpie, seconds) {
   magpie.stage = "flee";
   magpie.stageStart = seconds;
   magpie.from = { x: magpie.x, y: magpie.y };
+  return true;
 }
 export const magpieAt = (x, y) => magpies.find((magpie) => magpie.shooedAt === null && magpie.stage !== "flee" && Math.hypot(magpie.x - x, magpie.y - y) < MAGPIE.tapRadius)
   ?? magpies.find((magpie) => magpie.shooedAt === null && magpie.carrying && Math.hypot(magpie.x - x, magpie.y - y) < MAGPIE.tapRadius);

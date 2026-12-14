@@ -11,7 +11,6 @@ export const DIRECTOR = {
   breatherSeconds: 5,
   kinds: {
     magpie: { every: [4, 2.2, 1.1], max: [1, 3, 6] },
-    snowLoad: { every: [6, 3.5, 2], max: [1, 2, 4] },
     flock: { every: [14, 9, 5], max: [1, 1, 1] },
     gust: { every: [22, 14, 8], max: [1, 1, 1] },
     storm: { every: [40, 26, 16], max: [1, 1, 1] },

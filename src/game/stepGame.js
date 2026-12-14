@@ -13,20 +13,23 @@ import { showOpeningCard, showFallCard, showRecapCard, showWinCard } from "./car
 import { clearTally, tally } from "./nightTally.js";
 import { NIGHTS } from "../data/chapters.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
-import { resetSnowLoads } from "../threats/snowLoad/snowLoads.js";
+import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { isLastNight, run } from "./chapter.js";
 import { showNightBanner } from "./nightBanner.js";
 import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
+import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; showNightBanner(); };
-showOpeningCard(startPlaying);
+if (ADDRESS_OPTIONS.try) game.phase = "try";
+else showOpeningCard(startPlaying);
 
 // The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;
 // Christmas Eve held, the star goes up.
 export function stepGame(seconds, deltaSeconds) {
   stepTreeHealth(deltaSeconds);
+  if (game.phase === "try") return;
   evening.paused = game.phase !== "playing";
   const startOfNight = run.nightIndex === 0 ? GAME.firstDusk : GAME.dusk;
   evening.speed = EVENING.seconds * (1 - startOfNight) / GAME.nightSeconds;   // dusk to midnight in one night
@@ -67,7 +70,7 @@ function startNextNight() {
   game.nightHeld = 0;
   evening.progress = GAME.dusk;
   resetMagpies();
-  resetSnowLoads();
+  resetProjectiles();
   clearTally();
   startPlaying();
 }
