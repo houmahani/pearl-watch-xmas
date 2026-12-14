@@ -25,11 +25,11 @@ import { dealTonight, showDealCard } from "../deal/magpieDeal.js";
 import { forgetSome } from "../threats/magpie/magpieMind.js";
 import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
+import { stepArrival } from "../arrival/arrival.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
-if (ADDRESS_OPTIONS.try) game.phase = "try";
-else showOpeningCard(startPlaying);
+if (ADDRESS_OPTIONS.try) game.phase = "try";   // otherwise the arrival: no card until the visitor has met the elves (arrival/arrival.js)
 
 // The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;
 // Christmas Eve held, the star goes up.
@@ -39,6 +39,7 @@ export function stepGame(seconds, deltaSeconds) {
   evening.paused = game.phase !== "playing";
   const startOfNight = run.nightIndex === 0 ? GAME.firstDusk : GAME.dusk;
   evening.speed = EVENING.seconds * (1 - startOfNight) / nightLength();   // dusk to midnight in one night
+  if (game.phase === "arrival" && stepArrival(seconds)) { game.phase = "card"; showOpeningCard(startPlaying); }
   if (game.phase === "playing") {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;

@@ -8,6 +8,7 @@ import { marvel } from "../wonder/marvel.js";
 import { canPlay } from "./canPlay.js";
 import { jolt } from "../helpers/jolt.js";
 import { playSound } from "../sound/sounds.js";
+import { game } from "../game/gameState.js";
 
 const BALL = PLAY.snowball;
 const RELEASE = 0.35;   // seconds into the throw when it leaves the hands
@@ -28,6 +29,7 @@ export function stepSnowball(seconds, deltaSeconds) {
     }
     return;
   }
+  if (game.phase === "arrival" || game.phase === "card") return;   // not in the first seconds: the rescue is the answer then
   if (!belief.label.includes("breaker") || seconds < snowball.readyAt || Math.random() > BALL.chance * deltaSeconds) return;
   const throwers = crew.filter((elf) => canPlay(elf, seconds));
   const elf = throwers[Math.floor(Math.random() * throwers.length)];
