@@ -39,17 +39,15 @@
 #card[hidden] { display: none; }
 // the card itself: paper with a fine grain, a little tilted, like one held in the hand
 .card-paper {
-  position: relative; width: min(480px, 92vw); padding: 112px 50px 50px; box-sizing: border-box;
+  position: relative; width: min(480px, 92vw); padding: 132px 50px 50px; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
   color: var(--card-ink); background-color: var(--card-paper);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   transform: rotate(-1.2deg); animation: card-drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   @include perforated(10px);
 }
-// the stamp's value in its corner: the day
-.card-number { position: absolute; top: 34px; right: 40px; font: normal 40px/1 var(--script); }
 .card-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.card-stamp { position: absolute; top: 28px; left: 36px; width: 96px; height: 96px; overflow: visible; transform: rotate(-8deg); opacity: 0.85; font-family: var(--hand); }
+.card-stamp { position: absolute; top: 40px; left: 46px; width: 340px; height: 100px; overflow: visible; transform: rotate(-5deg); transform-origin: 50px 50px; opacity: 0.95; font-family: var(--hand); }
 .card-stamp[hidden] { display: none; }
 .card-kicker { margin: 0; font: 15px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
 .card-title { margin: 0; font: normal 46px/1.15 var(--script); }

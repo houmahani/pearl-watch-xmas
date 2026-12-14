@@ -5,7 +5,7 @@ import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 
 const card = document.getElementById("card");
-const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp", "number"].map((name) => [name, card.querySelector(`.card-${name}`)]));
+const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
 const buttonLabel = card.querySelector(".button-label"), buttonFrame = card.querySelector(".button-frame");
 const IGNORE_SECONDS = 1;   // a card ignores presses this long after it shows: a tap meant for a magpie at midnight must not skip the recap
 let onPress = null, shownAt = 0, frameSeed = 1;
@@ -16,9 +16,8 @@ parts.button.addEventListener("click", () => {
 });
 
 // A paper card, its border drawn by hand (dotted, with a postmark, for the midnight recap: the back of a postcard).
-// postcard: the postmark's date; number: the stamp's value in its corner (the day)
-function showCard({ kicker, title, line = "", rules = [], button, postcard = null, number = "", extra = null }, then) {
-  parts.number.textContent = number;
+// postcard: the postmark's words, round its top and its bottom
+function showCard({ kicker, title, line = "", rules = [], button, postcard = null, extra = null }, then) {
   parts.kicker.textContent = kicker;
   parts.title.textContent = title;
   parts.line.textContent = line;
@@ -29,7 +28,7 @@ function showCard({ kicker, title, line = "", rules = [], button, postcard = nul
   parts.extra.hidden = !extra;
   buttonLabel.textContent = button;
   parts.stamp.hidden = !postcard;
-  if (postcard) drawPostmark(parts.stamp, postcard.ring, postcard.middle);
+  if (postcard) drawPostmark(parts.stamp, postcard.top, postcard.bottom);
   const answer = extra?.(parts.extra);
   onPress = () => then(answer?.());
   shownAt = performance.now() / 1000;
@@ -47,15 +46,12 @@ export function showOpeningCard(then) {
     kicker: `${NIGHTS[0].date} to 24 December`,
     title: "Help the elves dress their tree",
     rules: [
-      "Every night until Christmas Eve, the elves hang glowing pearls on their tree.",
-      "Magpies want them. Tap a magpie to chase it off.",
-      "Lend a hand if you like: tap the fallen sand, catch a pearl.",
-      "Or break the tree. The elves will remember.",
-      "Every pearl lost is less light to keep them warm at night.",
+      "Tap the magpies before they steal the pearls.",
+      "Help them, or break it. They'll remember.",
+      "Every lost pearl leaves an elf out in the cold.",
     ],
     button: "Begin",
-    postcard: { ring: "CHRISTMAS 2026", middle: "✦" },
-    number: "24",
+    postcard: { top: "CHRISTMAS", bottom: "2026" },
   }, then);
 }
 
@@ -70,17 +66,17 @@ export function showRecapCard(tally, score, nextDate, then) {
   const stolen = score.lost ? `${score.lost} ${score.lost === 1 ? "pearl" : "pearls"} stolen for good` : "Not a single pearl stolen";
   const waiting = score.brought - score.kept - score.lost;
   const line = [stolen, waiting ? `${waiting} still to hang` : null, ...counts].filter(Boolean).join(" · ");
-  showCard({ kicker: `${currentNight().date} December`, title: `${score.brought - score.lost} of ${score.brought} pearls saved`, line, button: "Good night", postcard: { ring: "MIDNIGHT", middle: `${currentNight().date} DEC` }, number: String(currentNight().date), extra: buildWarmthChoice }, then);
+  showCard({ kicker: `${currentNight().date} December`, title: `${score.brought - score.lost} of ${score.brought} pearls saved`, line, button: "Good night", postcard: { top: `${currentNight().date} DECEMBER`, bottom: "MIDNIGHT" }, extra: buildWarmthChoice }, then);
 }
 
 // The tree fell: on which night, the pearls saved, the best so far, and again from the first.
 export function showFallCard(score, isBest, then) {
   const night = currentNight();
   const best = isBest ? "Your furthest yet." : `Your best: ${NIGHTS[game.best - 1]?.date ?? NIGHTS[0].date} December.`;
-  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls saved`, line: best, button: "Try again", number: String(night.date) }, then);
+  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls saved`, line: best, button: "Try again" }, then);
 }
 
 // Christmas Eve held: the star is up; the score is the pearls the thieves left.
 export function showWinCard(score, then) {
-  showCard({ kicker: "Christmas Eve · the tree held", title: `${score.kept} of ${score.brought} pearls`, line: "The star is up. The elves thank you.", button: "Play again", postcard: { ring: "MERRY CHRISTMAS", middle: "24 DEC" }, number: "24" }, then);
+  showCard({ kicker: "Christmas Eve · the tree held", title: `${score.kept} of ${score.brought} pearls`, line: "The star is up. The elves thank you.", button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
 }

@@ -53,13 +53,38 @@ function smoothPath(points) {
   return path;
 }
 
-// A round postmark: two inked rings, the words round the top, the date in the middle, and wavy cancel lines off to the side.
-export function drawPostmark(svg, ringText, middleText) {
+const TREE_ROWS = 5, TREE_DOT_GAP = 4.2;   // the little tree of dots in the postmark's middle
+function dottedTree() {
+  let dots = `<path d="M 0 -17 l 1.4 2.8 3 .4 -2.2 2 .6 3 -2.8 -1.5 -2.8 1.5 .6 -3 -2.2 -2 3 -.4 z" fill="currentColor"/>`;
+  for (let row = 1; row <= TREE_ROWS; row++) {
+    for (let dot = 0; dot < row; dot++) dots += `<circle cx="${((dot - (row - 1) / 2) * TREE_DOT_GAP).toFixed(1)}" cy="${(-12 + row * TREE_DOT_GAP).toFixed(1)}" r="${(1.1 + row * 0.12).toFixed(2)}" fill="currentColor"/>`;
+  }
+  return dots + `<rect x="-1" y="${-12 + (TREE_ROWS + 1) * TREE_DOT_GAP - 1.5}" width="2" height="3.5" fill="currentColor"/>`;
+}
+// long wavy cancel lines, each broken here and there like worn ink
+function cancelLines(length) {
+  let lines = "";
+  for (let line = 0; line < 4; line++) {
+    const y = -21 + line * 12;
+    lines += `<path d="M 48 ${y} ${Array.from({ length: Math.ceil(length / 40) }, () => "q 10 -6 20 0 t 20 0").join(" ")}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="${46 + line * 13} 5 ${70 - line * 9} 4"/>`;
+  }
+  return lines;
+}
+
+// A round postmark: two inked rings, words round the top and the bottom, a little tree of dots in the middle, wavy cancel lines running off to the right; the ink a little worn.
+export function drawPostmark(svg, topText, bottomText, cancelLength = 230) {
   svg.innerHTML = `
-    <defs><path id="stamp-arc" d="M -35 2 A 35 35 0 0 1 35 2"/></defs>
-    <circle r="44" fill="none" stroke="currentColor" stroke-width="2.2"/>
-    <circle r="27" fill="none" stroke="currentColor" stroke-width="1.2"/>
-    <text font-size="8.5" letter-spacing="1.5" fill="currentColor"><textPath href="#stamp-arc" startOffset="50%" text-anchor="middle">${ringText}</textPath></text>
-    <text y="5" font-size="13" text-anchor="middle" fill="currentColor">${middleText}</text>
-    <path d="M 50 -12 q 10 -6 20 0 t 20 0 t 20 0 M 50 0 q 10 -6 20 0 t 20 0 t 20 0 M 50 12 q 10 -6 20 0 t 20 0 t 20 0" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    <defs>
+      <path id="stamp-top" d="M -36 0 A 36 36 0 0 1 36 0"/>
+      <path id="stamp-bottom" d="M -36 0 A 36 36 0 0 0 36 0"/>
+      <filter id="stamp-wear"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.6"/><feComposite in="SourceGraphic" operator="in"/></filter>
+    </defs>
+    <g filter="url(#stamp-wear)">
+      <circle r="45" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <circle r="27" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text font-size="9.5" letter-spacing="2" fill="currentColor"><textPath href="#stamp-top" startOffset="50%" text-anchor="middle">${topText}</textPath></text>
+      <text font-size="9.5" letter-spacing="2" fill="currentColor" dy="7"><textPath href="#stamp-bottom" startOffset="50%" text-anchor="middle">${bottomText}</textPath></text>
+      ${dottedTree()}
+      ${cancelLines(cancelLength)}
+    </g>`;
 }
