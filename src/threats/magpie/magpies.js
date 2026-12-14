@@ -1,0 +1,93 @@
+import { MAGPIE } from "../../config/magpies.js";
+import { cellToScreen } from "../../world/screenMapping.js";
+import { knockAt } from "../../sand/knockAt.js";
+import { pearls } from "../../pearls/pearls.js";
+import { triggerGasp } from "../../crew/gasp.js";
+import { choosePearl } from "./choosePearl.js";
+import { warnTheCrew } from "./warnTheCrew.js";
+import { pressureNow } from "../../game/director.js";
+import { loseStreak } from "../../game/streak.js";
+
+const SCREEN_MARGIN = 90;
+const STAGES = ["arrive", "eye", "dive", "flee"];
+// Every magpie on its way: the pearl it wants (or the tree cell it pecks), its stage, where it is.
+export const magpies = [];
+
+const stageSeconds = (magpie, stage) => {
+  const quick = stage === "eye" || stage === "dive" ? Math.max(MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
+  return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1);
+};
+
+export function launchMagpie(seconds, teach = false) {
+  const target = choosePearl(magpies);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.1 + Math.random() * 0.2), carrying: null, shooedAt: null };
+  magpie.from = { x: magpie.x, y: magpie.y };
+  if (target.pearl) target.pearl.eyedBy = magpie;
+  magpies.push(magpie);
+}
+
+// where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
+const targetScreen = (magpie) => cellToScreen(magpie.target.cell.x, magpie.target.cell.y);
+const lookout = (magpie) => ({ x: targetScreen(magpie).x - magpie.side * MAGPIE.lookout[0], y: targetScreen(magpie).y - MAGPIE.lookout[1] });
+const ease = (share) => 1 - (1 - share) ** 2;
+
+export function stepMagpies(seconds) {
+  for (let index = magpies.length - 1; index >= 0; index--) {
+    const magpie = magpies[index];
+    const share = Math.min(1, (seconds - magpie.stageStart) / stageSeconds(magpie, magpie.stage));
+    if (magpie.stage === "arrive") moveBetween(magpie, magpie.from, lookout(magpie), ease(share));
+    if (magpie.stage === "eye") { const spot = lookout(magpie); magpie.x = spot.x + Math.sin(seconds * 3) * 6; magpie.y = spot.y + Math.sin(seconds * 5) * 4; }
+    if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
+    if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, share * share);
+    if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
+    if (share < 1) continue;
+    if (magpie.stage === "flee") { finishFlight(magpie, seconds); magpies.splice(index, 1); continue; }
+    if (magpie.stage === "dive") grab(magpie, seconds);
+    nextStage(magpie, seconds);
+    if (magpie.stage === "eye") warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive"));
+  }
+}
+
+function moveBetween(magpie, from, to, share) {
+  magpie.x = from.x + (to.x - from.x) * share;
+  magpie.y = from.y + (to.y - from.y) * share - Math.sin(share * Math.PI) * 30;
+}
+function nextStage(magpie, seconds) {
+  magpie.stage = STAGES[STAGES.indexOf(magpie.stage) + 1];
+  magpie.stageStart = seconds;
+  magpie.from = { x: magpie.x, y: magpie.y };
+}
+
+// at the end of the dive: the pearl if it still hangs there, and grains torn round it; with no pearl, a peck at the tree
+function grab(magpie, seconds) {
+  const { cell, pearl } = magpie.target;
+  if (pearl?.state === "hung") {
+    Object.assign(pearl, { state: "stolen", carrier: "magpie" });
+    magpie.carrying = pearl;
+  }
+  knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
+  triggerGasp(seconds);
+}
+
+// it got away: the pearl is lost for good, and the streak of saves with it
+function finishFlight(magpie) {
+  if (magpie.carrying) magpie.carrying.state = "lost";
+  if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
+  if (magpie.shooedAt === null) loseStreak();
+}
+
+// Tapped: it lets go of the pearl (which falls back into the snow) and flees.
+export function shooMagpie(magpie, seconds) {
+  if (magpie.carrying) Object.assign(magpie.carrying, { state: "falling", carrier: null, speedX: 0, speedY: 0 });
+  if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
+  magpie.carrying = null;
+  magpie.shooedAt = seconds;
+  magpie.stage = "flee";
+  magpie.stageStart = seconds;
+  magpie.from = { x: magpie.x, y: magpie.y };
+}
+export const magpieAt = (x, y) => magpies.find((magpie) => magpie.shooedAt === null && magpie.stage !== "flee" && Math.hypot(magpie.x - x, magpie.y - y) < MAGPIE.tapRadius)
+  ?? magpies.find((magpie) => magpie.shooedAt === null && magpie.carrying && Math.hypot(magpie.x - x, magpie.y - y) < MAGPIE.tapRadius);
+export const resetMagpies = () => { magpies.length = 0; for (const pearl of pearls) pearl.eyedBy = null; };
+if (import.meta.env.DEV) window.magpies = magpies;   // debug: the thieves under way

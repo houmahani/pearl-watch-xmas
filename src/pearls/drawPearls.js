@@ -46,6 +46,7 @@ export function drawTreePearls(seconds) {
       drawPearl(screen.x, screen.y, pearl.colour, seconds, flare);
     } else {
       drawEmptySpot(pearl);
+      if (pearl.state === "stolen") drawPearl(pearl.x, pearl.y, pearl.colour, seconds);
       if (pearl.state === "falling" || pearl.state === "fallen") drawPearl(pearl.x, pearl.y - PEARLS.radius * unit(), pearl.colour, seconds);
       if (pearl.state === "offered") drawCatchRing(pearl.x, pearl.y, seconds, PEARLS.radius * unit() * 1.6);
       if (pearl.state === "offered" || pearl.state === "flying") drawPearl(pearl.x, pearl.y, pearl.colour, seconds, pearl.state === "offered" ? 0.35 : 0);

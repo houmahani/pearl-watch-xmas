@@ -8,11 +8,16 @@ import { noteHelpEvidence } from "../visitor/visitorBelief.js";
 import { thankElf } from "../visitor/thank.js";
 import { answerHelp } from "../wonder/answerHelp.js";
 import { offeredStarAt, takeOfferedStar } from "../star/offerStar.js";
+import { magpieAt, shooMagpie } from "../threats/magpie/magpies.js";
+import { burstFeathers } from "../threats/magpie/drawMagpie.js";
+import { cheerTheSave } from "../game/cheerTheSave.js";
 
 const BASKET_REACH = 2;   // × catchRadius round the basket
 
-// What the visitor's hand can take here: a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
+// What the visitor's hand can take here: a magpie to shoo, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
+  const magpie = magpieAt(x, y);
+  if (magpie) return { kind: "magpie", magpie };
   if (offeredStarAt(x, y)) return { kind: "star" };
   const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius;
   const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen") && near(pearl));
@@ -30,6 +35,7 @@ export function answerCatch(seconds) {
   press.caught = true;
   const found = catchableAt(press.x, press.y);
   if (!found) return;
+  if (found.kind === "magpie") { shooMagpie(found.magpie, seconds); burstFeathers(found.magpie.x, found.magpie.y, seconds); cheerTheSave(found.magpie.x, seconds); return; }
   let thanker = null;
   if (found.kind === "star") thanker = takeOfferedStar(seconds);
   else {

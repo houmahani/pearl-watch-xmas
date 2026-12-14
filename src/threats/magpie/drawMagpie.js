@@ -1,0 +1,78 @@
+import { MAGPIE } from "../../config/magpies.js";
+import { PUPPET_PALETTE } from "../../config/elf.js";
+import { context } from "../../draw/overlay.js";
+import { drawDot, drawTaperedCurve } from "../../draw/ink.js";
+import { magpies } from "./magpies.js";
+
+const FLAP_RATE = 7;          // wingbeats per second (faster as it dives or flees)
+const EYE_GLINT = "#FFD88E";  // the glint in its eye while it eyes its pearl
+const bursts = [];            // feathers flying where a magpie was shooed
+
+// The magpies: fine-line, a long tail, a white belly; a glint in the eye while it picks its pearl.
+export function drawMagpies(seconds) {
+  for (const magpie of magpies) {
+    const towards = magpie.stage === "flee" ? (magpie.side < 0 ? 1 : -1) : magpie.side;
+    const hurry = magpie.stage === "dive" || magpie.stage === "flee" ? 1.8 : 1;
+    const lift = magpie.stage === "dive" ? -0.4 : Math.sin(seconds * FLAP_RATE * hurry * Math.PI * 2 + magpie.side);
+    drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye");
+  }
+  drawFeathers(seconds);
+}
+
+function drawOneMagpie(x, y, facing, lift, eyeing) {
+  context.save();
+  context.translate(x, y);
+  context.scale(MAGPIE.size * facing, MAGPIE.size);
+  context.strokeStyle = PUPPET_PALETTE.ink;
+  context.lineCap = "round";
+  drawWing(lift * 0.7, 0.75, 0.5);
+  context.beginPath();
+  context.ellipse(0, 0, 4.2, 2, -0.1, 0, Math.PI * 2);
+  context.fillStyle = PUPPET_PALETTE.ink;
+  context.fill();
+  context.beginPath();
+  context.ellipse(-0.4, 0.7, 2.4, 1.1, -0.1, 0, Math.PI * 2);   // the white belly
+  context.fillStyle = PUPPET_PALETTE.paper;
+  context.fill();
+  drawTaperedCurve({ x: 3.6, y: -0.8 }, { x: 4.8, y: -0.7 }, { x: 5.8, y: -0.3 }, 0.7);   // beak
+  drawTaperedCurve({ x: -3.8, y: 0 }, { x: -7, y: 0.6 }, { x: -10.5, y: 1.8 }, 1.1);     // the long tail
+  if (eyeing) { context.fillStyle = EYE_GLINT; context.beginPath(); context.arc(2.8, -0.8, 0.55, 0, Math.PI * 2); context.fill(); }
+  else drawDot({ x: 2.8, y: -0.8 }, 0.3);
+  drawWing(lift, 1, 1);
+  context.restore();
+}
+
+function drawWing(lift, length, alpha) {
+  context.globalAlpha = alpha;
+  const shoulder = { x: 0.5, y: -1.2 };
+  const tip = { x: shoulder.x - 3.5 * length, y: shoulder.y - 7 * length * lift };
+  drawTaperedCurve(shoulder, { x: shoulder.x - 0.6, y: shoulder.y - 3.5 * length * lift - 1.2 }, tip, 1.1);
+  context.globalAlpha = 1;
+}
+
+// a puff of feathers where it was shooed
+export function burstFeathers(x, y, seconds) {
+  for (let feather = 0; feather < MAGPIE.feathers; feather++) {
+    const angle = Math.random() * Math.PI * 2, speed = 60 + Math.random() * 90;
+    bursts.push({ x, y, speedX: Math.cos(angle) * speed, speedY: Math.sin(angle) * speed - 40, at: seconds, spin: Math.random() * 6 });
+  }
+}
+
+function drawFeathers(seconds) {
+  for (let index = bursts.length - 1; index >= 0; index--) {
+    const feather = bursts[index], age = seconds - feather.at;
+    if (age > MAGPIE.featherSeconds) { bursts.splice(index, 1); continue; }
+    const x = feather.x + feather.speedX * age, y = feather.y + feather.speedY * age + 60 * age * age;
+    context.save();
+    context.globalAlpha = 1 - age / MAGPIE.featherSeconds;
+    context.translate(x, y);
+    context.rotate(feather.spin + age * 4);
+    context.strokeStyle = PUPPET_PALETTE.ink;
+    context.lineWidth = 1.2;
+    context.beginPath();
+    context.moveTo(-4, 0);
+    context.quadraticCurveTo(0, -2, 4, 0);
+    context.stroke();
+    context.restore();
+  }
+}
