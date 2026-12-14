@@ -25,6 +25,10 @@ export const VOICES = {
   nobodyCame: ["Fine. I'll do it myself.", "Nobody? Hmph."],
   // the wonders
   firstSnow: ["Snow! The first snow!", "Look… it's snowing!"],
+  moon: ["Oh… the moon.", "I'm awake. Look at it…"],
+  frost: ["Frost! It's my night!", "Look how it sparkles!"],
+  aurora: ["The northern lights!", "Dance with us!"],
+  geese: ["Take me with you!", "Geese! Where are they going?"],
   // the patchwork shows for the first time
   patchwork: ["Look! Each colour is one of us.", "See? That's all our work."],
   // what the crew made of the visitor

@@ -8,6 +8,10 @@ import { playSound } from "../sound/sounds.js";
 import { roomForMagpies } from "./director.js";
 import { isQuiet } from "./oneAtATime.js";
 import { startFirstSnow } from "../wonders/firstSnow.js";
+import { setMoonDown, startMoonrise } from "../wonders/moon.js";
+import { startFrost } from "../wonders/frost.js";
+import { startAurora } from "../wonders/aurora.js";
+import { startGeese } from "../wonders/geese.js";
 import { say } from "../speech/speech.js";
 import { coreElves } from "../warmth/warmth.js";
 
@@ -21,6 +25,10 @@ const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [
 // What each beat does when its moment comes.
 const EVENTS = {
   firstSnow: (seconds) => isQuiet(seconds) && (startFirstSnow(seconds), true),
+  moonrise: (seconds) => isQuiet(seconds) && (startMoonrise(seconds), true),
+  frost: (seconds) => isQuiet(seconds) && (startFrost(seconds), true),
+  aurora: (seconds) => isQuiet(seconds) && (startAurora(seconds), true),
+  geese: (seconds) => isQuiet(seconds) && (startGeese(seconds), true),
   helloTip: (seconds) => isQuiet(seconds) && (sayFromOne("eager", "Psst… rest your hand on me!"), true),
   tickleTip: (seconds) => isQuiet(seconds) && (sayFromOne("clumsy", "Don't tickle me… hee!"), true),
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,
@@ -39,7 +47,7 @@ const EVENTS = {
 // a moment of tonight is due but waiting for the quiet: the director holds back so it gets its turn
 export const beatWaiting = () => (currentNight().beats ?? []).some((beat, index) => game.nightHeld / nightLength() >= beat.at && !state.fired.has(index));
 
-export function resetNightBeats() { Object.assign(state, { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] }); game.rush = false; }
+export function resetNightBeats() { Object.assign(state, { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] }); game.rush = false; setMoonDown(); }
 
 // Each beat of tonight, once, when the night reaches it; in the rush, the waves of thieves and a tick every second to midnight.
 export function stepNightBeats(seconds) {

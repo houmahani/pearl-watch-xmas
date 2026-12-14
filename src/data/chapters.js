@@ -9,12 +9,12 @@ export const NIGHTS = [
     beats: [{ at: 0.12, event: "helloTip" }, { at: 0.45, event: "firstSnow" }],
   },
   {
-    date: 18, title: "Two at once", threats: ["magpiePair"], tip: "They come in pairs now.", bonding: true, seconds: 60,
-    beats: [{ at: 0.4, event: "snowballFight" }],
+    date: 18, title: "The full moon", threats: ["magpiePair"], tip: "They come in pairs now.", bonding: true, seconds: 60,
+    beats: [{ at: 0.3, event: "snowballFight" }, { at: 0.6, event: "moonrise" }],
   },
   {
-    date: 19, title: "The quick one", threats: ["magpieFast"], tip: "This one is fast. Keep your eyes open.", bonding: true, seconds: 55,
-    beats: [{ at: 0.3, event: "cocoa" }],
+    date: 19, title: "The frost", threats: ["magpieFast"], tip: "This one is fast. Keep your eyes open.", bonding: true, seconds: 55,
+    beats: [{ at: 0.25, event: "cocoa" }, { at: 0.55, event: "frost" }],
   },
   {
     date: 20, title: "The shooting star", threats: ["magpieBig", "gust"], tip: "The big one takes two taps.",
@@ -25,12 +25,12 @@ export const NIGHTS = [
     beats: [{ at: 0.35, event: "storm", tip: "A snowstorm!" }],
   },
   {
-    date: 22, title: "A quiet night", threats: ["magpie"], tip: "A quiet night. Look up.", calm: true,
-    beats: [],
+    date: 22, title: "The northern lights", threats: ["magpie"], tip: "A quiet night. Look up.", calm: true,
+    beats: [{ at: 0.62, event: "aurora" }],
   },
   {
-    date: 23, title: "The plan", threats: ["magpieFeint"], tip: "They plan now: one chatters to catch your eye, another slips in silently.",
-    beats: [{ at: 0.8, event: "midnightRush" }],
+    date: 23, title: "The wild geese", threats: ["magpieFeint"], tip: "They plan now: one chatters to catch your eye, another slips in silently.",
+    beats: [{ at: 0.4, event: "geese" }, { at: 0.8, event: "midnightRush" }],
   },
   {
     date: 24, title: "Christmas Eve", threats: ["magpieKing", "magpieSwarm"], tip: "The magpie king wants the top of the tree. Three taps!",

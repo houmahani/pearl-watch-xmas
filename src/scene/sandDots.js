@@ -29,6 +29,7 @@ import { computeNightTreeLight } from "../evening/nightTreeLight.js";
 import { pickNightDotColour } from "../evening/nightDotColour.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
 import { buildMakerReveal, revealMakers } from "./makerReveal.js";
+import { frostOver } from "./frostOnDots.js";
 
 export const dotSize = uniform(DOTS.size);
 export const dotJitter = uniform(DOTS.jitter);
@@ -140,7 +141,7 @@ const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0
 const dotLitUp = dotNight.w;
 // the patchwork: whose work is where, each elf's grains in its colour
 const patchwork = revealMakers(mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp, buildMakerReveal(dotCell));
-useGlowBlend(dotMaterial, patchwork.colour, patchwork.opacity, dotLitUp);
+useGlowBlend(dotMaterial, frostOver(patchwork.colour), patchwork.opacity, dotLitUp);   // and the frost, on its night
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;

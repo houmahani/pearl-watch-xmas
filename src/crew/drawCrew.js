@@ -21,11 +21,13 @@ import { drawFallingLadders } from "./toppleLadder.js";
 import { drawBonding } from "../bonding/bonding.js";
 import { drawBubble } from "../wish/bubble.js";
 import { drawSpeech } from "../speech/speech.js";
+import { drawGeese } from "../wonders/geese.js";
 import { drawProjectiles } from "../threats/projectiles/drawProjectiles.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
   setBoilFrame(seconds);
+  drawGeese(seconds);   // high in the sky, behind the crew
   drawFootprints(seconds);   // under everything the crew draws
   drawTreePearls(seconds);
   drawStar(seconds);

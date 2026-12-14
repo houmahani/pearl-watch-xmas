@@ -21,11 +21,11 @@ export function drawBirds(seconds) {
   });
 }
 
-function drawBird(bird, lift, size) {
+export function drawBird(bird, lift, size, direction = flight.direction, ink = PUPPET_PALETTE.ink) {
   context.save();
   context.translate(bird.x, bird.y);
-  context.scale(size * flight.direction, size);
-  context.strokeStyle = PUPPET_PALETTE.ink;
+  context.scale(size * direction, size);
+  context.strokeStyle = ink;
   context.lineCap = "round";
   context.globalAlpha = FAR_WING_ALPHA;
   drawWing(lift * 0.8 + 0.15, 0.8);

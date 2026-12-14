@@ -1,6 +1,7 @@
 import { float, vec2, hash, mix, smoothstep, sin, time, screenUV, color } from "three/tsl";
 import { STARS } from "../config/evening.js";
 import { eveningLight } from "./eveningLight.js";
+import { addSkyWonders } from "../wonders/skyWonders.js";
 
 const SCREEN_ASPECT_GUESS = 1.6;   // squares across for one down, so the star squares stay square on a wide screen
 
@@ -17,4 +18,4 @@ const brightness = starRoll.mul(1 / STARS.density).fract();   // a second roll: 
 export const starLight = float(1).sub(smoothstep(float(0.15), float(0.5), inSquare))
   .mul(starRoll.lessThan(STARS.density).select(float(1), float(0)))
   .mul(highEnough).mul(twinkle).mul(brightness.mul(0.6).add(0.4)).mul(eveningLight.stars);
-export const skyWithStars = mix(skyColour, color(STARS.colour), starLight);
+export const skyWithStars = addSkyWonders(mix(skyColour, color(STARS.colour), starLight));   // and tonight's moon or northern lights

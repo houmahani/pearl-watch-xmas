@@ -127,6 +127,9 @@ import { belief } from "./visitor/visitorBelief.js";
 import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
 import { stepPatchwork } from "./patchwork/patchwork.js";
 import { stepFirstSnow } from "./wonders/firstSnow.js";
+import { stepMoon } from "./wonders/moon.js";
+import { stepFrost } from "./wonders/frost.js";
+import { stepAurora } from "./wonders/aurora.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -165,6 +168,9 @@ renderer.setAnimationLoop(() => {
   }
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
+  stepMoon(clock.elapsedTime);
+  stepFrost(clock.elapsedTime);
+  stepAurora(clock.elapsedTime);
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
