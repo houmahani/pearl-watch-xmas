@@ -21,6 +21,7 @@ import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
 import { PEARL_TASKS, startPearlJob, updatePearlElf } from "../pearls/pearlJob.js";
 import { GIFT_TASKS, startGiftJob, updateGiftElf } from "../gifts/giftJob.js";
+import { updateStarOffer } from "../star/offerStar.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
 import { learnFromRepair } from "./learning/lessons.js";
@@ -49,6 +50,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
   if (PEARL_TASKS.has(elf.task)) { updatePearlElf(elf, deltaSeconds); return; }
   if (GIFT_TASKS.has(elf.task)) { updateGiftElf(elf, deltaSeconds); return; }
+  if (elf.task === "starOffer") { updateStarOffer(elf, deltaSeconds, clock.elapsedTime); return; }
   // playing on the tree: if there is work, climb back down first
   if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
     if (hasWork() && mayStartWork(elf, clock.elapsedTime)) {

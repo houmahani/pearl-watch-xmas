@@ -7,17 +7,23 @@ import { cellToScreen } from "../world/screenMapping.js";
 import { allPearlsHung } from "../pearls/pearls.js";
 import { announceVerdict } from "../verdict/verdict.js";
 import { starWave } from "./starWave.js";
+import { belief } from "../visitor/visitorBelief.js";
+import { PLAY } from "../config/play.js";
+import { offerStar, stepStarFlight } from "./offerStar.js";
 
-// The evening's goal: the star waits at the tip as an outline; once every pearl hangs and night has come, an elf carries it up.
-export const star = { state: "waiting", placedAt: -Infinity };
+// The evening's goal: the star waits at the tip as an outline; once every pearl hangs and night has come, an elf holds it out to a visitor the elves trust (offerStar.js), or carries it up itself.
+export const star = { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null, x: 0, y: 0 };
+if (import.meta.env.DEV) window.star = star;   // debug
 
 export function checkForStar(seconds) {
   starWave.value = seconds - star.placedAt;
+  stepStarFlight(seconds);
   if (star.state !== "waiting" || finale.elf || !allPearlsHung() || evening.progress < STAR.nightFrom || hasWork()) return;
   const tipScreen = cellToScreen(topTipCell.x, topTipCell.y);
   const candidates = crew.filter((elf) => !elf.helper && elf.task === "rest" && seconds >= elf.frozenUntil);
   if (!candidates.length) return;
   candidates.sort((first, second) => Math.abs(first.x - tipScreen.x) - Math.abs(second.x - tipScreen.x));
+  if (PLAY.star.trustedLabels.includes(belief.label)) { offerStar(candidates[0], seconds); return; }
   finale.elf = candidates[0];
   finale.star = true;
   finale.elf.task = "finaleWalk";

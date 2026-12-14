@@ -18,6 +18,7 @@ import { reactToHand } from "../visitor/handOnElf.js";
 import { emotionOfHandPose } from "../config/elfEmotions.js";
 import { isShivering } from "../weather/gust.js";
 import { isMarvelling } from "../wonder/marvel.js";
+import { star } from "../star/star.js";
 import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
 
@@ -72,9 +73,9 @@ export function drawOneElf(elf, seconds) {
     return;
   }
   if (isMarvelling(elf, seconds)) {
-    const { pose, start, lookX, facingUs } = elf.marvel;
+    const { pose, start, lookX, facingUs, scene } = elf.marvel;
     if (lookX !== null) ELF.facing = Math.sign(lookX - elf.x) || 1;
-    drawElf(elf.x, elf.y, pose, seconds - start, { ...react, emotion: null, facingUs });
+    drawElf(elf.x, elf.y, pose, seconds - start, { ...react, emotion: null, facingUs, ...scene });
     ELF.scale = baseScale;
     return;
   }
@@ -128,6 +129,7 @@ export function drawOneElf(elf, seconds) {
   } else if (elf.task === "pearlClimb" || (elf.task === "pearlHang" && elf.onLadder)) {
     drawElf(elf.x, ground, elf.task === "pearlHang" ? "paint" : "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight, prop: elf.task === "pearlHang" ? null : "ladder", ...react });
   } else if (elf.task === "pearlHang") drawElf(elf.x, elf.y, "paint", elfSeconds, { prop: null, ...react });
+  else if (elf.task === "starOffer") drawElf(elf.x, elf.y, star.offeredAt === null ? "walk" : "catch", elfSeconds, { reach: 1, ...react, emotion: null, facingUs: star.offeredAt !== null });   // holds the star up to the visitor
   else if (elf.task === "giftWrap") drawElf(elf.x, elf.y, "paint", elfSeconds * 1.6, { prop: null, ...react });   // busy hands over the gift
   else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;

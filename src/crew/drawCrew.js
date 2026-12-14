@@ -14,8 +14,9 @@ import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { drawFootprints } from "../snow/footprints.js";
 import { drawBasket, drawCarriedPearl, drawTreePearls } from "../pearls/drawPearls.js";
-import { drawStar } from "../star/drawStar.js";
+import { drawStar, drawStarInHand } from "../star/drawStar.js";
 import { drawGifts } from "../gifts/drawGifts.js";
+import { drawSnowball } from "../play/drawSnowball.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
@@ -41,4 +42,6 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTossedGrain(seconds);
   drawTossedSand(seconds);
   drawTwinkle(seconds);
+  drawStarInHand(seconds);
+  drawSnowball(seconds);   // on the glass, over everything
 }

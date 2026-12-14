@@ -7,6 +7,8 @@ import { eveningLight } from "../evening/eveningLight.js";
 import { finale, topTipCell } from "../crew/finale.js";
 import { elfScale } from "../crew/updateElf.js";
 import { star } from "./star.js";
+import { offeredStarPosition } from "./offerStar.js";
+import { drawCatchRing } from "../play/drawCatchRing.js";
 
 const POINTS = 5;
 const INNER = 0.45;   // inner corners, × its radius
@@ -28,7 +30,7 @@ export function drawStar(seconds) {
   const tip = cellToScreen(topTipCell.x, topTipCell.y);
   const radius = STAR.radius * unit, night = eveningLight.glow.value;
   context.save();
-  if (star.state === "waiting" || star.state === "carried") {
+  if (star.state !== "up") {
     context.globalAlpha = STAR.outline;
     context.strokeStyle = night > 0.5 ? STAR.colour : PUPPET_PALETTE.ink;
     context.lineWidth = ELF.lineWidth * 0.5 * unit;
@@ -39,6 +41,17 @@ export function drawStar(seconds) {
   context.restore();
   if (star.state === "carried" && finale.elf) drawCarriedStar(finale.elf, seconds);
   if (star.state === "up") drawShiningStar(tip.x, tip.y - radius * 0.6, radius, seconds, night);
+}
+
+// The star held out to the visitor, or flying up: drawn after the elves, so the one holding it never hides it.
+export function drawStarInHand(seconds) {
+  const radius = STAR.radius * ELF.scale * view.scale;
+  if (star.state === "offered" && star.offeredAt !== null) {
+    const held = offeredStarPosition();
+    drawCatchRing(held.x, held.y, seconds, radius * 1.3);
+    drawHeldStar(held.x, held.y, radius * 0.8, seconds);
+  }
+  if (star.state === "flying") drawHeldStar(star.x, star.y, radius, seconds);
 }
 
 function drawShiningStar(x, y, radius, seconds, night) {
@@ -66,6 +79,17 @@ function drawShiningStar(x, y, radius, seconds, night) {
   context.lineWidth = ELF.lineWidth * 0.6 * ELF.scale * view.scale * (1 - night);
   context.strokeStyle = PUPPET_PALETTE.ink;
   if (night < 1) context.stroke();
+  context.restore();
+}
+
+// the star in the air, glowing, before it is up
+function drawHeldStar(x, y, radius, seconds) {
+  context.save();
+  context.shadowColor = STAR.colour;
+  context.shadowBlur = STAR.glowPixels * (0.8 + Math.sin(seconds * 3) * 0.2);
+  context.fillStyle = STAR.colour;
+  traceStar(x, y, radius);
+  context.fill();
   context.restore();
 }
 

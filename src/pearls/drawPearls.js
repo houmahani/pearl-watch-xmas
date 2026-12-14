@@ -8,6 +8,7 @@ import { eveningLight } from "../evening/eveningLight.js";
 import { basketScreenX, pearls } from "./pearls.js";
 import { pearlFlare } from "../star/star.js";
 import { elfScale } from "../crew/updateElf.js";
+import { drawCatchRing } from "../play/drawCatchRing.js";
 
 const HIGHLIGHT = "rgba(255, 255, 255, 0.85)";
 const BASKET_WIDTH = 15;   // elf units
@@ -46,6 +47,8 @@ export function drawTreePearls(seconds) {
     } else {
       drawEmptySpot(pearl);
       if (pearl.state === "falling" || pearl.state === "fallen") drawPearl(pearl.x, pearl.y - PEARLS.radius * unit(), pearl.colour, seconds);
+      if (pearl.state === "offered") drawCatchRing(pearl.x, pearl.y, seconds, PEARLS.radius * unit() * 1.6);
+      if (pearl.state === "offered" || pearl.state === "flying") drawPearl(pearl.x, pearl.y, pearl.colour, seconds, pearl.state === "offered" ? 0.35 : 0);
     }
   }
 }

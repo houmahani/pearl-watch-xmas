@@ -5,12 +5,16 @@ import { treeGeometry } from "../tree/treeGeometry.js";
 import { inPixels } from "../world/view.js";
 import { buildPearlSpots } from "./pearlSpots.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
+import { stepPearlFlight } from "./pearlFlight.js";
+import { stepOfferedPearl } from "../play/invitePearl.js";
 
-// Every pearl: its spot on the tree (cells), its colour, and where it is: in the basket, carried (by an elf), hung, falling or fallen (screen x, y).
+// Every pearl: its spot on the tree (cells), its colour, and where it is: in the basket, carried (by an elf), offered (tossed up to the visitor), flying (caught), hung, falling or fallen (screen x, y).
 export const pearls = buildPearlSpots().map((spot, pearlIndex) => ({
   spot, colour: PEARLS.colours[pearlIndex % PEARLS.colours.length], state: ADDRESS_OPTIONS.pearlsUp ? "hung" : "basket", carrier: null, x: 0, y: 0, speedX: 0, speedY: 0, hungAt: -Infinity,
 }));
 export const basketScreenX = () => cellToScreen(treeGeometry().centreX + PEARLS.basketShare * treeGeometry().width / 2, GRID.height).x;
+// the next pearl in the basket nobody has taken: the one for the lowest spot, so the decoration climbs towards the star
+export const nextBasketPearl = () => pearls.filter((pearl) => pearl.state === "basket" && !pearl.carrier).sort((first, second) => second.spot.y - first.spot.y)[0];
 export const allPearlsHung = () => pearls.every((pearl) => pearl.state === "hung");
 export const pearlsHung = () => pearls.filter((pearl) => pearl.state === "hung").length;
 
@@ -23,10 +27,12 @@ export function loosenPearls(cellX, cellY, radius) {
   }
 }
 
-// Falling pearls drop, bounce on the snow and roll to a stop.
-export function stepPearls(deltaSeconds) {
+// Falling pearls drop, bounce on the snow and roll to a stop; caught ones fly to the tree; tossed ones wait for the visitor.
+export function stepPearls(deltaSeconds, seconds) {
   const ground = groundScreenY();
   for (const pearl of pearls) {
+    if (pearl.state === "flying") stepPearlFlight(pearl, seconds);
+    if (pearl.state === "offered") stepOfferedPearl(pearl, seconds);
     if (pearl.state !== "falling") continue;
     pearl.speedY += inPixels(PEARLS.gravity) * deltaSeconds;
     pearl.x += pearl.speedX * deltaSeconds;
@@ -38,3 +44,4 @@ export function stepPearls(deltaSeconds) {
     if (Math.abs(pearl.speedY) < inPixels(40) && Math.abs(pearl.speedX) < inPixels(8)) pearl.state = "fallen";
   }
 }
+if (import.meta.env.DEV) window.pearls = pearls;   // debug: read their states in the console
