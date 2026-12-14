@@ -16,6 +16,7 @@ import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { clearTally } from "./nightTally.js";
 import { GAME } from "../config/game.js";
 import { restartNights } from "./chapter.js";
+import { bringEveryoneBack } from "../warmth/warmth.js";
 
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
@@ -25,7 +26,7 @@ export function resetRun() {
   Object.assign(finale, { elf: null, star: false, episodePeak: 0, quietSince: null });
   requests.length = 0;
   ladders.length = 0;
-  crew.length = SETTINGS.crewSize;   // the helpers go home
+  bringEveryoneBack();   // the helpers go home, those who left come back
   // each of the four fresh, where it stands, keeping what it has learned
   crew.forEach((elf, index) => { crew[index] = createElf(elf.index, { x: elf.x, y: elf.y, home: elf.home, traits: elf.traits }); });
   restartNights();

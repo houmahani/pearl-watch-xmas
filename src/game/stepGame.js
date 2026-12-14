@@ -19,6 +19,8 @@ import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
 import { resetNightBeats, stepNightBeats } from "./nightBeats.js";
 import { playSound } from "../sound/sounds.js";
+import { spendTheNight } from "../warmth/warmth.js";
+import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
@@ -65,7 +67,11 @@ function endTheNight(seconds) {
     return;
   }
   game.phase = "card";
-  showRecapCard(tally, pearlScore(), NIGHTS[run.nightIndex + 1].date, startNextNight);
+  showRecapCard(tally, pearlScore(), NIGHTS[run.nightIndex + 1].date, (warmOnes) => {
+    const news = spendTheNight(warmOnes);
+    startNextNight();
+    news.forEach(showTip);
+  });
 }
 
 // after the recap: the next night, at dusk, with the sky cleared of last night's thieves

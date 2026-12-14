@@ -21,6 +21,7 @@ import { isMarvelling } from "../wonder/marvel.js";
 import { star } from "../star/star.js";
 import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
+import { coldPose } from "../warmth/coldElf.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -45,6 +46,12 @@ export function drawOneElf(elf, seconds) {
   }
   if (grieving && elf.griefStops) {
     drawElf(elf.x, elf.y, grieving, elfSeconds, { ...react, emotion: null, facingUs: true });
+    ELF.scale = baseScale;
+    return;
+  }
+  const cold = coldPose(elf, seconds);
+  if (cold) {
+    drawElf(elf.x, elf.y, cold, elfSeconds, { ...react, mood: elf.ill ? "sad" : "cold" });
     ELF.scale = baseScale;
     return;
   }

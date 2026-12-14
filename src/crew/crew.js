@@ -22,6 +22,7 @@ export function createElf(elfIndex, extra = {}) { return {
   perched: false,
   surprise: 0, frozenUntil: 0, gaspStart: null, tickle: {},
   request: null, helpedBy: null, awaitingSand: false, tossStart: 0, gather: null, placedAt: -Infinity, ladder: null, waitingFor: null, guardX: null,
+  chill: 0, coldPace: 1, ill: false, leaving: false,   // cold nights in a row (warmth/)
   helper: false, callingUntil: 0, wavingUntil: 0, saidGoodbye: false, thankUntil: 0, sulkUntil: 0,
   personality: CORE_PERSONALITIES[elfIndex % 4],
   idle: null, lastIdle: null, griefStart: 0, griefUntil: 0, tripStart: 0, tripUntil: 0, admireUntil: 0, willTrip: false, marvel: null,

@@ -37,7 +37,7 @@
 #card[hidden] { display: none; }
 // the card itself: paper with a fine grain, a little tilted, like one held in the hand
 .card-paper {
-  position: relative; width: min(440px, 86vw); padding: 46px 40px 38px; box-sizing: border-box;
+  position: relative; width: min(460px, 92vw); padding: 46px 34px 38px; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
   color: var(--card-ink); background-color: var(--card-paper);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -50,7 +50,22 @@
 .card-kicker { margin: 0; font: 15px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
 .card-title { margin: 0; font: normal 46px/1.15 var(--script); }
 .card-line { margin: 4px 0 18px; max-width: 26em; font: 17px/1.5 var(--hand); }
-.card-line[hidden], .card-rules[hidden] { display: none; }
+.card-line[hidden], .card-rules[hidden], .card-extra[hidden] { display: none; }
+// the midnight choice: who sleeps warm
+.card-extra { width: 100%; margin: 4px 0 14px; }
+.warmth-heading { margin: 0 0 8px; font: 17px/1.4 var(--hand); }
+.warmth-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.warmth-elf {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 2px 6px; cursor: pointer; width: 80px;
+  background: none; color: var(--card-ink); font: 14px/1.1 var(--hand);
+  border: 1.5px dashed color-mix(in srgb, var(--card-ink) 45%, transparent); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  opacity: 0.75; transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.warmth-elf.warm { opacity: 1; border-style: solid; border-color: var(--card-ink); background: color-mix(in srgb, var(--warm-glow) 35%, transparent); }
+.warmth-elf:hover { transform: rotate(-2deg); }
+.warmth-state { font-size: 12px; opacity: 0.8; }
+.warmth-elf canvas { position: static; inset: auto; cursor: pointer; }   // not the scene's full-screen canvas
+.warmth-gone { align-self: center; font: 13px/1.2 var(--hand); opacity: 0.6; max-width: 80px; text-decoration: line-through; }
 // the rules: one per line, each after a small drawn pearl
 .card-rules { margin: 6px 0 20px; padding: 0; list-style: none; text-align: left; font: 17px/1.45 var(--hand); display: flex; flex-direction: column; gap: 6px; }
 .card-rules li { position: relative; padding-left: 22px; }

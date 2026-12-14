@@ -1,7 +1,7 @@
 import { POSE_NAMES } from "../data/characters.js";
 import { CHARACTERS_PAGE } from "../config/charactersPage.js";
 import { castState } from "./castState.js";
-import { createElfCanvas, drawElvesOn } from "./elfCanvas.js";
+import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
 import { playPose } from "./playPose.js";
 
 const GROUND_SHARE = 0.9;

@@ -5,7 +5,7 @@ import { VISITOR } from "../config/visitor.js";
 import { pseudoRandom } from "../helpers/math.js";
 import { drawElf } from "../elf/drawElf.js";
 import { castState } from "./castState.js";
-import { drawElvesOn, sizeElfCanvas } from "./elfCanvas.js";
+import { drawElvesOn, sizeElfCanvas } from "../draw/elfCanvas.js";
 
 const GROUND_SHARE = 0.85;
 const SIZE_BASE = 0.92, SIZE_SPREAD = 0.16, SIZE_SEED = 11;   // the same size variation as in the scene (crew/crew.js)

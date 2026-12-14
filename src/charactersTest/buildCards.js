@@ -1,7 +1,7 @@
 import { CHARACTERS } from "../data/characters.js";
 import { CHARACTERS_PAGE } from "../config/charactersPage.js";
 import { castState } from "./castState.js";
-import { createElfCanvas, drawElvesOn } from "./elfCanvas.js";
+import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
 import { playPose, signaturePoseAt } from "./playPose.js";
 import { drawTraits } from "./drawTraits.js";
 import { gaspEnvelope } from "../elf/gasp.js";

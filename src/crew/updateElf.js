@@ -24,6 +24,7 @@ import { updateStarOffer } from "../star/offerStar.js";
 import { perchCell, updatePerch } from "./perch.js";
 import { clock } from "../main.js";
 import { learnFromRepair } from "./learning/lessons.js";
+import { stepColdElf } from "../warmth/coldElf.js";
 import { staresAtTheHand } from "../visitor/crewWariness.js";
 export const LADDER_TOP_GAP = 30;
 export const WAIT_BESIDE_LADDER = 50;   // px from the ladder where the next elf waits its turn   // px between the top of the ladder and the gap it reaches
@@ -39,7 +40,7 @@ export function hasWork() {
 export function walkTowards(elf, targetScreenX, deltaSeconds) {
   const distance = targetScreenX - elf.x;
   elf.facing = Math.sign(distance) || elf.facing;
-  const stepLength = Math.min(Math.abs(distance), inPixels(SETTINGS.walkSpeed) * elf.speed * traitsOf(elf).speed * deltaSeconds);
+  const stepLength = Math.min(Math.abs(distance), inPixels(SETTINGS.walkSpeed) * elf.speed * elf.coldPace * traitsOf(elf).speed * deltaSeconds);
   elf.x += Math.sign(distance) * stepLength;
   return Math.abs(distance) < 1;
 }
@@ -65,6 +66,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
   if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
+    if (stepColdElf(elf, walkTowards, deltaSeconds)) return;   // ill at home, or going home for good
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
     if (sensingIsLive()) {
       if (hasWork()) {

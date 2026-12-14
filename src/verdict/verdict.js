@@ -2,7 +2,7 @@ import { VERDICTS } from "../data/verdicts.js";
 import { VERDICT } from "../config/verdict.js";
 
 const verdictElement = document.getElementById("verdict");
-const state = { shownAt: -Infinity, waiting: null, lastLines: {} };
+const state = { shownAt: -Infinity, waiting: null, lastLines: {}, lines: [], lineShownAt: -Infinity };
 
 // a line for this verdict, never the same one twice in a row
 function pickLine(label) {
@@ -15,10 +15,16 @@ function pickLine(label) {
 
 // The elves changed their mind: say so (or keep it for when the last line has had its time).
 export function announceVerdict(label) { state.waiting = label; }
-// a line of its own (a tip), said right away
-export function announceLine(text) { state.waiting = { text }; state.shownAt = -Infinity; }
+// a line of its own (a tip, news of the elves), said as soon as the one before has been read
+export function announceLine(text) { state.lines.push(text); }
 
 export function stepVerdict(seconds) {
+  if (state.lines.length && seconds - state.lineShownAt > VERDICT.lineSeconds) {
+    verdictElement.textContent = state.lines.shift();
+    verdictElement.classList.add("shown");
+    state.shownAt = state.lineShownAt = seconds;
+    return;
+  }
   if (seconds - state.shownAt > VERDICT.showSeconds) verdictElement.classList.remove("shown");
   if (!state.waiting || seconds - state.shownAt < VERDICT.quietSeconds) return;
   verdictElement.textContent = state.waiting.text ?? pickLine(state.waiting);

@@ -1,4 +1,4 @@
-import { drawOn } from "../draw/overlay.js";
+import { context, drawOn } from "./overlay.js";
 import { ELF } from "../config/elf.js";
 
 // A sharp canvas of a given size in CSS pixels, and a way to draw elves on it at a given scale.
@@ -20,11 +20,12 @@ export function drawElvesOn(canvas, scale, drawThem) {
   const pixelRatio = canvas.width / parseFloat(canvas.style.width);
   canvasContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   canvasContext.clearRect(0, 0, canvas.width, canvas.height);
-  const keepScale = ELF.scale, keepFacing = ELF.facing;
+  const keepScale = ELF.scale, keepFacing = ELF.facing, keepContext = context;
   drawOn(canvasContext);
   ELF.scale = scale;
   ELF.facing = 1;
   drawThem(canvasContext);
   ELF.scale = keepScale;
   ELF.facing = keepFacing;
+  drawOn(keepContext);   // back to wherever the scene was drawing
 }
