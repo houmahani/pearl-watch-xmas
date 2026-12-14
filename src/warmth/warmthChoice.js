@@ -3,6 +3,7 @@ import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
 import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
 import { coreElves, departed, nameOf, warmPlaces } from "./warmth.js";
+import { run } from "../game/chapter.js";
 
 const SIZE = WARMTH.portrait;
 // what tonight will do to it
@@ -49,7 +50,8 @@ export function buildWarmthChoice(container) {
     }
   };
   label();
-  container.replaceChildren(heading, row);
+  const explain = Object.assign(document.createElement("p"), { className: "warmth-explain", textContent: "The pearls you saved are the elves' light for the night. Left in the cold, an elf slows down, then falls ill, then leaves." });
+  container.replaceChildren(...(run.nightIndex === 0 ? [explain] : []), heading, row);
   const animate = (time) => {
     if (!container.isConnected || container.closest("[hidden]")) return;
     for (const portrait of portraits) drawElvesOn(portrait.canvas, SIZE.scale * portrait.elf.size, () => {

@@ -21,6 +21,12 @@ export const MAGPIE = {
   dustEvery: 0.18,          // seconds between two brushes of its wings on the tree, while it is over it
   dustRadius: inCells(3),   // cells its wings knock loose
   scrambleRadius: inCells(6),   // cells knocked loose where it is chased off the tree
+  // the kinds of magpie the nights bring: pace × every stage's time, taps it takes, size ×, faint: how much of it shows before it dives (in the dark)
+  variants: {
+    fast: { pace: 0.55 },
+    big: { taps: 2, size: 1.5 },
+    hidden: { faint: 0.16 },
+  },
   feathers: 10,             // feathers burst when it is shooed
   featherSeconds: 0.9,
 };

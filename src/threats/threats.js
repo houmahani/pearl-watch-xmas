@@ -3,6 +3,7 @@ import { isBlowing, startGust } from "../weather/gust.js";
 import { magpies, launchMagpie } from "./magpie/magpies.js";
 import { launchProjectile, projectiles } from "./projectiles/projectiles.js";
 
+const SWARM_SIZE = 4, METEORS = 4, METEOR_GAP = 0.7;   // a swarm's magpies; a shower's stars and seconds between two
 const flyingOf = (kindName) => () => projectiles.filter((projectile) => projectile.kindName === kindName).length;
 const projectileThreat = (kindName) => ({ start: (seconds, teach) => launchProjectile(kindName, seconds, teach), underWay: flyingOf(kindName) });
 
@@ -11,6 +12,13 @@ export const THREATS = {
   magpie: { start: (seconds, teach) => launchMagpie(seconds, teach), underWay: () => magpies.length },
   // two at once, from opposite sides: the visitor has to choose
   magpiePair: { start: (seconds, teach) => { launchMagpie(seconds, teach, false, -1); launchMagpie(seconds, teach, false, 1); }, underWay: () => Math.floor(magpies.length / 2) },
+  magpieFast: { start: (seconds, teach) => launchMagpie(seconds, teach, false, null, "fast"), underWay: () => magpies.filter((magpie) => magpie.variant.pace).length },
+  magpieBig: { start: (seconds, teach) => launchMagpie(seconds, teach, false, null, "big"), underWay: () => magpies.filter((magpie) => magpie.variant.taps).length },
+  magpieHidden: { start: (seconds, teach) => launchMagpie(seconds, teach, false, null, "hidden"), underWay: () => magpies.filter((magpie) => magpie.variant.faint).length },
+  // a swarm: several at once, from everywhere
+  magpieSwarm: { start: (seconds, teach) => { for (let count = 0; count < SWARM_SIZE; count++) launchMagpie(seconds, teach, false, null, count % 2 ? "fast" : null); }, underWay: () => Math.floor(magpies.length / SWARM_SIZE) },
+  // a meteor shower: shooting stars one after another
+  meteorShower: { start: (seconds, teach) => { for (let count = 0; count < METEORS; count++) launchProjectile("shootingStar", seconds + count * METEOR_GAP, teach); }, underWay: flyingOf("shootingStar") },
   magpieKing: { start: (seconds) => launchMagpie(seconds, false, true), underWay: () => magpies.filter((magpie) => magpie.king).length },
   villageSnowball: projectileThreat("villageSnowball"),
   shootingStar: projectileThreat("shootingStar"),

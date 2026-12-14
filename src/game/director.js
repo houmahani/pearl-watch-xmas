@@ -14,7 +14,7 @@ function along(values, pressure, grows) {
   return grows ? values[2] * pressure / 2 : values[2] * 2 / pressure;
 }
 // harder every night, and through each night; a streak of saves pushes too
-export const pressureNow = () => run.nightIndex * DIRECTOR.perNight + game.nightHeld / DIRECTOR.rampSeconds + game.combo * DIRECTOR.streakPush;
+export const pressureNow = () => (currentNight().calm ? DIRECTOR.calmNight : run.nightIndex) * DIRECTOR.perNight + game.nightHeld / DIRECTOR.rampSeconds + game.combo * DIRECTOR.streakPush;
 
 export function resetDirector() { Object.assign(state, { taughtNight: -1, calmUntil: 0, nextAt: {}, breathed: false }); }
 
@@ -34,7 +34,8 @@ export function stepDirector(seconds) {
   if (health.value < DIRECTOR.breatherBelow && !state.breathed) { state.breathed = true; state.calmUntil = seconds + DIRECTOR.breatherSeconds; return; }
   if (health.value > DIRECTOR.breatherBelow + 0.05) state.breathed = false;
   const pressure = pressureNow();
-  for (const kind of knownThreats()) {
+  const kinds = currentNight().calm ? currentNight().threats : knownThreats();   // a calm night sends only its own
+  for (const kind of kinds) {
     const threat = THREATS[kind], pace = DIRECTOR.kinds[kind];
     if (!threat || !pace) continue;
     state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * Math.random();

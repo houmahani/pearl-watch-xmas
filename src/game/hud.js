@@ -1,5 +1,5 @@
 import { GAME } from "../config/game.js";
-import { currentNight } from "./chapter.js";
+import { currentNight, run } from "./chapter.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 import { pearls, pearlScore } from "../pearls/pearls.js";
@@ -11,10 +11,10 @@ find("gauge-limit").style.left = `${GAME.fallBelow * 100}%`;
 const shown = {};
 const setText = (element, key, text) => { if (shown[key] !== text) element.textContent = shown[key] = text; };
 
-// one small mark per pearl brought: filled on the tree, crossed out if stolen, an empty ring while it waits
+// one small mark per pearl brought tonight: filled on the tree, crossed out if stolen, an empty ring while it waits
 const PEARL_MARKS = { hung: "●", lost: "✕" };
 function drawPearlRow() {
-  const marks = pearls.filter((pearl) => pearl.state !== "later").map((pearl) => PEARL_MARKS[pearl.state] ?? "○").join(" ");
+  const marks = pearls.filter((pearl) => pearl.night === run.nightIndex && pearl.state !== "later").map((pearl) => PEARL_MARKS[pearl.state] ?? "○").join(" ");
   setText(pearlRow, "pearls", marks);
 }
 

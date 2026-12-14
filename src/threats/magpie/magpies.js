@@ -14,6 +14,7 @@ import { screenToCell } from "../../input/drag.js";
 import { GRID } from "../../config/grid.js";
 import { initialTree } from "../../sand/grid.js";
 import { playSound } from "../../sound/sounds.js";
+import { knockLaddersNear } from "../../crew/toppleLadder.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -22,11 +23,12 @@ export const magpies = [];
 
 const stageSeconds = (magpie, stage) => {
   const quick = stage === "eye" || stage === "dive" ? Math.max(MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
-  return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1);
+  return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
 };
 
-// king: the magpie king, after the star at the tip; it takes several taps
-export function launchMagpie(seconds, teach = false, king = false, fromSide = null) {
+// king: the magpie king, after the star at the tip; it takes several taps. variant: a kind of magpie (MAGPIE.variants: fast, big, hidden)
+export function launchMagpie(seconds, teach = false, king = false, fromSide = null, variantName = null) {
+  const variant = MAGPIE.variants[variantName] ?? {};
   const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(fromSide);
   const side = fromSide ?? (Math.random() < 0.5 ? -1 : 1);
   // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
@@ -34,7 +36,7 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
   const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
   const angle = -Math.PI / 2 + side * (MAGPIE.lookoutAngle[0] + Math.random() * (MAGPIE.lookoutAngle[1] - MAGPIE.lookoutAngle[0]));
   const distance = MAGPIE.lookoutDistance[0] + Math.random() * (MAGPIE.lookoutDistance[1] - MAGPIE.lookoutDistance[0]);
-  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, ...start, offset: { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }, carrying: null, shooedAt: null, king, tapsLeft: king ? MAGPIE.king.taps : 1 };
+  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, ...start, offset: { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }, carrying: null, shooedAt: null, king, variant, tapsLeft: king ? MAGPIE.king.taps : variant.taps ?? 1 };
   magpie.from = { x: magpie.x, y: magpie.y };
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
@@ -99,6 +101,7 @@ function grab(magpie, seconds) {
     playSound("stolen");
   }
   knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
+  knockLaddersNear(magpie.x, magpie.y, seconds);   // an elf up a ladder close by goes over
   if (!pearl) countTonight("magpiePecked");
   triggerGasp(seconds);
 }

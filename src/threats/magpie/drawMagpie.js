@@ -14,7 +14,10 @@ export function drawMagpies(seconds) {
     const towards = magpie.stage === "flee" ? (magpie.side < 0 ? 1 : -1) : magpie.side;
     const hurry = magpie.stage === "dive" || magpie.stage === "flee" ? 1.8 : 1;
     const lift = magpie.stage === "dive" ? -0.4 : Math.sin(seconds * FLAP_RATE * hurry * Math.PI * 2 + magpie.side);
-    drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye", magpie.king ? MAGPIE.king.size : 1);
+    context.save();
+    if (magpie.variant.faint && (magpie.stage === "arrive" || magpie.stage === "eye")) context.globalAlpha = magpie.variant.faint;   // half hidden in the dark, only the glint of its eye
+    drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye", magpie.king ? MAGPIE.king.size : magpie.variant.size ?? 1);
+    context.restore();
     if (magpie.carryingStar) drawStolenStar(magpie.x + towards * 18 * MAGPIE.king.size, magpie.y + 4, seconds);
   }
   drawFeathers(seconds);
