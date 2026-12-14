@@ -1,7 +1,7 @@
 // The elves' moments of wonder (src/wonder/): along the evening, the ones at rest stop and marvel; at: share of the evening; who: "all" or "one" (picked at random);
 // pose: what they do; look: "tree" or "sky" (they face the tree, or one points up); seconds: how long; stagger: seconds between the first and the last one to start
 export const WONDER_MOMENTS = [
-  { at: 0.6, who: "all", pose: "admire", look: "tree", seconds: 5, stagger: 1.6 },   // the tree lights up
+  { at: 0.6, who: "all", pose: "admire", look: "tree", seconds: 5, stagger: 1.6, firstTime: true },   // the tree lights up (the first time in a run, they all stop and behold it)
   { at: 0.82, who: "one", pose: "point", look: "sky", seconds: 3.2, stagger: 0 },    // the first stars
   { at: 0.98, who: "all", pose: "admire", look: "tree", seconds: 4, stagger: 2.2 },  // night
 ];

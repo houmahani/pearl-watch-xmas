@@ -1,7 +1,5 @@
 import { WONDERS } from "../config/wonders.js";
-import { crew } from "../crew/crew.js";
-import { marvel } from "../wonder/marvel.js";
-import { speak } from "../speech/voice.js";
+import { behold } from "./behold.js";
 import { drawBird } from "../bird/drawBird.js";
 import { evening } from "../evening/eveningClock.js";
 
@@ -12,9 +10,7 @@ const state = { since: null, direction: 1 };
 // The wild geese: a long V crossing high over the sky, harmless; the elves wave at them, and Bramble would go with them.
 export function startGeese(seconds) {
   Object.assign(state, { since: seconds, direction: Math.random() < 0.5 ? 1 : -1 });
-  const bramble = crew.find((elf) => elf.personality === "clumsy");
-  for (const elf of crew) if (!elf.helper && elf.climb <= 0 && !elf.ill) marvel(elf, seconds, { pose: "wave", duration: GEESE.waveSeconds, delay: 2, lookX: innerWidth / 2 });
-  speak(bramble ?? crew[0], "geese", { urgent: true });
+  behold(seconds, { lookX: state.direction > 0 ? innerWidth * 0.3 : innerWidth * 0.7, aweSeconds: 3, reactSeconds: GEESE.waveSeconds, react: "wave", reactions: { clumsy: "cry" }, words: "geese", answer: "geeseAnswer", firstSpeaker: "clumsy" });
 }
 
 export function drawGeese(seconds) {

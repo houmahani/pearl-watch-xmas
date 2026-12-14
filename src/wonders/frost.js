@@ -1,8 +1,6 @@
 import { uniform } from "three/tsl";
 import { WONDERS } from "../config/wonders.js";
-import { crew } from "../crew/crew.js";
-import { marvel } from "../wonder/marvel.js";
-import { speak } from "../speech/voice.js";
+import { behold } from "./behold.js";
 
 const FROST = WONDERS.frost;
 // how much frost lies on the tree (0 … 1), read by scene/frostOnDots.js
@@ -13,9 +11,7 @@ const FADE_SECONDS = 2.5;
 // The frost: the tree turns icy and sparkles; Frost is delighted (it's its night), the others marvel.
 export function startFrost(seconds) {
   state.since = seconds;
-  const frost = crew.find((elf) => elf.personality === "perfectionist");
-  for (const elf of crew) if (!elf.helper && elf.climb <= 0 && !elf.ill) marvel(elf, seconds, { pose: elf === frost ? "dance" : "admire", duration: FROST.marvelSeconds, delay: 1.2, facingUs: elf === frost });
-  speak(frost ?? crew[0], "frost", { urgent: true });
+  behold(seconds, { aweSeconds: 3, reactSeconds: FROST.marvelSeconds, react: "clap", reactions: { perfectionist: "dance", sleepy: "slowClap" }, words: "frost", answer: "frostAnswer", firstSpeaker: "perfectionist" });
 }
 export function stepFrost(seconds) {
   if (state.since === null) { frostShow.value = 0; return; }
