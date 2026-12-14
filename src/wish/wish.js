@@ -6,10 +6,11 @@ import { showChoiceCard } from "../game/cards.js";
 import { pauseNight, resumeNight } from "../game/pauseNight.js";
 import { showTip } from "../game/tip.js";
 import { WARMTH } from "../config/warmth.js";
+import { raiseBubble } from "./bubble.js";
 
 const shortName = nameOf;
 
-// What a wish can do right now: a stolen pearl back, a sick elf well, an elf who left home again. Only the ones that mean something tonight.
+// What a wish can do right now: a stolen pearl back, a sick elf well, an elf who left home again (only the ones that mean something tonight), or a bubble round the tree; never fewer than two.
 function wishesNow(fromX, fromY, seconds) {
   const wishes = [];
   const lost = pearls.find((pearl) => pearl.state === "lost");
@@ -18,7 +19,15 @@ function wishesNow(fromX, fromY, seconds) {
   if (ill) wishes.push({ label: `${nameOf(ill)} gets better`, pick: () => { Object.assign(ill, { ill: false, chill: 0, coldPace: 1 }); showTip(`Wish granted: ${shortName(ill)} is up and well!`); } });
   const gone = departed[0];
   if (gone) wishes.push({ label: `${nameOf(gone)} comes home`, pick: () => bringHome(gone) });
+  wishes.push({ label: "A bubble round the tree", pick: () => { raiseBubble(seconds); showTip("Wish granted: a bubble round the tree. Nothing gets in for a while!"); } });
+  if (wishes.length === 1) wishes.unshift({ label: "A pearl flies up", pick: () => pearlUp(fromX, fromY, seconds) });
   return wishes;
+}
+
+function pearlUp(fromX, fromY, seconds) {
+  const waiting = pearls.find((pearl) => pearl.state === "fallen") ?? nextBasketPearl();
+  if (waiting) { waiting.offer = null; sendPearlToTree(waiting, fromX, fromY, seconds); }
+  showTip("Wish granted: a pearl flies up to the tree!");
 }
 
 function bringHome(elf) {
@@ -29,16 +38,9 @@ function bringHome(elf) {
   showTip(`Wish granted: ${shortName(elf)} walks back through the snow!`);
 }
 
-// A wish on the star: with one thing to wish for it simply happens; with more, the night holds still and the visitor chooses.
+// A wish on the star: the night holds still and the visitor chooses.
 export function makeAWish(fromX, fromY, seconds) {
   const wishes = wishesNow(fromX, fromY, seconds);
-  if (wishes.length === 0) {
-    const waiting = pearls.find((pearl) => pearl.state === "fallen") ?? nextBasketPearl();
-    if (waiting) { waiting.offer = null; sendPearlToTree(waiting, fromX, fromY, seconds); }
-    showTip("Wish made: a pearl flies up to the tree!");
-    return;
-  }
-  if (wishes.length === 1) { wishes[0].pick(); return; }
   if (!pauseNight()) { wishes[0].pick(); return; }
   showChoiceCard({
     kicker: "A wishing star",

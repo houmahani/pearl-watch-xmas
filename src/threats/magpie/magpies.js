@@ -13,6 +13,7 @@ import { star } from "../../star/star.js";
 import { screenToCell } from "../../input/drag.js";
 import { GRID } from "../../config/grid.js";
 import { initialTree } from "../../sand/grid.js";
+import { bounceOffBubble, isShielded } from "../../wish/bubble.js";
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
 import { chooseSide, noteShoo } from "./magpieMind.js";
@@ -63,6 +64,7 @@ export function stepMagpies(seconds) {
     if (share < 1) continue;
     if (magpie.stage === "flee") { finishFlight(magpie, seconds); magpies.splice(index, 1); continue; }
     if (magpie.stage === "eye" && magpie.variant.decoy) { magpie.stage = "dive"; }   // a decoy never dives: it just leaves
+    else if (magpie.stage === "dive" && isShielded(seconds)) { bounceOffBubble(magpie.x, magpie.y, seconds); bounceAway(magpie, seconds); continue; }
     else if (magpie.stage === "dive") grab(magpie, seconds);
     nextStage(magpie, seconds);
     if (magpie.stage === "eye") warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive"));
@@ -107,6 +109,12 @@ function grab(magpie, seconds) {
   knockLaddersNear(magpie.x, magpie.y, seconds);   // an elf up a ladder close by goes over
   if (!pearl) countTonight("magpiePecked");
   triggerGasp(seconds);
+}
+
+// the bubble holds: it bounces off and leaves empty-handed (not a theft, not a save)
+function bounceAway(magpie, seconds) {
+  if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
+  Object.assign(magpie, { shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
 }
 
 // it got away: the pearl is lost for good, and the streak of saves with it

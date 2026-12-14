@@ -5,6 +5,7 @@ import { loseStreak } from "../../game/streak.js";
 import { countTonight } from "../../game/nightTally.js";
 import { warnTheCrew } from "../magpie/warnTheCrew.js";
 import { PROJECTILE_KINDS } from "./projectileKinds.js";
+import { bounceOffBubble, isShielded } from "../../wish/bubble.js";
 import { playSound } from "../../sound/sounds.js";
 
 // Everything flying at the tree right now. Each kind (kinds/) says where it starts, where it aims, what it does on impact and how it is drawn.
@@ -33,6 +34,7 @@ export function stepProjectiles(seconds) {
     const kind = PROJECTILE_KINDS[projectile.kindName];
     projectiles.splice(index, 1);
     if (kind.harmless) continue;   // a wishing star just passes
+    if (isShielded(seconds)) { kind.burst(projectile, seconds); bounceOffBubble(projectile.x, projectile.y, seconds); continue; }   // the bubble holds
     kind.hit(projectile, seconds);
     playSound(kind.sounds.hit);
     triggerGasp(seconds);
