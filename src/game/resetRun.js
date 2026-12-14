@@ -11,6 +11,8 @@ import { health } from "./treeHealth.js";
 import { game } from "./gameState.js";
 import { resetDirector } from "./director.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
+import { resetSnowLoads } from "../threats/snowLoad/snowLoads.js";
+import { clearTally } from "./nightTally.js";
 import { GAME } from "../config/game.js";
 import { restartNights } from "./chapter.js";
 
@@ -31,4 +33,6 @@ export function resetRun() {
   Object.assign(game, { held: 0, nightHeld: 0, combo: 0, bestCombo: 0 });
   resetDirector();
   resetMagpies();
+  resetSnowLoads();
+  clearTally();
 }

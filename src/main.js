@@ -107,6 +107,7 @@ import { stepGame } from "./game/stepGame.js";
 import { hideDebugBehindKey } from "./helpers/debugToggle.js";
 import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
+import { stepSnowLoads } from "./threats/snowLoad/snowLoads.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { leaveFootprints } from "./snow/footprints.js";
@@ -142,6 +143,7 @@ renderer.setAnimationLoop(() => {
   stepSnowball(clock.elapsedTime, deltaSeconds);
   stepGame(clock.elapsedTime, deltaSeconds);
   stepMagpies(clock.elapsedTime);
+  stepSnowLoads(clock.elapsedTime);
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);

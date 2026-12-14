@@ -7,6 +7,7 @@ import { choosePearl } from "./choosePearl.js";
 import { warnTheCrew } from "./warnTheCrew.js";
 import { pressureNow } from "../../game/director.js";
 import { loseStreak } from "../../game/streak.js";
+import { countTonight } from "../../game/nightTally.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -72,12 +73,13 @@ function grab(magpie, seconds) {
     magpie.carrying = pearl;
   }
   knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
+  if (!pearl) countTonight("magpiePecked");
   triggerGasp(seconds);
 }
 
 // it got away: the pearl is lost (the elves make another), and the streak of saves with it
 function finishFlight(magpie, seconds) {
-  if (magpie.carrying) Object.assign(magpie.carrying, { state: "lost", lostAt: seconds });
+  if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); }
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   if (magpie.shooedAt === null) loseStreak();
 }

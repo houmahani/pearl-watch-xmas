@@ -17,6 +17,7 @@ import { drawBasket, drawCarriedPearl, drawTreePearls } from "../pearls/drawPear
 import { drawStar, drawStarInHand } from "../star/drawStar.js";
 import { drawSnowball } from "../play/drawSnowball.js";
 import { drawMagpies } from "../threats/magpie/drawMagpie.js";
+import { drawSnowLoads } from "../threats/snowLoad/drawSnowLoads.js";
 
 export function drawCrew(seconds, deltaSeconds) {
   context.clearRect(0, 0, innerWidth, innerHeight);
@@ -42,6 +43,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTossedSand(seconds);
   drawTwinkle(seconds);
   drawStarInHand(seconds);
+  drawSnowLoads(seconds);
   drawMagpies(seconds);
   drawSnowball(seconds);   // on the glass, over everything
 }

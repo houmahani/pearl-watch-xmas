@@ -10,6 +10,12 @@ export const hand = { breaking: false };
 
 export function updateHand() {
   const press = pointer.press;
+  // read even once released: a quick tap can begin and end within one frame
+  if (press && !press.intent && !pointer.down && !press.readAfterRelease) {
+    press.readAfterRelease = true;
+    if (catchableAt(press.x, press.y)) press.intent = "catch";
+    else if (birdNear(press.x, press.y)) press.intent = "shooBird";
+  }
   if (!pointer.down || !press || !pointer.screen) { hand.breaking = false; return; }
   press.intent ??= catchableAt(press.x, press.y) ? "catch" : birdNear(press.x, press.y) ? "shooBird" : sandUnder(press.x, press.y) === null ? "break" : "maybe";
   if (press.intent === "maybe" && (press.travelled >= VISITOR.tapMove || nowSeconds() - press.time > VISITOR.tapTime)) press.intent = "break";

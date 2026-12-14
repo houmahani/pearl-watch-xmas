@@ -9,7 +9,11 @@ import { pearls } from "../pearls/pearls.js";
 import { star, placeStar } from "../star/star.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
-import { showOpeningCard, showFallCard, showWinCard } from "./cards.js";
+import { showOpeningCard, showFallCard, showRecapCard, showWinCard } from "./cards.js";
+import { clearTally, tally } from "./nightTally.js";
+import { NIGHTS } from "../data/chapters.js";
+import { resetMagpies } from "../threats/magpie/magpies.js";
+import { resetSnowLoads } from "../threats/snowLoad/snowLoads.js";
 import { isLastNight, run } from "./chapter.js";
 import { showNightBanner } from "./nightBanner.js";
 import { resetRun } from "./resetRun.js";
@@ -53,10 +57,19 @@ function endTheNight(seconds) {
     if (star.state !== "up") placeStar(seconds);
     return;
   }
+  game.phase = "card";
+  showRecapCard(tally, health.value, NIGHTS[run.nightIndex + 1].date, startNextNight);
+}
+
+// after the recap: the next night, at dusk, with the sky cleared of last night's thieves
+function startNextNight() {
   run.nightIndex += 1;
   game.nightHeld = 0;
   evening.progress = GAME.dusk;
-  showNightBanner();
+  resetMagpies();
+  resetSnowLoads();
+  clearTally();
+  startPlaying();
 }
 
 function knockSomewhere() {
