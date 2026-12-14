@@ -62,12 +62,12 @@ function buildChoices(choices) {
 // A card that asks: one of a few ways out (a wish, a deal).
 export const showChoiceCard = (content) => showCard(content);
 
-// Before the run: what is at stake, the four, and what to do.
+// Before the run: the goal, what to do, and the four you'll do it with (their warmth comes later, at the first midnight).
 export function showOpeningCard(then) {
   showCard({
     kicker: `${NIGHTS[0].date} to 24 December`,
-    title: "Keep the elves warm",
-    line: "Every pearl you save is light for one of them at night. Tap the magpies before they steal them.",
+    title: "Dress the tree for Christmas",
+    line: "Help the elves hang every pearl by the 24th. Tap the magpies before they steal them.",
     extra: buildMeetTheFour,
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },

@@ -15,10 +15,12 @@ import { GRID } from "../../config/grid.js";
 import { initialTree } from "../../sand/grid.js";
 import { bounceOffBubble, isShielded } from "../../wish/bubble.js";
 import { say } from "../../speech/speech.js";
+import { callOutMagpie } from "./callOut.js";
 import { coreElves } from "../../warmth/warmth.js";
 import { marvel } from "../../wonder/marvel.js";
 
-const LOSS_WORDS = ["Brr… that was our light.", "Oh no… colder tonight.", "Our light!"];
+const LOSS_WORDS = ["Our pearl!", "Not that one!", "Brr… less light tonight."];
+let lastLoss = 0;
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
 import { chooseSide, noteShoo } from "./magpieMind.js";
@@ -72,7 +74,7 @@ export function stepMagpies(seconds) {
     else if (magpie.stage === "dive" && isShielded(seconds)) { bounceOffBubble(magpie.x, magpie.y, seconds); bounceAway(magpie, seconds); continue; }
     else if (magpie.stage === "dive") grab(magpie, seconds);
     nextStage(magpie, seconds);
-    if (magpie.stage === "eye") warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive"));
+    if (magpie.stage === "eye") { callOutMagpie(magpie, seconds); warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive")); }
   }
 }
 
@@ -128,7 +130,8 @@ function feelTheLoss(seconds) {
   const elf = onTheGround[Math.floor(Math.random() * onTheGround.length)];
   if (!elf) return;
   marvel(elf, seconds, { pose: "shiver", duration: 2, facingUs: true });
-  say(elf, LOSS_WORDS[Math.floor(Math.random() * LOSS_WORDS.length)]);
+  lastLoss = (lastLoss + 1 + Math.floor(Math.random() * (LOSS_WORDS.length - 1))) % LOSS_WORDS.length;   // never the same words twice in a row
+  say(elf, LOSS_WORDS[lastLoss]);
 }
 
 // it got away: the pearl is lost for good, and the streak of saves with it

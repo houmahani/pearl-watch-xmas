@@ -8,7 +8,7 @@ import { coreElves, nameOf, traitOf } from "./warmth.js";
 const SIZE = WARMTH.portrait;
 const GREETING_SECONDS = 2.6;   // each greets in its own way, over and over, a little out of step
 
-// The opening card's heart: the four, live, each on its own colour, saying hello. The ones to keep warm.
+// The opening card's heart: the four, live, each on its own colour, saying hello.
 export function buildMeetTheFour(container) {
   const row = Object.assign(document.createElement("div"), { className: "warmth-row" });
   const portraits = coreElves().map((elf) => {
@@ -19,7 +19,8 @@ export function buildMeetTheFour(container) {
     row.append(tile);
     return { elf, canvas };
   });
-  container.replaceChildren(row);
+  const warmth = Object.assign(document.createElement("p"), { className: "meet-warmth", textContent: "At night, the pearls' light keeps them warm." });
+  container.replaceChildren(row, warmth);
   const animate = (time) => {
     if (!container.isConnected || container.closest("[hidden]")) return;
     portraits.forEach(({ elf, canvas }, order) => drawElvesOn(canvas, SIZE.scale * elf.size, () => {
