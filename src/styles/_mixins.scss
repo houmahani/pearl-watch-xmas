@@ -1,0 +1,6 @@
+// A postage stamp's perforated edge: half-circles bitten out all round (radius $hole), the inside whole.
+@mixin perforated($hole) {
+  mask:
+    radial-gradient($hole, #0000 98%, #000) round calc(-1.5 * #{$hole}) calc(-1.5 * #{$hole}) / calc(3 * #{$hole}) calc(3 * #{$hole}),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * #{$hole}) calc(100% - 3 * #{$hole});
+}
