@@ -15,7 +15,7 @@ export const MAGPIE = {
   fromTopChance: 0.3,           // the chance it drops in from the top rather than a side
   peckChance: 0.3,              // the chance it goes for the tree itself rather than a pearl (more when few pearls hang)
   size: 3.2,                // ink scale
-  tapRadius: 56,            // px round it where a tap shoos it
+  tapRadius: 80,            // px round it where a tap shoos it
   knockRadius: inCells(6),  // cells knocked loose where it grabs
   peckRadius: inCells(9),   // with no pearl left to steal, it tears at the tree instead
   avoidHand: 300,           // px: it prefers pearls this far from the hand

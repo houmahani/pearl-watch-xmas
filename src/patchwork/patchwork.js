@@ -6,6 +6,7 @@ import { initialTree } from "../sand/grid.js";
 import { game } from "../game/gameState.js";
 import { coreElves } from "../warmth/warmth.js";
 import { speak } from "../speech/voice.js";
+import { threatsOn } from "../game/oneAtATime.js";
 
 const REACH_CELLS = 6;   // the hand counts as on the tree this close to one of its grains' places
 const rest = { x: 0, y: 0, since: null };
@@ -21,11 +22,11 @@ function overTheTree(screen) {
   return false;
 }
 
-// The patchwork shows while the hand rests still on the tree, and for good once Christmas Eve is won: whose work is where.
+// The patchwork shows once Christmas Eve is won, for good (and in try mode while the hand rests still on the tree): whose work is where.
 export function stepPatchwork(seconds, deltaSeconds) {
   const hand = pointer.screen;
   if (!hand || pointer.down || Math.hypot(hand.x - rest.x, hand.y - rest.y) > PATCHWORK.stillPixels) Object.assign(rest, { x: hand?.x ?? 0, y: hand?.y ?? 0, since: seconds });
-  const resting = hand && !pointer.down && seconds - rest.since >= PATCHWORK.restSeconds && overTheTree(hand);
+  const resting = game.phase === "try" && hand && !pointer.down && seconds - rest.since >= PATCHWORK.restSeconds && overTheTree(hand) && !threatsOn();   // under a resting hand only in try mode: in the game it would pull the eye
   const target = resting || game.phase === "won" ? 1 : 0;
   const step = deltaSeconds / PATCHWORK.fadeSeconds;
   makerReveal.value += Math.max(-step, Math.min(step, target - makerReveal.value));

@@ -5,8 +5,8 @@ export const PATCHWORK = {
   day: ["#C28A1A", "#6A50D6", "#2A98B6", "#A44AC6"],
   night: ["#FFD88E", "#B4A2FF", "#8FE0F2", "#D3A4F6"],
   nightHeat: 1.1,
-  restSeconds: 0.9,
+  restSeconds: 2.2,
   stillPixels: 10,
   fadeSeconds: 0.6,
-  treeOwnFade: 0.75,
+  treeOwnFade: 0.45,
 };

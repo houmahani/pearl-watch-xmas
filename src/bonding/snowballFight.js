@@ -42,7 +42,7 @@ export function stepSnowballFight(seconds) {
 function yourTurn(seconds) {
   fight.theirsFlying = false;
   fight.waitingSince = seconds;
-  say(fight.thrower, "Your turn! Tap one of us!", FIGHT.giveUpSeconds);
+  say(fight.thrower, "Your turn! Tap one of us!", FIGHT.giveUpSeconds, { urgent: true });
   for (const elf of players()) if (elf !== fight.thrower) marvel(elf, seconds, { pose: "wave", duration: 1.8, delay: 0.3, facingUs: true });
 }
 export const isOurTurn = () => fight.on && fight.waitingSince !== null && !fight.ball;

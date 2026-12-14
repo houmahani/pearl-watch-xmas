@@ -1,11 +1,10 @@
 import { VISITOR } from "../config/visitor.js";
 import { nowSeconds, pointer } from "../input/drag.js";
-import { sandUnder } from "./fallenSand.js";
 import { birdNear } from "../bird/bird.js";
 import { catchableAt } from "../play/catchThings.js";
 
 // What the hand is doing this frame. A press on the fallen sand waits to see if it's a click (help);
-// it breaks once it drags or is held. A press on a bird shoos it, on a pearl or the star held out catches it. A press anywhere else breaks at once.
+// it breaks once it drags or is held. A press on a bird shoos it, on a pearl or the star held out catches it. Anywhere else too, only a drag or a hold breaks: a tap meant for a magpie never hurts the tree.
 export const hand = { breaking: false };
 
 export function updateHand() {
@@ -17,7 +16,7 @@ export function updateHand() {
     else if (birdNear(press.x, press.y)) press.intent = "shooBird";
   }
   if (!pointer.down || !press || !pointer.screen) { hand.breaking = false; return; }
-  press.intent ??= catchableAt(press.x, press.y) ? "catch" : birdNear(press.x, press.y) ? "shooBird" : sandUnder(press.x, press.y) === null ? "break" : "maybe";
+  press.intent ??= catchableAt(press.x, press.y) ? "catch" : birdNear(press.x, press.y) ? "shooBird" : "maybe";   // a quick tap never breaks: only a drag or a hold
   if (press.intent === "maybe" && (press.travelled >= VISITOR.tapMove || nowSeconds() - press.time > VISITOR.tapTime)) press.intent = "break";
   hand.breaking = press.intent === "break";
 }

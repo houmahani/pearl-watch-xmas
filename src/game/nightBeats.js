@@ -7,6 +7,7 @@ import { launchProjectile } from "../threats/projectiles/projectiles.js";
 import { playSound } from "../sound/sounds.js";
 import { roomForMagpies } from "./director.js";
 import { isQuiet } from "./oneAtATime.js";
+import { startFirstSnow } from "../wonders/firstSnow.js";
 import { say } from "../speech/speech.js";
 import { coreElves } from "../warmth/warmth.js";
 
@@ -19,6 +20,7 @@ const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [
 
 // What each beat does when its moment comes.
 const EVENTS = {
+  firstSnow: (seconds) => isQuiet(seconds) && (startFirstSnow(seconds), true),
   helloTip: (seconds) => isQuiet(seconds) && (sayFromOne("eager", "Psst… rest your hand on me!"), true),
   tickleTip: (seconds) => isQuiet(seconds) && (sayFromOne("clumsy", "Don't tickle me… hee!"), true),
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,

@@ -6,11 +6,17 @@ import { groundScreenY } from "../world/screenMapping.js";
 import { context } from "../draw/overlay.js";
 
 const now = () => performance.now() / 1000;
+let lastSaidAt = -Infinity;
 
-// An elf says a few words: a small bubble over its hat, for a moment.
-export function say(elf, text, seconds = SPEECH.seconds) {
-  if (!elf || !text) return;
+// An elf says a few words: a small bubble over its hat, for a moment; only one elf talks at a time.
+export function say(elf, text, seconds = SPEECH.seconds, { urgent = false } = {}) {
+  if (!elf || !text) return false;
+  const talking = crew.filter((other) => other !== elf && other.speech && now() < other.speech.until);
+  if (!urgent && (talking.length || now() - lastSaidAt < SPEECH.quietSeconds)) return false;   // one bubble at a time, and quiet between
+  for (const other of talking) other.speech = null;   // an urgent one cuts in
   elf.speech = { text, from: now(), until: now() + seconds };
+  lastSaidAt = now();
+  return true;
 }
 
 // every bubble, over the elves

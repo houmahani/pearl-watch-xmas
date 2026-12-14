@@ -23,6 +23,8 @@ export const VOICES = {
   askSand: ["Sand, anyone?", "Bring me sand?"],
   answerSand: ["Coming, {name}!", "Sand on its way!"],
   nobodyCame: ["Fine. I'll do it myself.", "Nobody? Hmph."],
+  // the wonders
+  firstSnow: ["Snow! The first snow!", "Look… it's snowing!"],
   // the patchwork shows for the first time
   patchwork: ["Look! Each colour is one of us.", "See? That's all our work."],
   // what the crew made of the visitor

@@ -126,6 +126,7 @@ import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
 import { belief } from "./visitor/visitorBelief.js";
 import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
 import { stepPatchwork } from "./patchwork/patchwork.js";
+import { stepFirstSnow } from "./wonders/firstSnow.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -163,6 +164,7 @@ renderer.setAnimationLoop(() => {
     stepBonding(clock.elapsedTime, deltaSeconds);
   }
   stepPatchwork(clock.elapsedTime, deltaSeconds);
+  stepFirstSnow(clock.elapsedTime);
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);

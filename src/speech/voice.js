@@ -19,7 +19,7 @@ export function speak(elf, linesName, { group = linesName, urgent = false, ...va
   if (Math.random() > (VOICE.chances[group] ?? 1)) return false;
   const lines = VOICES[linesName];
   if (!lines) return false;
+  if (!say(elf, fill(lines[Math.floor(Math.random() * lines.length)], values), undefined, { urgent })) return false;
   state.lastAt = state.lastByGroup[group] = time;
-  say(elf, fill(lines[Math.floor(Math.random() * lines.length)], values));
   return true;
 }

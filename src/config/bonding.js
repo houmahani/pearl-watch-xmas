@@ -9,7 +9,7 @@ export const BONDING = {
   // the sleepy one dozing on its perch: px round it a tap wakes it; how long it grumbles
   doze: { tapRadius: 60, grumbleSeconds: 1.8 },
   // the little games an elf starts on its own: seconds between two (a bonding night, another night), how long it waits for our tap, how long the answer lasts
-  play: { everyBonding: [7, 11], everyLater: [25, 40], waitSeconds: 4, answerSeconds: 2.4, tapRadius: 70 },
+  play: { everyBonding: [14, 22], everyLater: [30, 45], waitSeconds: 4, answerSeconds: 2.4, tapRadius: 70 },
   // the photo on the midnight card: size (px) and the elves' scale in it
   photo: { width: 230, height: 120, scale: 1.25 },
 };
