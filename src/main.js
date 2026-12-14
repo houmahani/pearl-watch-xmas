@@ -124,6 +124,7 @@ import { applyEveningLight, eveningLight } from "./evening/eveningLight.js";
 import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
 import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
 import { belief } from "./visitor/visitorBelief.js";
+import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -164,7 +165,7 @@ renderer.setAnimationLoop(() => {
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
   thankIfNowHelper(beliefBefore, clock.elapsedTime);
-  if (beliefBefore) announceVerdict(belief.label);
+  if (beliefBefore) { announceVerdict(belief.label); sayWhatWeThink(belief.label); }
   stepVerdict(clock.elapsedTime);
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
     renderer.compute(sandSteps[0]);

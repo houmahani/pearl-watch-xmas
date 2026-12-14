@@ -9,6 +9,7 @@ import { findPileNear } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { traitsOf } from "./personalities.js";
 import { learnFromHelp, learnFromSilence } from "./learning/lessons.js";
+import { speak } from "../speech/voice.js";
 
 export const CARRIER_TASKS = new Set(["fetchSand", "bringSand", "tossUp"]);
 const isWaitingForSand = (climber) => climber.awaitingSand && ["toTree", "climbUp", "waitSand"].includes(climber.task);
@@ -18,6 +19,7 @@ export function askForSandIfFar(elf) {
   if (elf.pileColumn === null || Math.abs(elf.pileColumn - elf.hole.x) < TEAMWORK.relayDistance) return false;
   if (Math.random() >= traitsOf(elf).asks) return false;
   postRequest("bringSand", elf);
+  speak(elf, "askSand", { group: "ask" });
   elf.awaitingSand = true;
   elf.carrying = 0;
   elf.task = "toTree";
@@ -51,6 +53,7 @@ export function answerSandRequest(elf) {
     elf.pileColumn = findPileNear(request.from.hole.x);
     if (elf.pileColumn === null) { request.takenBy = null; elf.request = null; continue; }
     elf.task = "fetchSand";
+    speak(elf, "answerSand", { group: "answer", other: request.from });
     return true;
   }
   return false;

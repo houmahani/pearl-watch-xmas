@@ -1,5 +1,7 @@
 import { LEARNING } from "../../config/learning.js";
 import { learnLesson } from "./driftTraits.js";
+import { speak } from "../../speech/voice.js";
+import { run } from "../../game/chapter.js";
 
 // What each elf learns from what happens to it.
 
@@ -11,7 +13,8 @@ export function learnFromRepair(elf) {
 }
 // The hand knocked loose grains this elf placed itself (counted on the GPU, grain by grain): warier of the hand, keener to guard.
 export function learnFromBrokenWork(elf, grainsLost, seconds) {
-  elf.lastWorkBroken = { grains: grainsLost, at: seconds };
+  elf.lastWorkBroken = { grains: grainsLost, at: seconds, night: run.nightIndex };
+  speak(elf, "myWorkBroken");
   if (seconds - (elf.lastRebrokenLesson ?? -Infinity) < LEARNING.rebrokenCooldown) return;
   elf.lastRebrokenLesson = seconds;
   learnLesson(elf, LEARNING.rebroken);

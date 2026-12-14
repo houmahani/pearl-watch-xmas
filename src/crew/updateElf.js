@@ -26,6 +26,10 @@ import { clock } from "../main.js";
 import { learnFromRepair } from "./learning/lessons.js";
 import { stepColdElf } from "../warmth/coldElf.js";
 import { staresAtTheHand } from "../visitor/crewWariness.js";
+import { speak } from "../speech/voice.js";
+import { workOf } from "./readWork.js";
+
+const PROUD_FROM = 50;   // grains of its own in the tree before it boasts
 export const LADDER_TOP_GAP = 30;
 export const WAIT_BESIDE_LADDER = 50;   // px from the ladder where the next elf waits its turn   // px between the top of the ladder and the gap it reaches
 
@@ -154,6 +158,8 @@ export function updateElf(elf, deltaSeconds) {
       placeJobs.push({ x: elf.hole.x, y: elf.hole.y, elfIndex: elf.index });
       elf.placedAt = clock.elapsedTime;
       learnFromRepair(elf);
+      const grains = workOf(elf).standing;
+      if (grains >= PROUD_FROM) speak(elf, "proud", { grains });   // its own grains, counted on the GPU
       elf.lastHole = { x: elf.hole.x, y: elf.hole.y };
       if (!sensingIsLive() && elf.hole.estimate !== undefined) {
         elf.hole.estimate -= elf.carrying > 0 ? SETTINGS.bowlSize : 0;
