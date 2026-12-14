@@ -112,6 +112,7 @@ import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
+import { stepToppling } from "./crew/toppleLadder.js";
 import { stepProjectiles } from "./threats/projectiles/projectiles.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
@@ -152,6 +153,7 @@ renderer.setAnimationLoop(() => {
   stepSnowball(clock.elapsedTime, deltaSeconds);
   stepGame(clock.elapsedTime, deltaSeconds);
   stepMagpies(clock.elapsedTime);
+  stepToppling(clock.elapsedTime);
   stepProjectiles(clock.elapsedTime);
   drawHud();
   answerTaps(clock.elapsedTime);
