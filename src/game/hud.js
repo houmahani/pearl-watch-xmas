@@ -2,20 +2,33 @@ import { GAME } from "../config/game.js";
 import { currentNight } from "./chapter.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
+import { pearls, pearlScore } from "../pearls/pearls.js";
 
 const hud = document.getElementById("hud");
-const night = hud.querySelector(".hud-night"), time = hud.querySelector(".hud-time"), combo = hud.querySelector(".hud-combo");
-const fill = hud.querySelector(".hud-gauge-fill");
-hud.querySelector(".hud-gauge-limit").style.left = `${GAME.fallBelow * 100}%`;
-const shown = { night: "", time: "", combo: "" };
+const find = (name) => hud.querySelector(`.hud-${name}`);
+const night = find("night"), time = find("time"), combo = find("combo"), count = find("count"), pearlRow = find("pearls"), fill = find("gauge-fill");
+find("gauge-limit").style.left = `${GAME.fallBelow * 100}%`;
+const shown = {};
 const setText = (element, key, text) => { if (shown[key] !== text) element.textContent = shown[key] = text; };
 
-// The date, a moon filling up to midnight, how much tree stands (warning near the fall), and the streak of saves.
+// one small mark per pearl brought: filled on the tree, crossed out if stolen, an empty ring while it waits
+const PEARL_MARKS = { hung: "●", lost: "✕" };
+function drawPearlRow() {
+  const marks = pearls.filter((pearl) => pearl.state !== "later").map((pearl) => PEARL_MARKS[pearl.state] ?? "○").join(" ");
+  setText(pearlRow, "pearls", marks);
+}
+
+// A small paper card top left: today's date and the time to midnight, the goal with its pearls, how much tree stands, and the streak of saves.
 export function drawHud() {
   hud.hidden = game.phase === "card" || game.phase === "try";
-  setText(night, "night", `${currentNight().date} Dec`);
-  setText(time, "time", `${Math.max(0, Math.ceil(GAME.nightSeconds - game.nightHeld))}s`);
+  setText(night, "night", `${currentNight().date} December`);
+  const left = Math.max(0, Math.ceil(GAME.nightSeconds - game.nightHeld));
+  setText(time, "time", `${left}s to midnight`);
+  const score = pearlScore();
+  setText(count, "count", `${score.kept}/${score.brought}`);
+  drawPearlRow();
   setText(combo, "combo", game.combo >= 2 ? `×${game.combo}` : "");
   fill.style.transform = `scaleX(${Math.max(0, health.value)})`;
   hud.classList.toggle("warning", health.value < GAME.warnBelow);
+  hud.classList.toggle("rush", game.rush);
 }

@@ -1,24 +1,33 @@
 // The game: the night, the time held, the tree gauge and the streak along the top; the chapter card and the fall card in the middle.
 #hud {
-  position: fixed; top: 20px; left: 24px;   // the top middle is the star's
-  display: flex; align-items: center; gap: 16px; pointer-events: none;
-  font: 18px/1 var(--hand); color: var(--verdict-ink, #3A2E34);
-  text-shadow: 0 0 14px var(--sky, transparent);
+  position: fixed; top: 16px; left: 18px; width: 230px; padding: 12px 16px 12px; box-sizing: border-box;   // the top middle is the star's
+  pointer-events: none; color: var(--card-ink); font: 15px/1.25 var(--hand);
+  background: var(--card-paper); border: 1.5px solid var(--card-ink);
+  border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;   // a hand-drawn outline
+  box-shadow: 0 6px 18px rgba(20, 18, 40, 0.22); transform: rotate(-1.5deg);
 }
 #hud[hidden] { display: none; }
-.hud-time { font-variant-numeric: tabular-nums; min-width: 3em; }
+#hud p { margin: 0; }
+.hud-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hud-night { font: 21px/1.1 var(--script); white-space: nowrap; }
+.hud-time { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.8; }
+#hud.rush .hud-time { opacity: 1; font-weight: bold; animation: gauge-pulse 0.5s ease-in-out infinite alternate; }
+.hud-goal { margin-top: 6px !important; display: flex; justify-content: space-between; }
+.hud-count { font-weight: bold; }
+.hud-pearls { font-size: 12px; letter-spacing: 0.08em; min-height: 1.2em; }
+.hud-tree { margin-top: 4px !important; display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .hud-gauge {
-  position: relative; width: 180px; height: 8px;
-  border: 1.5px solid var(--verdict-ink, #3A2E34); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;   // a hand-drawn outline
+  position: relative; flex: 1; height: 7px;
+  border: 1.3px solid var(--card-ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   overflow: hidden;
 }
 .hud-gauge-fill {
   position: absolute; inset: 1px; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; transform-origin: left;
-  background: var(--gauge); box-shadow: 0 0 10px var(--gauge); transition: background 0.4s ease;
+  background: var(--card-ink); opacity: 0.55; transition: background 0.4s ease;
 }
-.hud-gauge-limit { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--verdict-ink, #3A2E34); opacity: 0.5; }
-#hud.warning .hud-gauge-fill { background: var(--gauge-warning); box-shadow: 0 0 12px var(--gauge-warning); animation: gauge-pulse 0.8s ease-in-out infinite alternate; }
-.hud-combo { font-style: normal; font-weight: bold; min-width: 2em; }
+.hud-gauge-limit { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--card-ink); }
+#hud.warning .hud-gauge-fill { background: var(--gauge-warning); opacity: 1; animation: gauge-pulse 0.8s ease-in-out infinite alternate; }
+.hud-combo { position: absolute; right: -10px; bottom: -12px; font: bold 17px/1 var(--hand); transform: rotate(6deg); }
 @keyframes gauge-pulse { to { opacity: 0.55; } }
 
 #card {
@@ -41,6 +50,11 @@
 .card-kicker { margin: 0; font: 15px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
 .card-title { margin: 0; font: normal 46px/1.15 var(--script); }
 .card-line { margin: 4px 0 18px; max-width: 26em; font: 17px/1.5 var(--hand); }
+.card-line[hidden], .card-rules[hidden] { display: none; }
+// the rules: one per line, each after a small drawn pearl
+.card-rules { margin: 6px 0 20px; padding: 0; list-style: none; text-align: left; font: 17px/1.45 var(--hand); display: flex; flex-direction: column; gap: 6px; }
+.card-rules li { position: relative; padding-left: 22px; }
+.card-rules li::before { content: ""; position: absolute; left: 2px; top: 0.45em; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; }
 .card-button {
   position: relative; font: 19px/1 var(--hand); color: var(--card-ink); background: none; border: 0;
   padding: 14px 30px; cursor: pointer; transition: transform 0.2s ease;
@@ -51,21 +65,10 @@
 @keyframes card-drop { from { opacity: 0; transform: translateY(24px) rotate(2deg); } }
 
 @media (max-width: 600px) {
-  #hud { gap: 10px; font-size: 14px; }
-  .hud-gauge { width: 110px; }
+  #hud { width: 160px; padding: 9px 12px; font-size: 13px; }
   .card-title { font-size: 34px; }
   .card-line { font-size: 16px; padding: 0 20px; }
 }
-
-// a new night: its date and name over the scene for a moment
-#night-banner {
-  position: fixed; top: 22vh; left: 0; right: 0; text-align: center; pointer-events: none;
-  color: #FFF8F0; text-shadow: 0 0 24px rgba(20, 18, 40, 0.6);
-  opacity: 0; transform: translateY(8px); transition: opacity 0.9s ease, transform 0.9s ease;
-}
-#night-banner.shown { opacity: 1; transform: none; }
-.banner-date { margin: 0; font: 16px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
-.banner-title { margin: 0; font: normal 52px/1.1 var(--script); }
 
 // ?try: one button per event, along the bottom
 #try-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 94vw; }

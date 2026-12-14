@@ -4,7 +4,7 @@ import { game } from "./gameState.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 
 const card = document.getElementById("card");
-const parts = Object.fromEntries(["kicker", "title", "line", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
+const parts = Object.fromEntries(["kicker", "title", "line", "rules", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
 const buttonLabel = card.querySelector(".button-label"), buttonFrame = card.querySelector(".button-frame");
 const IGNORE_SECONDS = 1;   // a card ignores presses this long after it shows: a tap meant for a magpie at midnight must not skip the recap
 let onPress = null, shownAt = 0, frameSeed = 1;
@@ -15,10 +15,13 @@ parts.button.addEventListener("click", () => {
 });
 
 // A paper card, its border drawn by hand (dotted, with a postmark, for the midnight recap: the back of a postcard).
-function showCard({ kicker, title, line, button, postcard = null }, then) {
+function showCard({ kicker, title, line = "", rules = [], button, postcard = null }, then) {
   parts.kicker.textContent = kicker;
   parts.title.textContent = title;
   parts.line.textContent = line;
+  parts.line.hidden = !line;
+  parts.rules.replaceChildren(...rules.map((rule) => Object.assign(document.createElement("li"), { textContent: rule })));
+  parts.rules.hidden = rules.length === 0;
   buttonLabel.textContent = button;
   parts.stamp.hidden = !postcard;
   if (postcard) drawPostmark(parts.stamp, "MIDNIGHT", postcard);
@@ -34,7 +37,17 @@ function showCard({ kicker, title, line, button, postcard = null }, then) {
 
 // Before the run: the whole game in one line.
 export function showOpeningCard(then) {
-  showCard({ kicker: `${NIGHTS.length} nights to Christmas`, title: "Protect the tree", line: "The elves are decorating their tree with glowing pearls. The magpies want them. Keep them on the tree.", button: "Begin" }, then);
+  showCard({
+    kicker: `${NIGHTS[0].date} to ${NIGHTS.at(-1).date} December`,
+    title: "Keep the pearls on the tree",
+    rules: [
+      "Every day the elves hang glowing pearls on their tree.",
+      "Magpies come to steal them: tap a magpie to chase it off.",
+      "Hold until midnight, night after night, until Christmas.",
+      "If too much of the tree falls, it's over.",
+    ],
+    button: "Begin",
+  }, then);
 }
 
 const RECAP_LINES = [

@@ -15,14 +15,14 @@ import { NIGHTS } from "../data/chapters.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
 import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { isLastNight, run } from "./chapter.js";
-import { showNightBanner } from "./nightBanner.js";
 import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
+import { resetNightBeats, stepNightBeats } from "./nightBeats.js";
 import { playSound } from "../sound/sounds.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); showNightBanner(); playSound("bell"); };
+const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); playSound("bell"); };
 if (ADDRESS_OPTIONS.try) game.phase = "try";
 else showOpeningCard(startPlaying);
 
@@ -38,6 +38,7 @@ export function stepGame(seconds, deltaSeconds) {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
     stepDirector(seconds);
+    stepNightBeats(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (game.nightHeld >= GAME.nightSeconds) endTheNight(seconds);
   } else if (game.phase === "falling") {
@@ -56,6 +57,7 @@ export function stepGame(seconds, deltaSeconds) {
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
 function endTheNight(seconds) {
   playSound("musicBox");
+  game.rush = false;
   if (isLastNight()) {
     game.phase = "won";
     game.wonAt = seconds;
@@ -73,6 +75,7 @@ function startNextNight() {
   evening.progress = GAME.dusk;
   resetMagpies();
   resetProjectiles();
+  resetNightBeats();
   clearTally();
   startPlaying();
 }

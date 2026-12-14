@@ -10,12 +10,12 @@
   <canvas id="overlay"></canvas>
   <div id="verdict" aria-live="polite"></div>
   <div id="hud" hidden>
-    <span class="hud-night"></span>
-    <span class="hud-time"></span>
-    <div class="hud-gauge"><span class="hud-gauge-fill"></span><span class="hud-gauge-limit"></span></div>
+    <p class="hud-top"><span class="hud-night"></span><span class="hud-time"></span></p>
+    <p class="hud-goal">Keep the pearls <span class="hud-count"></span></p>
+    <p class="hud-pearls"></p>
+    <p class="hud-tree">tree <span class="hud-gauge"><span class="hud-gauge-fill"></span><span class="hud-gauge-limit"></span></span></p>
     <span class="hud-combo"></span>
   </div>
-  <div id="night-banner"><p class="banner-date"></p><p class="banner-title"></p></div>
   <div id="card" hidden>
     <div class="card-paper">
       <svg class="card-frame" aria-hidden="true"></svg>
@@ -23,6 +23,7 @@
       <p class="card-kicker"></p>
       <h1 class="card-title"></h1>
       <p class="card-line"></p>
+      <ul class="card-rules"></ul>
       <button class="card-button"><svg class="button-frame" aria-hidden="true"></svg><span class="button-label"></span></button>
     </div>
   </div>
