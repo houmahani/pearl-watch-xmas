@@ -4,15 +4,14 @@ import { crew } from "../crew/crew.js";
 import { canPlay } from "../play/canPlay.js";
 import { marvel } from "../wonder/marvel.js";
 import { currentNight } from "../game/chapter.js";
-import { showTip } from "../game/tip.js";
-import { nameOf } from "../warmth/warmth.js";
+import { say } from "../speech/speech.js";
 import { playSound } from "../sound/sounds.js";
 import { nearestElf } from "./nearestElf.js";
 import { game } from "../game/gameState.js";
 
 const PLAY = BONDING.play;
-// the game going on (which elf, which game, until when it waits), when the next comes, the games already explained
-export const play = { elf: null, kind: null, until: 0, nextAt: 0, explained: new Set() };
+// the game going on (which elf, which game, until when it waits), when the next comes
+export const play = { elf: null, kind: null, until: 0, nextAt: 0 };
 const between = ([low, high]) => low + Math.random() * (high - low);
 
 // Now and then an elf at rest turns to us and starts a little game: peekaboo, juggling, a wave, a dance. Often on the first nights.
@@ -26,7 +25,7 @@ export function stepPlayWithUs(seconds, quiet) {
   const kind = PLAYS[Math.floor(Math.random() * PLAYS.length)];
   Object.assign(play, { elf, kind, until: seconds + PLAY.waitSeconds });
   marvel(elf, seconds, { pose: kind.pose, duration: PLAY.waitSeconds, facingUs: true });
-  if (!play.explained.has(kind.name)) { play.explained.add(kind.name); showTip(`${nameOf(elf)} ${kind.first}`); }
+  say(elf, kind.says);
 }
 
 export const playingElfAt = (x, y) => (play.elf && nearestElf([play.elf], x, y, PLAY.tapRadius) ? play.elf : null);

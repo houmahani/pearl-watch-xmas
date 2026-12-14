@@ -5,7 +5,7 @@
 export const NIGHTS = [
   {
     date: 17, title: "One magpie", threats: ["magpie"], tip: "Tap the magpie before it takes a pearl.", bonding: true, seconds: 60,
-    beats: [{ at: 0.1, event: "helloTip" }, { at: 0.35, event: "meetTheCrew" }, { at: 0.55, event: "snowballFight" }, { at: 0.75, event: "wishStar" }],
+    beats: [{ at: 0.1, event: "helloTip" }, { at: 0.55, event: "snowballFight" }, { at: 0.75, event: "wishStar" }],
   },
   {
     date: 18, title: "Two at once", threats: ["magpiePair"], tip: "They come in pairs now.", bonding: true, seconds: 60,

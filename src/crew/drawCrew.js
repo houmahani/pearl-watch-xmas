@@ -20,6 +20,7 @@ import { drawMagpies } from "../threats/magpie/drawMagpie.js";
 import { drawFallingLadders } from "./toppleLadder.js";
 import { drawBonding } from "../bonding/bonding.js";
 import { drawBubble } from "../wish/bubble.js";
+import { drawSpeech } from "../speech/speech.js";
 import { drawProjectiles } from "../threats/projectiles/drawProjectiles.js";
 
 export function drawCrew(seconds, deltaSeconds) {
@@ -49,6 +50,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawFallingLadders(seconds);
   drawBonding(seconds);
   drawBubble(seconds);
+  drawSpeech();
   drawProjectiles(seconds);
   drawMagpies(seconds);
   drawSnowball(seconds);   // on the glass, over everything

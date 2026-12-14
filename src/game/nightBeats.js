@@ -7,17 +7,20 @@ import { launchProjectile } from "../threats/projectiles/projectiles.js";
 import { playSound } from "../sound/sounds.js";
 import { roomForMagpies } from "./director.js";
 import { isQuiet } from "./oneAtATime.js";
+import { say } from "../speech/speech.js";
+import { coreElves } from "../warmth/warmth.js";
+
+// that elf says it, or any of the four still here
+const sayFromOne = (personality, text) => say(coreElves().find((elf) => elf.personality === personality) ?? coreElves()[0], text);
 import { startSnowballFight } from "../bonding/snowballFight.js";
 import { offerCocoa } from "../bonding/cocoa.js";
-import { meetTheCrew } from "../bonding/meetTheCrew.js";
 
 const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] };
 
 // What each beat does when its moment comes.
 const EVENTS = {
-  helloTip: () => showTip("Psst… rest your hand on an elf to say hello. Wiggle it to tickle."),
-  meetTheCrew: (seconds) => isQuiet(seconds) && (meetTheCrew(seconds), true),
-  tickleTip: () => showTip("They're ticklish. Wiggle your hand over one… but not too long."),
+  helloTip: (seconds) => isQuiet(seconds) && (sayFromOne("eager", "Psst… rest your hand on me!"), true),
+  tickleTip: (seconds) => isQuiet(seconds) && (sayFromOne("clumsy", "Don't tickle me… hee!"), true),
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,
   cocoa: (seconds) => isQuiet(seconds) && (offerCocoa(seconds), true),
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },

@@ -8,8 +8,7 @@ import { crew } from "../crew/crew.js";
 import { pointer } from "../input/drag.js";
 import { thankElf } from "../visitor/thank.js";
 import { marvel } from "../wonder/marvel.js";
-import { showTip } from "../game/tip.js";
-import { nameOf } from "../warmth/warmth.js";
+import { say } from "../speech/speech.js";
 import { playSound } from "../sound/sounds.js";
 import { nearestElf } from "./nearestElf.js";
 
@@ -20,7 +19,8 @@ const mugSpot = () => ({ x: cellToScreen(treeGeometry().centreX + COCOA.basketSi
 
 export function offerCocoa(seconds) {
   Object.assign(cocoa, { state: "waiting", since: seconds });
-  showTip("Hot cocoa! Tap it, then tap an elf to warm it up for the night.");
+  const nearest = crew.filter((elf) => !elf.helper).sort((one, other) => Math.abs(one.x - mugSpot().x) - Math.abs(other.x - mugSpot().x))[0];
+  say(nearest, "Cocoa! Bring one to someone?", 4);
 }
 export function stepCocoa(seconds) {
   if (cocoa.state === "waiting" && seconds - cocoa.since > COCOA.waitSeconds) cocoa.state = "none";
@@ -40,7 +40,7 @@ export function answerCocoa(found, seconds) {
   thankElf(found.elf, seconds);
   marvel(found.elf, seconds, { pose: "blowKiss", duration: 2.6, facingUs: true });
   playSound("chime", 4);
-  showTip(`${nameOf(found.elf)} sips its cocoa. Warm tonight, whatever happens.`);
+  say(found.elf, "Mmm… warm all night!");
 }
 
 // a little mug with its steam, in the snow or following the hand

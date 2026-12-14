@@ -5,8 +5,7 @@ import { crew } from "../crew/crew.js";
 import { snowball, throwAtTheGlass } from "../play/snowball.js";
 import { marvel } from "../wonder/marvel.js";
 import { elfScale } from "../crew/updateElf.js";
-import { showTip } from "../game/tip.js";
-import { nameOf } from "../warmth/warmth.js";
+import { say } from "../speech/speech.js";
 import { playSound } from "../sound/sounds.js";
 import { nearestElf } from "./nearestElf.js";
 
@@ -21,7 +20,7 @@ export function startSnowballFight(seconds) {
   const thrower = players().find((elf) => elf.personality === "eager") ?? players()[0];
   if (!thrower) return false;   // nobody down: it waits
   Object.assign(fight, { on: true, round: 0, theirs: 0, ours: 0, nextThrowAt: seconds, waitingSince: null, ball: null, starter: thrower });
-  showTip(`${nameOf(thrower)} wants a snowball fight! Tap an elf to throw one back.`);
+  say(thrower, "Snowball fight! Tap us!");
 }
 
 // Their throw, then the visitor's turn; after the last round, or if the visitor doesn't play, it's over.
@@ -60,7 +59,7 @@ function landOurBall(seconds) {
 
 function endFight() {
   fight.on = false;
-  showTip(fight.ours >= fight.theirs ? `Snowball fight: ${fight.ours} – ${fight.theirs}. They'll want a rematch.` : "They won the snowball fight. Next time!");
+  say(fight.starter, fight.ours >= fight.theirs ? "Rematch tomorrow!" : "We win!");
 }
 
 // our ball, from the bottom of the glass into the scene, smaller as it goes

@@ -3,7 +3,6 @@ import { magpies } from "../threats/magpie/magpies.js";
 import { projectiles } from "../threats/projectiles/projectiles.js";
 import { fight } from "../bonding/snowballFight.js";
 import { cocoa } from "../bonding/cocoa.js";
-import { meeting } from "../bonding/meetTheCrew.js";
 import { play } from "../bonding/playWithUs.js";
 import { snowball } from "../play/snowball.js";
 
@@ -11,7 +10,7 @@ import { snowball } from "../play/snowball.js";
 const state = { lastBusyAt: -Infinity };
 
 export const threatsOn = () => magpies.length > 0 || projectiles.length > 0;
-export const momentOn = (seconds) => fight.on || cocoa.state !== "none" || seconds < meeting.until || play.elf !== null || snowball.flying !== null;
+export const momentOn = (seconds) => fight.on || cocoa.state !== "none" || play.elf !== null || snowball.flying !== null;
 export const somethingOn = (seconds) => threatsOn() || momentOn(seconds);
 
 // called every frame: remembers when something last went on

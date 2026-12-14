@@ -23,6 +23,10 @@ import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
 import { coldPose } from "../warmth/coldElf.js";
 import { dozerMood } from "../bonding/dozing.js";
+import { say } from "../speech/speech.js";
+import { nameOf } from "../warmth/warmth.js";
+
+const HAND_FEELINGS = new Set(["laugh", "shoo"]);   // tickled or cross: not a hello
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -38,6 +42,7 @@ export function drawOneElf(elf, seconds) {
   // what it feels shows even when its hands are busy: grief, or the hand over it (a full pose at rest, a turn of the head when busy)
   const grieving = griefPose(elf, seconds);
   const handPose = reactToHand(elf.tickle, elf.personality, { x: elf.x, y: footY }, ELF.scale, pointer.down ? null : pointer.screen, seconds);
+  if (handPose && !elf.introduced && !elf.helper && !HAND_FEELINGS.has(handPose.name)) { elf.introduced = true; say(elf, `Hi, I'm ${nameOf(elf)}!`); }   // the first hello says its name
   const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null);
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.idle?.name === "lap") {

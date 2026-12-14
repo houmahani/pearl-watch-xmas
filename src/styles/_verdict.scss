@@ -1,11 +1,11 @@
 // what the elves think of the visitor, and the evening's goal: a quiet line low on the snow (the star is at the top), fading in and out
 #verdict {
-  position: fixed; bottom: 9vh; left: 50%; transform: translate(-50%, 6px);
-  max-width: 80vw; text-align: center; pointer-events: none;
-  font: 21px/1.4 var(--hand); letter-spacing: 0.01em; color: var(--verdict-ink, #3A2E34);
-  text-shadow: 0 0 18px var(--sky, transparent);
-  opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease;
+  position: fixed; top: var(--under-hud, 150px); left: 24px; width: 220px; transform: translateY(-4px) rotate(-1.5deg);
+  text-align: left; pointer-events: none;
+  font: 15px/1.35 var(--hand); color: var(--verdict-ink, #3A2E34);
+  text-shadow: 0 0 12px var(--sky, transparent);
+  opacity: 0; transition: opacity 1.2s ease, transform 1.2s ease;
 }
-#verdict.shown { opacity: 1; transform: translate(-50%, 0); }
+#verdict.shown { opacity: 0.85; transform: translateY(0) rotate(-1.5deg); }
 
-@media (max-width: 600px) { #verdict { font-size: 16px; bottom: 7vh; } }
+@media (max-width: 600px) { #verdict { font-size: 13px; width: 160px; } }

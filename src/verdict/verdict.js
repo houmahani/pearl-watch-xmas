@@ -18,7 +18,14 @@ export function announceVerdict(label) { state.waiting = label; }
 // a line of its own (a tip, news of the elves), said as soon as the one before has been read
 export function announceLine(text) { state.lines.push(text); }
 
+// the line sits just under the date card, top left
+function placeUnderHud() {
+  const hud = document.getElementById("hud");
+  if (hud && !hud.hidden) verdictElement.style.setProperty("--under-hud", `${hud.getBoundingClientRect().bottom + 10}px`);
+}
+
 export function stepVerdict(seconds) {
+  placeUnderHud();
   if (state.lines.length && seconds - state.lineShownAt > VERDICT.lineSeconds) {
     verdictElement.textContent = state.lines.shift();
     verdictElement.classList.add("shown");
