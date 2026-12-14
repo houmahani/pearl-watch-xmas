@@ -15,14 +15,17 @@ export const gust = { startedAt: -Infinity, direction: 1, nextAt: null, knocksDo
 export const stormWind = uniform(0);
 const isStormNext = () => ADDRESS_OPTIONS.storm || (evening.progress >= STORM.from && Math.random() < STORM.chance);
 
-export function stepGust(seconds) {
+// A gust (or a storm) starts now; the game's director calls it (directed), otherwise it comes by itself now and then.
+export function startGust(seconds, storm = isStormNext()) {
+  const kind = storm ? STORM : GUST;
+  Object.assign(gust, { startedAt: seconds, direction: Math.random() < 0.5 ? 1 : -1, knocksDone: 0, storm, duration: kind.duration, knocks: kind.knocks, flakes: kind.flakes });
+  gust.nextAt = seconds + gust.duration + nextWait();
+}
+export const isBlowing = (seconds) => seconds - gust.startedAt < gust.duration;
+
+export function stepGust(seconds, directed = false) {
   gust.nextAt ??= seconds + firstAfter();
-  if (seconds >= gust.nextAt) {
-    const storm = isStormNext();
-    const kind = storm ? STORM : GUST;
-    Object.assign(gust, { startedAt: seconds, direction: Math.random() < 0.5 ? 1 : -1, knocksDone: 0, storm, duration: kind.duration, knocks: kind.knocks, flakes: kind.flakes });
-    gust.nextAt = seconds + gust.duration + nextWait();
-  }
+  if (!directed && seconds >= gust.nextAt) startGust(seconds);
   stormWind.value = gust.storm ? gustStrength(seconds) * gust.direction : 0;
   const blowing = seconds - gust.startedAt;
   if (blowing > gust.duration) return;

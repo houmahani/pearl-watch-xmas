@@ -1,0 +1,31 @@
+import { rebuildTree } from "../tree/rebuildTree.js";
+import { pearls } from "../pearls/pearls.js";
+import { star } from "../star/star.js";
+import { finale } from "../crew/finale.js";
+import { createElf, crew } from "../crew/crew.js";
+import { SETTINGS } from "../config/settings.js";
+import { requests } from "../crew/board.js";
+import { ladders } from "../crew/ladders.js";
+import { evening } from "../evening/eveningClock.js";
+import { health } from "./treeHealth.js";
+import { game } from "./gameState.js";
+import { resetDirector } from "./director.js";
+import { resetMagpies } from "../threats/magpie/magpies.js";
+
+// A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
+export function resetRun() {
+  rebuildTree();
+  for (const pearl of pearls) Object.assign(pearl, { state: "basket", carrier: null, flight: null, offer: null });
+  Object.assign(star, { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null });
+  Object.assign(finale, { elf: null, star: false, episodePeak: 0, quietSince: null });
+  requests.length = 0;
+  ladders.length = 0;
+  crew.length = SETTINGS.crewSize;   // the helpers go home
+  // each of the four fresh, where it stands, keeping what it has learned
+  crew.forEach((elf, index) => { crew[index] = createElf(elf.index, { x: elf.x, y: elf.y, home: elf.home, traits: elf.traits }); });
+  evening.progress = 0;
+  health.value = 1;
+  Object.assign(game, { held: 0, combo: 0, bestCombo: 0 });
+  resetDirector();
+  resetMagpies();
+}

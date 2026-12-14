@@ -15,11 +15,13 @@ function pickLine(label) {
 
 // The elves changed their mind: say so (or keep it for when the last line has had its time).
 export function announceVerdict(label) { state.waiting = label; }
+// a line of its own (a tip), said right away
+export function announceLine(text) { state.waiting = { text }; state.shownAt = -Infinity; }
 
 export function stepVerdict(seconds) {
   if (seconds - state.shownAt > VERDICT.showSeconds) verdictElement.classList.remove("shown");
   if (!state.waiting || seconds - state.shownAt < VERDICT.quietSeconds) return;
-  verdictElement.textContent = pickLine(state.waiting);
+  verdictElement.textContent = state.waiting.text ?? pickLine(state.waiting);
   verdictElement.classList.add("shown");
   state.shownAt = seconds;
   state.waiting = null;

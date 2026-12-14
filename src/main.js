@@ -104,6 +104,9 @@ import { checkForStar } from "./star/star.js";
 import { answerCatch } from "./play/catchThings.js";
 import { stepInvitations } from "./play/invitePearl.js";
 import { stepSnowball } from "./play/snowball.js";
+import { stepGame } from "./game/stepGame.js";
+import { drawHud } from "./game/hud.js";
+import { stepMagpies } from "./threats/magpie/magpies.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
 import { leaveFootprints } from "./snow/footprints.js";
@@ -111,7 +114,6 @@ import { stepEveningClock } from "./evening/eveningClock.js";
 import { applyEveningLight, eveningLight } from "./evening/eveningLight.js";
 import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
 import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
-announceVerdict("tonight");   // the evening's goal, said once on arrival
 import { belief } from "./visitor/visitorBelief.js";
 
 addEventListener("resize", fitWindow);
@@ -128,8 +130,8 @@ renderer.setAnimationLoop(() => {
   updateHand();
   breakUnderHand(clock.elapsedTime, deltaSeconds);
   answerBirdShoo(clock.elapsedTime);
-  stepBirds(clock.elapsedTime);
-  stepGust(clock.elapsedTime);
+  stepBirds(clock.elapsedTime, true);
+  stepGust(clock.elapsedTime, true);
   feelShake(clock.elapsedTime, deltaSeconds);
   stepTremor(clock.elapsedTime);
   stepWonderMoments(clock.elapsedTime);
@@ -138,6 +140,9 @@ renderer.setAnimationLoop(() => {
   answerCatch(clock.elapsedTime);
   stepInvitations(clock.elapsedTime);
   stepSnowball(clock.elapsedTime, deltaSeconds);
+  stepGame(clock.elapsedTime, deltaSeconds);
+  stepMagpies(clock.elapsedTime);
+  drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
   thankIfNowHelper(beliefBefore, clock.elapsedTime);

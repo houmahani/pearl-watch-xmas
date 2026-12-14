@@ -9,6 +9,18 @@
 <body>
   <canvas id="overlay"></canvas>
   <div id="verdict" aria-live="polite"></div>
+  <div id="hud" hidden>
+    <span class="hud-night"></span>
+    <span class="hud-time"></span>
+    <div class="hud-gauge"><span class="hud-gauge-fill"></span><span class="hud-gauge-limit"></span></div>
+    <span class="hud-combo"></span>
+  </div>
+  <div id="card" hidden>
+    <p class="card-kicker"></p>
+    <h1 class="card-title"></h1>
+    <p class="card-line"></p>
+    <button class="card-button"></button>
+  </div>
   <div id="status">loading…</div>
   <div id="controls">
     <button id="rebuild">new tree</button>

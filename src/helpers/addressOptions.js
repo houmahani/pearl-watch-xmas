@@ -7,6 +7,7 @@ export const ADDRESS_OPTIONS = {
   gust: PARAMETERS.has("gust"),   // a gust of snowy wind every few seconds
   storm: PARAMETERS.has("storm"),   // every gust a snowstorm, every few seconds
   pearlsUp: PARAMETERS.has("pearlsUp"),   // every pearl already hangs (to see the star go up)
+  chapter: PARAMETERS.has("chapter") ? Number(PARAMETERS.get("chapter")) : null,   // ?chapter=3 plays that night of the advent
   invite: PARAMETERS.has("invite"),   // an elf tosses a pearl up to the visitor every few seconds
   naughty: PARAMETERS.has("naughty"),   // the elves start sure the visitor is a breaker (to see the snowball)
   shake: PARAMETERS.has("shake"),   // the snow globe shaken hard every few seconds

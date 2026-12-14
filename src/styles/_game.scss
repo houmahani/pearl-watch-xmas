@@ -1,0 +1,44 @@
+// The game: the night, the time held, the tree gauge and the streak along the top; the chapter card and the fall card in the middle.
+#hud {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px; pointer-events: none;
+  font: italic 16px/1 var(--serif); color: var(--verdict-ink, #3A2E34);
+  text-shadow: 0 0 14px var(--sky, transparent);
+}
+#hud[hidden] { display: none; }
+.hud-time { font-variant-numeric: tabular-nums; min-width: 3em; }
+.hud-gauge {
+  position: relative; width: 180px; height: 5px; border-radius: 3px;
+  background: color-mix(in srgb, var(--verdict-ink, #3A2E34) 15%, transparent);
+}
+.hud-gauge-fill {
+  position: absolute; inset: 0; border-radius: 3px; transform-origin: left;
+  background: var(--gauge); box-shadow: 0 0 10px var(--gauge); transition: background 0.4s ease;
+}
+.hud-gauge-limit { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--verdict-ink, #3A2E34); opacity: 0.5; }
+#hud.warning .hud-gauge-fill { background: var(--gauge-warning); box-shadow: 0 0 12px var(--gauge-warning); animation: gauge-pulse 0.8s ease-in-out infinite alternate; }
+.hud-combo { font-style: normal; font-weight: bold; min-width: 2em; }
+@keyframes gauge-pulse { to { opacity: 0.55; } }
+
+#card {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; background: var(--veil); color: #FFF8F0;
+  font-family: var(--serif); animation: card-in 0.8s ease;
+}
+#card[hidden] { display: none; }
+.card-kicker { margin: 0; font: italic 15px/1.4 var(--serif); opacity: 0.8; letter-spacing: 0.04em; }
+.card-title { margin: 0; font: normal 46px/1.1 var(--serif); letter-spacing: 0.01em; }
+.card-line { margin: 4px 0 22px; max-width: 30em; font: italic 18px/1.5 var(--serif); }
+.card-button {
+  font: italic 18px/1 var(--serif); color: #2A2450; background: #FFF8F0; border: 0; border-radius: 30px;
+  padding: 14px 30px; cursor: pointer; box-shadow: 0 0 30px rgba(255, 248, 240, 0.5);
+}
+.card-button:hover { transform: scale(1.04); }
+@keyframes card-in { from { opacity: 0; } }
+
+@media (max-width: 600px) {
+  #hud { gap: 10px; font-size: 14px; }
+  .hud-gauge { width: 110px; }
+  .card-title { font-size: 34px; }
+  .card-line { font-size: 16px; padding: 0 20px; }
+}

@@ -13,9 +13,10 @@ const offScreen = (bird) => bird.x < -SCREEN_MARGIN || bird.x > innerWidth + SCR
 // A flight: one bird, or now and then a little flock in a V, crossing the screen; shooed (fledAt), it climbs away.
 export const flight = { flying: false, direction: 1, startedAt: 0, crossY: 0, nextAt: null, fledAt: null, birds: [] };
 
-export function stepBirds(seconds) {
+// directed: the game's director launches the flights (launchFlight); otherwise they come by themselves now and then
+export function stepBirds(seconds, directed = false) {
   flight.nextAt ??= seconds + firstAfter();
-  if (!flight.flying && seconds >= flight.nextAt) launchFlight(seconds);
+  if (!directed && !flight.flying && seconds >= flight.nextAt) launchFlight(seconds);
   if (!flight.flying) return;
   const flown = seconds - flight.startedAt;
   const progress = flown / BIRD.crossSeconds;
@@ -33,7 +34,7 @@ export function stepBirds(seconds) {
   }
 }
 
-function launchFlight(seconds) {
+export function launchFlight(seconds) {
   const top = cellToScreen(treeGeometry().topTip.x, treeGeometry().topTip.y).y;
   const isFlock = Math.random() < BIRD.flockChance;
   const count = isFlock ? Math.round(lerp(BIRD.flockMin, BIRD.flockMax, Math.random())) : 1;
