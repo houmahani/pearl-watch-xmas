@@ -36,6 +36,8 @@ const SOUNDS = {
   wind: (seconds = 2) => playNoise({ filter: "bandpass", frequency: 300, q: 0.7, level: level.wind, attack: seconds * 0.4, decay: seconds * 0.6, sweepTo: 900 }),
   // a new night: a low bell and its fifth
   bell: () => { playBell(392, level.bell, 2.4); playBell(587, level.bell * 0.6, 2, 0.25); },
+  // a snowball on the glass: a soft heavy thud and a crunch of snow
+  splat: () => { playTone({ frequency: 90, type: "sine", level: level.splat, decay: 0.25, glideTo: 45 }); playNoise({ filter: "lowpass", frequency: 1600, level: level.splat * 0.8, attack: 0.003, decay: 0.3, sweepTo: 400 }); playNoise({ filter: "highpass", frequency: 3000, level: level.splat * 0.3, decay: 0.2 }); },
   // the elves cheering: a quick rising sparkle
   cheer: () => { [1319, 1568, 1976, 2637].forEach((note, step) => playTone({ frequency: note, type: "triangle", level: level.cheer, decay: 0.18, when: step * 0.06 })); },
   // the clock before midnight: a soft wooden tick, louder for the last seconds

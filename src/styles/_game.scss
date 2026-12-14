@@ -79,11 +79,11 @@
 .warmth-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .warmth-elf {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 2px 6px; cursor: pointer; width: 80px;
-  background: none; color: var(--card-ink); font: 14px/1.1 var(--hand);
+  background: color-mix(in srgb, var(--elf-colour) 12%, transparent); color: var(--card-ink); font: 14px/1.1 var(--hand);
   border: 1.5px dashed color-mix(in srgb, var(--card-ink) 45%, transparent); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   opacity: 0.75; transition: transform 0.2s ease, opacity 0.2s ease;
 }
-.warmth-elf.warm { opacity: 1; border-style: solid; border-color: var(--card-ink); background: color-mix(in srgb, var(--warm-glow) 35%, transparent); }
+.warmth-elf.warm { opacity: 1; border-style: solid; border-color: var(--card-ink); background: color-mix(in srgb, var(--elf-colour) 45%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--elf-colour) 60%, transparent); }
 .warmth-elf:hover { transform: rotate(-2deg); }
 .warmth-state { font-size: 12px; opacity: 0.8; }
 .warmth-elf canvas { position: static; inset: auto; cursor: pointer; }   // not the scene's full-screen canvas
@@ -122,3 +122,13 @@
   background: none; border: 0; padding: 6px; cursor: pointer; opacity: 0.7;
 }
 #sound-toggle:hover { opacity: 1; }
+
+// something hit the glass: the scene jolts (helpers/jolt.js)
+body.jolt canvas { animation: jolt var(--jolt-seconds, 0.4s) ease-out; }
+@keyframes jolt {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-9px, 6px); }
+  35% { transform: translate(7px, -4px); }
+  60% { transform: translate(-3px, 2px); }
+  100% { transform: translate(0, 0); }
+}

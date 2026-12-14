@@ -15,9 +15,14 @@ export const PLAY = {
   snowball: {
     cooldown: 14,           // seconds between two snowballs
     chance: 0.5,            // chance per second, once the cooldown is over, that a naughty visitor gets one
-    flySeconds: 0.75,
-    splatPixels: 130,       // its size on the glass
-    meltSeconds: 5,
+    flySeconds: 1.05,
+    splatPixels: 280,       // its size on the glass
+    meltSeconds: 6.5,
+    arcPixels: 180,         // how high it loops on its way to us
+    nearPixels: 150,        // its radius just before it hits the glass
+    sprayCount: 26,         // flakes bursting out on impact
+    sprayPixels: 260,       // how far they fly
+    shakeSeconds: 0.4,      // the screen jolts on impact
     laughSeconds: 2.4,
   },
   star: {
