@@ -4,6 +4,8 @@ import { crew } from "../crew/crew.js";
 import { REST_TASKS } from "../crew/updateElf.js";
 import { pearlScore } from "../pearls/pearls.js";
 import { CHARACTERS } from "../data/characters.js";
+import { noteBreakEvidence } from "../visitor/visitorBelief.js";
+import { run } from "../game/chapter.js";
 
 // The four of the crew still here (the helpers have no say), and those who went home.
 export const departed = [];
@@ -15,18 +17,24 @@ export function warmPlaces() {
   const score = pearlScore();
   if (score.brought === 0) return SETTINGS.crewSize;
   const pearlsPerElf = score.brought / SETTINGS.crewSize;
-  return Math.floor((score.brought - score.lost) / pearlsPerElf + 1e-6);
+  return Math.floor((score.brought - score.lost - score.given) / pearlsPerElf + 1e-6);
 }
 
 // Midnight: the chosen ones sleep warm and get better; the others spend another night in the cold. Returns what the visitor should hear about it.
 export function spendTheNight(warmOnes) {
   const news = [];
   for (const elf of coreElves()) {
-    if (warmOnes.has(elf)) { Object.assign(elf, { chill: 0, ill: false, coldPace: 1 }); continue; }
+    if (warmOnes.has(elf)) {
+      Object.assign(elf, { chill: 0, ill: false, coldPace: 1, leftOut: Math.max(0, elf.leftOut - 1) });   // slowly forgiven
+      continue;
+    }
     elf.chill += 1;
+    elf.leftOut += 1;
+    noteBreakEvidence(WARMTH.coldShoulderWorth);   // the others saw who you left out
+    if (elf.leftOut === WARMTH.resentAfter && elf.chill < WARMTH.leaveAfter) news.push(`${nameOf(elf)} won't look at you any more.`);
     elf.coldPace = WARMTH.coldPace;
     if (elf.chill >= WARMTH.leaveAfter) {
-      Object.assign(elf, { leaving: true, ill: false, frozenUntil: 0, home: elf.x < innerWidth / 2 ? -WARMTH.leaveMargin : innerWidth + WARMTH.leaveMargin });
+      Object.assign(elf, { leaving: true, ill: false, frozenUntil: 0, homeSpot: elf.home, leftOnNight: run.nightIndex, home: elf.x < innerWidth / 2 ? -WARMTH.leaveMargin : innerWidth + WARMTH.leaveMargin });
       if (REST_TASKS.has(elf.task)) elf.task = "rest";
       news.push(`${nameOf(elf)} has had enough of the cold and goes home.`);
     } else if (elf.chill >= WARMTH.illAfter) {

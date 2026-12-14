@@ -20,7 +20,7 @@ function drawPearlRow() {
 
 // A small paper card top left: today's date and the time to midnight, the goal with its pearls, how much tree stands, and the streak of saves.
 export function drawHud() {
-  hud.hidden = game.phase === "card" || game.phase === "try";
+  hud.hidden = game.phase === "card" || game.phase === "try";   // stays up while the night is paused for a choice
   setText(night, "night", `${currentNight().date} December`);
   const left = Math.max(0, Math.ceil(GAME.nightSeconds - game.nightHeld));
   setText(time, "time", `${left}s to midnight`);

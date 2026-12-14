@@ -3,6 +3,7 @@ import { currentNight } from "./chapter.js";
 import { game } from "./gameState.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
+import { letterTonight } from "../warmth/letters.js";
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
@@ -17,7 +18,8 @@ parts.button.addEventListener("click", () => {
 
 // A paper card, its border drawn by hand (dotted, with a postmark, for the midnight recap: the back of a postcard).
 // postcard: the postmark's words, round its top and its bottom
-function showCard({ kicker, title, line = "", rules = [], button, postcard = null, extra = null }, then) {
+// choices: [{ label, pick }] in place of the one button, each a way out of the card
+function showCard({ kicker, title, line = "", rules = [], button = "", postcard = null, extra = null, choices = null }, then = () => {}) {
   parts.kicker.textContent = kicker;
   parts.title.textContent = title;
   parts.line.textContent = line;
@@ -25,11 +27,13 @@ function showCard({ kicker, title, line = "", rules = [], button, postcard = nul
   parts.rules.replaceChildren(...rules.map((rule) => Object.assign(document.createElement("li"), { textContent: rule })));
   parts.rules.hidden = rules.length === 0;
   parts.extra.replaceChildren();
-  parts.extra.hidden = !extra;
+  parts.extra.hidden = !extra && !choices;
+  parts.button.hidden = Boolean(choices);
   buttonLabel.textContent = button;
   parts.stamp.hidden = !postcard;
   if (postcard) drawPostmark(parts.stamp, postcard.top, postcard.bottom);
   const answer = extra?.(parts.extra);
+  if (choices) parts.extra.append(buildChoices(choices));
   onPress = () => then(answer?.());
   shownAt = performance.now() / 1000;
   card.hidden = false;
@@ -39,6 +43,22 @@ function showCard({ kicker, title, line = "", rules = [], button, postcard = nul
     drawWobblyFrame(buttonFrame, { inset: 3, radius: 20, seed: frameSeed * 57, width: 1.6 });
   });
 }
+
+function buildChoices(choices) {
+  const row = Object.assign(document.createElement("div"), { className: "card-choices" });
+  for (const choice of choices) {
+    const button = Object.assign(document.createElement("button"), { className: "card-choice", textContent: choice.label });
+    button.addEventListener("click", () => {
+      if (performance.now() / 1000 - shownAt < IGNORE_SECONDS) return;
+      card.hidden = true;
+      choice.pick();
+    });
+    row.append(button);
+  }
+  return row;
+}
+// A card that asks: one of a few ways out (a wish, a deal).
+export const showChoiceCard = (content) => showCard(content);
 
 // Before the run: the whole game in one line.
 export function showOpeningCard(then) {
@@ -60,13 +80,21 @@ const RECAP_LINES = [
   ["magpiePecked", "pecks at the tree", "peck at the tree"],
   ["flockTurned", "flocks turned away", "flock turned away"],
 ];
+// the midnight card's heart: a letter from one who left, if one comes tonight, then who sleeps warm
+function buildMidnight(container) {
+  const chosen = buildWarmthChoice(container);
+  const letter = letterTonight();
+  if (letter) container.prepend(letter);
+  return chosen;
+}
+
 // Midnight between two nights: what happened tonight, then on to the next.
 export function showRecapCard(tally, score, nextDate, then) {
   const counts = RECAP_LINES.filter(([name]) => tally[name]).map(([name, many, one]) => `${tally[name]} ${tally[name] === 1 ? one : many}`);
   const stolen = score.lost ? `${score.lost} ${score.lost === 1 ? "pearl" : "pearls"} stolen for good` : "Not a single pearl stolen";
   const waiting = score.brought - score.kept - score.lost;
   const line = [stolen, waiting ? `${waiting} still to hang` : null, ...counts].filter(Boolean).join(" · ");
-  showCard({ kicker: `${currentNight().date} December`, title: `${score.brought - score.lost} of ${score.brought} pearls saved`, line, button: "Good night", postcard: { top: `${currentNight().date} DECEMBER`, bottom: "MIDNIGHT" }, extra: buildWarmthChoice }, then);
+  showCard({ kicker: `${currentNight().date} December`, title: `${score.brought - score.lost} of ${score.brought} pearls saved`, line, button: "Good night", postcard: { top: `${currentNight().date} DECEMBER`, bottom: "MIDNIGHT" }, extra: buildMidnight }, then);
 }
 
 // The tree fell: on which night, the pearls saved, the best so far, and again from the first.

@@ -15,6 +15,7 @@ import { GRID } from "../../config/grid.js";
 import { initialTree } from "../../sand/grid.js";
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
+import { chooseSide, noteShoo } from "./magpieMind.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -29,10 +30,10 @@ const stageSeconds = (magpie, stage) => {
 // king: the magpie king, after the star at the tip; it takes several taps. variant: a kind of magpie (MAGPIE.variants: fast, big, hidden)
 export function launchMagpie(seconds, teach = false, king = false, fromSide = null, variantName = null) {
   const variant = MAGPIE.variants[variantName] ?? {};
-  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(fromSide);
-  const side = fromSide ?? (Math.random() < 0.5 ? -1 : 1);
+  const side = fromSide ?? chooseSide();   // where the visitor guards least, mostly
+  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(side);
   // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
-  const fromTop = fromSide === null && Math.random() < MAGPIE.fromTopChance;
+  const fromTop = fromSide === null && !variant.quiet && Math.random() < MAGPIE.fromTopChance;
   const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
   const angle = -Math.PI / 2 + side * (MAGPIE.lookoutAngle[0] + Math.random() * (MAGPIE.lookoutAngle[1] - MAGPIE.lookoutAngle[0]));
   const distance = MAGPIE.lookoutDistance[0] + Math.random() * (MAGPIE.lookoutDistance[1] - MAGPIE.lookoutDistance[0]);
@@ -40,7 +41,7 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
   magpie.from = { x: magpie.x, y: magpie.y };
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
-  playSound("magpieCall");
+  if (!variant.quiet) playSound("magpieCall");
 }
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
@@ -58,9 +59,11 @@ export function stepMagpies(seconds) {
     if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, share * share);
     if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
     brushTheTree(magpie, seconds);
+    if (magpie.variant.decoy && magpie.stage === "eye" && seconds - (magpie.calledAt ?? -Infinity) > MAGPIE.chatterEvery) { magpie.calledAt = seconds; playSound("magpieCall"); }
     if (share < 1) continue;
     if (magpie.stage === "flee") { finishFlight(magpie, seconds); magpies.splice(index, 1); continue; }
-    if (magpie.stage === "dive") grab(magpie, seconds);
+    if (magpie.stage === "eye" && magpie.variant.decoy) { magpie.stage = "dive"; }   // a decoy never dives: it just leaves
+    else if (magpie.stage === "dive") grab(magpie, seconds);
     nextStage(magpie, seconds);
     if (magpie.stage === "eye") warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive"));
   }
@@ -111,12 +114,13 @@ function finishFlight(magpie, seconds) {
   if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); }
   if (magpie.carryingStar) { star.state = "waiting"; countTonight("starStolen"); }
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
-  if (magpie.shooedAt === null) loseStreak();
+  if (magpie.shooedAt === null && !magpie.variant.decoy) loseStreak();   // a decoy leaving was never a theft
 }
 
 // Tapped: it lets go of the pearl (which falls back into the snow) and flees. The king only backs off and comes again, until its last tap.
 export function shooMagpie(magpie, seconds) {
   magpie.tapsLeft -= 1;
+  noteShoo(magpie.x);
   playSound("flutter");
   if (magpie.tapsLeft > 0) {
     Object.assign(magpie, { stage: "arrive", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });

@@ -14,6 +14,8 @@ export function stepColdElf(elf, walkTowards, deltaSeconds) {
   return true;
 }
 
+export const holdsItAgainstYou = (elf) => elf.leftOut >= WARMTH.resentAfter;
+
 // How the cold shows on an elf at rest at home: ill, lying with a sneeze now and then; cold, a shiver now and then. Returns the pose, or null.
 export function coldPose(elf, seconds) {
   if (elf.task !== "rest" || Math.abs(elf.x - elf.home) > 2) return null;

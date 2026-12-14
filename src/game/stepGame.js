@@ -20,6 +20,8 @@ import { stepDirector } from "./director.js";
 import { resetNightBeats, stepNightBeats } from "./nightBeats.js";
 import { playSound } from "../sound/sounds.js";
 import { spendTheNight } from "../warmth/warmth.js";
+import { dealTonight, showDealCard } from "../deal/magpieDeal.js";
+import { forgetSome } from "../threats/magpie/magpieMind.js";
 import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
@@ -67,8 +69,15 @@ function endTheNight(seconds) {
     return;
   }
   game.phase = "card";
+  run.nudge = 0;
+  if (dealTonight()) showDealCard((dealNews) => showRecap([dealNews]));
+  else showRecap([]);
+}
+
+// what happened tonight and who sleeps warm, then the next night, and in the morning the news
+function showRecap(news) {
   showRecapCard(tally, pearlScore(), NIGHTS[run.nightIndex + 1].date, (warmOnes) => {
-    const news = spendTheNight(warmOnes);
+    news.push(...spendTheNight(warmOnes));
     startNextNight();
     news.forEach(showTip);
   });
@@ -80,6 +89,7 @@ function startNextNight() {
   game.nightHeld = 0;
   evening.progress = GAME.dusk;
   resetMagpies();
+  forgetSome();
   resetProjectiles();
   resetNightBeats();
   clearTally();

@@ -6,6 +6,7 @@ import { crew } from "../../crew/crew.js";
 import { pearls } from "../../pearls/pearls.js";
 import { initialTree } from "../../sand/grid.js";
 import { treeGeometry } from "../../tree/treeGeometry.js";
+import { guardedShare } from "./magpieMind.js";
 
 // The magpie's choice, as an agent: among the hung pearls nobody else is after, the one furthest from the visitor's hand and from the elves.
 // Or, now and then (always with no pearl to take), a spot on the tree to tear at, away from the hand.
@@ -20,7 +21,8 @@ export function choosePearl(side = null) {
     const fromHand = pointer.screen ? Math.min(1, Math.hypot(screen.x - pointer.screen.x, screen.y - pointer.screen.y) / MAGPIE.avoidHand) : 1;
     const fromElves = Math.min(1, Math.min(...crew.map((elf) => Math.hypot(screen.x - elf.x, screen.y - elf.y))) / MAGPIE.avoidElves);
     const onItsSide = side === null || Math.sign(pearl.spot.x - treeGeometry().centreX) === side ? 1 : 0;
-    const score = fromHand + fromElves * 0.6 + onItsSide * 2 + Math.random() * 0.5;
+    const unguarded = 1 - guardedShare(Math.sign(pearl.spot.x - treeGeometry().centreX) || 1);   // where the visitor's taps rarely go
+    const score = fromHand + fromElves * 0.6 + onItsSide * 2 + unguarded * MAGPIE.mind.pearlBonus + Math.random() * 0.5;
     if (score > bestScore) { bestScore = score; best = pearl; }
   }
   if (best) return { pearl: best, cell: best.spot };

@@ -3,6 +3,8 @@ import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
 import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
 import { coreElves, departed, nameOf, warmPlaces } from "./warmth.js";
+import { holdsItAgainstYou } from "./coldElf.js";
+import { pearls } from "../pearls/pearls.js";
 import { run } from "../game/chapter.js";
 import { ELF_LOOKS } from "../config/elfLooks.js";
 import { HELPED_REACTIONS } from "../config/wonder.js";
@@ -10,14 +12,31 @@ import { HELPED_REACTIONS } from "../config/wonder.js";
 const SIZE = WARMTH.portrait;
 // what tonight will do to it
 function stateOf(elf, warm) {
+  if (warm && holdsItAgainstYou(elf)) return "warm, still hurt";
   if (warm) return elf.chill > 0 ? "warm: gets better" : "warm";
   if (elf.chill + 1 >= WARMTH.leaveAfter) return "will leave";
   if (elf.chill + 1 >= WARMTH.illAfter) return "will fall ill";
   return "will shiver";
 }
 
+// Under a sick elf: take a pearl down from the tree to warm it. It gets better at once; the tree has one pearl less (and less light for the others).
+function buildPearlGift(elf, then) {
+  const gift = Object.assign(document.createElement("span"), { className: "warmth-gift", textContent: "give it a pearl" });
+  gift.addEventListener("click", (event) => {
+    event.stopPropagation();   // not a tap on the elf itself
+    const pearl = pearls.filter((candidate) => candidate.state === "hung").sort((one, other) => other.hungAt - one.hungAt)[0];
+    if (!pearl) { gift.textContent = "no pearl left"; return; }
+    pearl.state = "given";
+    Object.assign(elf, { ill: false, chill: 0, coldPace: 1 });
+    gift.replaceWith(Object.assign(document.createElement("span"), { className: "warmth-state", textContent: "a pearl to warm it" }));
+    then();
+  });
+  return gift;
+}
+
 // Warm, it faces us and thanks us its own way, gesture after gesture; just left out, it looks at us, hurt; cold, it shivers.
 function portraitPose(elf, isWarm, now, hurtSince) {
+  if (isWarm && holdsItAgainstYou(elf)) return { pose: "idle", seconds: now, mood: "sulk", facingUs: false };   // warm, but still hurt
   if (isWarm) {
     const gestures = [HELPED_REACTIONS[elf.personality]?.pose, ...(ELF_LOOKS[elf.personality]?.greetings ?? ["wave"])].filter(Boolean);
     const turn = Math.floor((now + elf.phase) / WARMTH.gestureSeconds);
@@ -30,7 +49,8 @@ function portraitPose(elf, isWarm, now, hurtSince) {
 // The midnight choice: the four elves on the card, as many warm as the light allows. A tap on one gives it the warmth or takes it back.
 // Fills the container, keeps the portraits moving while the card is up, and returns who was chosen.
 export function buildWarmthChoice(container) {
-  const elves = coreElves(), places = Math.min(warmPlaces(), elves.length);
+  const elves = coreElves();
+  let places = Math.min(warmPlaces(), elves.length);
   // by default the coldest are warmed first
   const hurtAt = new Map();   // when each one's warmth was taken away
   const warm = new Set([...elves].sort((one, other) => other.chill - one.chill).slice(0, places));
@@ -45,6 +65,7 @@ export function buildWarmthChoice(container) {
     const name = Object.assign(document.createElement("span"), { className: "warmth-name", textContent: nameOf(elf).replace("The ", "") });
     const state = Object.assign(document.createElement("span"), { className: "warmth-state" });
     button.append(canvas, name, state);
+    if (elf.ill) button.append(buildPearlGift(elf, () => { places = Math.min(warmPlaces(), elves.length); while (warm.size > places) warm.delete([...warm].at(-1)); label(); }));
     button.addEventListener("click", () => {
       if (warm.has(elf)) { warm.delete(elf); hurtAt.set(elf, performance.now() / 1000); }
       else if (warm.size < places) warm.add(elf);
@@ -70,8 +91,9 @@ export function buildWarmthChoice(container) {
     if (!container.isConnected || container.closest("[hidden]")) return;
     for (const portrait of portraits) drawElvesOn(portrait.canvas, SIZE.scale * portrait.elf.size, () => {
       ELF.facing = 1;
-      const { pose, seconds, mood } = portraitPose(portrait.elf, warm.has(portrait.elf), time / 1000, hurtAt.get(portrait.elf));
-      drawElf(SIZE.width / 2, SIZE.height * 0.92, pose, seconds, { reaction: portrait.elf.personality, mood, facingUs: true });
+      const { pose, seconds, mood, facingUs = true } = portraitPose(portrait.elf, warm.has(portrait.elf), time / 1000, hurtAt.get(portrait.elf));
+      ELF.facing = facingUs ? 1 : -1;
+      drawElf(SIZE.width / 2, SIZE.height * 0.92, pose, seconds, { reaction: portrait.elf.personality, mood, facingUs });
     });
     requestAnimationFrame(animate);
   };

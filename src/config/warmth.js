@@ -10,5 +10,8 @@ export const WARMTH = {
   portrait: { width: 70, height: 92, scale: 1.45 },
   gestureSeconds: 2.8,    // a warm elf on the card changes gesture this often (its thanks, its hellos)
   hurtSeconds: 1.6,       // an elf whose warmth was taken away looks at you this long before it shivers   // the elves on the midnight card (px)
-  leaveMargin: 120,       // px past the screen's edge where a departing elf has gone
+  leaveMargin: 120,
+  resentAfter: 2,         // nights left out (not forgiven) before an elf holds it against you: back turned to the hand, no thanks
+  coldShoulderWorth: 6,   // each elf left out weighs this much as breaking, in what the crew believes of you
+  letterAfter: 2,         // nights after an elf left, its postcard arrives       // px past the screen's edge where a departing elf has gone
 };

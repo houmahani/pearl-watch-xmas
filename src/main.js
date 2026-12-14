@@ -113,6 +113,7 @@ import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
 import { stepToppling } from "./crew/toppleLadder.js";
+import { isNightPaused } from "./game/pauseNight.js";
 import { stepProjectiles } from "./threats/projectiles/projectiles.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
@@ -152,9 +153,11 @@ renderer.setAnimationLoop(() => {
   answerCatch(clock.elapsedTime);
   stepSnowball(clock.elapsedTime, deltaSeconds);
   stepGame(clock.elapsedTime, deltaSeconds);
-  stepMagpies(clock.elapsedTime);
-  stepToppling(clock.elapsedTime);
-  stepProjectiles(clock.elapsedTime);
+  if (!isNightPaused()) {   // a choice in the middle of the night holds the thieves still
+    stepMagpies(clock.elapsedTime);
+    stepToppling(clock.elapsedTime);
+    stepProjectiles(clock.elapsedTime);
+  }
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);

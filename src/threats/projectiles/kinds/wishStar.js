@@ -2,7 +2,7 @@ import { PROJECTILES } from "../../../config/projectiles.js";
 import { context } from "../../../draw/overlay.js";
 import { view } from "../../../world/view.js";
 import { screenToWorld, worldToCell } from "../../../world/screenMapping.js";
-import { grantWish } from "../../../pearls/grantWish.js";
+import { makeAWish } from "../../../wish/wish.js";
 import { scatterBits } from "../debris.js";
 import { shootingStar } from "./shootingStar.js";
 
@@ -10,7 +10,7 @@ const SETTING = PROJECTILES.wishStar;
 const GOLD = "#FFE7A8";
 const SPARKLES = 50;
 
-// A wishing star: it crosses the sky high above the tree, slowly, never touching it; tapped, it bursts into gold and grants a wish (a pearl back).
+// A wishing star: it crosses the sky high above the tree, slowly, never touching it; tapped, it bursts into gold and grants a wish (wish/wish.js).
 export const wishStar = {
   harmless: true,
   sounds: { launch: "whoosh", hit: null, burst: "wish" },
@@ -23,7 +23,7 @@ export const wishStar = {
   hit: () => {},
   burst: (star, seconds) => {
     scatterBits(star.x, star.y, { count: SPARKLES, speed: 180, colour: GOLD, size: 2 * view.scale, glow: 14, gravity: 40 }, seconds);
-    grantWish(star.x, star.y, seconds);
+    makeAWish(star.x, star.y, seconds);
   },
   draw: (star) => {
     shootingStar.draw(star);

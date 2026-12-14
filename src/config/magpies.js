@@ -26,7 +26,12 @@ export const MAGPIE = {
     fast: { pace: 0.55 },
     big: { taps: 2, size: 1.5 },
     hidden: { faint: 0.16 },
+    decoy: { pace: 2.2, decoy: true },      // hovers long, chattering, and never dives: it is there to draw your tap
+    silent: { quiet: true, pace: 1.15 },    // comes in without a sound, from the other side
   },
+  // the flock's memory of where you guard (magpieMind.js): cunning, the chance a magpie picks the less guarded side; learnAfter taps before they adapt; an elf warns past learnedAbove
+  mind: { cunning: 0.7, learnAfter: 4, learnedAbove: 0.7, keepPerNight: 0.6, pearlBonus: 1.5 },
+  chatterEvery: 0.9,        // seconds between a decoy's calls
   feathers: 10,             // feathers burst when it is shooed
   featherSeconds: 0.9,
 };

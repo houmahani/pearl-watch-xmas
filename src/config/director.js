@@ -16,6 +16,7 @@ export const DIRECTOR = {
     magpieFast: { every: [6, 4, 2.6], max: [1, 1, 2] },
     magpieBig: { every: [9, 6, 4], max: [1, 1, 2] },
     magpieHidden: { every: [6, 4, 2.6], max: [1, 2, 2] },
+    magpieFeint: { every: [8, 6, 4], max: [1, 1, 2] },
     magpieSwarm: { every: [16, 12, 8], max: [1, 1, 1] },
     magpieKing: { every: [14, 10, 7], max: [1, 1, 1] },
     meteorShower: { every: [18, 12, 8], max: [1, 1, 1] },

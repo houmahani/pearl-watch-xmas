@@ -27,11 +27,11 @@ export const NIGHTS = [
     beats: [{ at: 0.45, event: "wishStar" }, { at: 0.85, event: "midnightRush" }],
   },
   {
-    date: 23, title: "All at once", threats: ["magpieSwarm", "icicle", "meteorShower", "storm"], tip: "Everything at once. Hold on.",
+    date: 23, title: "The plan", threats: ["magpieFeint", "icicle", "meteorShower", "storm"], tip: "They plan now: one chatters to catch your eye, another slips in silently.",
     beats: [{ at: 0.25, event: "storm" }, { at: 0.45, event: "meteorShower" }, { at: 0.6, event: "wishStar" }, { at: 0.8, event: "midnightRush" }],
   },
   {
-    date: 24, title: "The magpie king", threats: ["magpieKing", "magpie"], tip: "The magpie king wants the top of the tree. Three taps!",
+    date: 24, title: "The magpie king", threats: ["magpieKing", "magpieSwarm"], tip: "The magpie king wants the top of the tree. Three taps!",
     beats: [{ at: 0.5, event: "wishStar" }, { at: 0.8, event: "midnightRush" }],
   },
 ];

@@ -19,6 +19,8 @@ export const THREATS = {
   magpieSwarm: { start: (seconds, teach) => { for (let count = 0; count < SWARM_SIZE; count++) launchMagpie(seconds, teach, false, null, count % 2 ? "fast" : null); }, underWay: () => Math.floor(magpies.length / SWARM_SIZE) },
   // a meteor shower: shooting stars one after another
   meteorShower: { start: (seconds, teach) => { for (let count = 0; count < METEORS; count++) launchProjectile("shootingStar", seconds + count * METEOR_GAP, teach); }, underWay: flyingOf("shootingStar") },
+  // a feint: one chatters and hovers long on one side, while another slips in silently from the other
+  magpieFeint: { start: (seconds, teach) => { const side = Math.random() < 0.5 ? -1 : 1; launchMagpie(seconds, teach, false, side, "decoy"); launchMagpie(seconds, teach, false, -side, "silent"); }, underWay: () => magpies.filter((magpie) => magpie.variant.decoy).length },
   magpieKing: { start: (seconds) => launchMagpie(seconds, false, true), underWay: () => magpies.filter((magpie) => magpie.king).length },
   villageSnowball: projectileThreat("villageSnowball"),
   shootingStar: projectileThreat("shootingStar"),
