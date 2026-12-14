@@ -28,6 +28,7 @@ import { NIGHT_LIGHT, NIGHT_TREE } from "../config/evening.js";
 import { computeNightTreeLight } from "../evening/nightTreeLight.js";
 import { pickNightDotColour } from "../evening/nightDotColour.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
+import { buildMakerReveal, revealMakers } from "./makerReveal.js";
 
 export const dotSize = uniform(DOTS.size);
 export const dotJitter = uniform(DOTS.jitter);
@@ -137,7 +138,9 @@ const nightHere = computeNightTreeLight(dotCellX, dotCellY);
 const fairyLight = mix(pickNightDotColour(hash(dotCellIndex.add(uint(2718)))), nightHere.colour, NIGHT_TREE.dotsTake);
 const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat).mul(handLight.mul(HOVER.nightFlare).add(1)).mul(starLight.mul(STAR.waveLight).add(1)), dotLitUpHere));   // at night the hand makes them flare
 const dotLitUp = dotNight.w;
-useGlowBlend(dotMaterial, mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp);
+// the patchwork: whose work is where, each elf's grains in its colour
+const patchwork = revealMakers(mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp, buildMakerReveal(dotCell));
+useGlowBlend(dotMaterial, patchwork.colour, patchwork.opacity, dotLitUp);
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;
 sandDots.renderOrder = 1;

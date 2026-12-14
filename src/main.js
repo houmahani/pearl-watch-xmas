@@ -125,6 +125,7 @@ import { renderWithGlow, setGlowSpill } from "./render/glowPass.js";
 import { announceVerdict, stepVerdict } from "./verdict/verdict.js";
 import { belief } from "./visitor/visitorBelief.js";
 import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
+import { stepPatchwork } from "./patchwork/patchwork.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -161,6 +162,7 @@ renderer.setAnimationLoop(() => {
     stepProjectiles(clock.elapsedTime);
     stepBonding(clock.elapsedTime, deltaSeconds);
   }
+  stepPatchwork(clock.elapsedTime, deltaSeconds);
   drawHud();
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
