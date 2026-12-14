@@ -42,8 +42,8 @@ export function stepGame(seconds, deltaSeconds) {
   if (game.phase === "playing") {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
+    stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
     stepDirector(seconds);
-    stepNightBeats(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (game.nightHeld >= nightLength()) endTheNight(seconds);
   } else if (game.phase === "falling") {

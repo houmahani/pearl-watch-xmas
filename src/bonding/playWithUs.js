@@ -16,9 +16,9 @@ export const play = { elf: null, kind: null, until: 0, nextAt: 0, explained: new
 const between = ([low, high]) => low + Math.random() * (high - low);
 
 // Now and then an elf at rest turns to us and starts a little game: peekaboo, juggling, a wave, a dance. Often on the first nights.
-export function stepPlayWithUs(seconds, busy) {
+export function stepPlayWithUs(seconds, quiet) {
   if (play.elf && seconds > play.until) { marvel(play.elf, seconds, { pose: "shrug", duration: 1.2, facingUs: true }); play.elf = null; }   // nobody answered
-  if (play.elf || busy || seconds < play.nextAt || game.phase !== "playing") return;
+  if (play.elf || !quiet || seconds < play.nextAt || game.phase !== "playing") return;
   play.nextAt = seconds + between(currentNight().bonding ? PLAY.everyBonding : PLAY.everyLater);
   const free = crew.filter((elf) => !elf.helper && !elf.ill && canPlay(elf, seconds));
   const elf = free[Math.floor(Math.random() * free.length)];

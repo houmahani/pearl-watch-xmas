@@ -6,6 +6,7 @@ import { THREATS } from "../threats/threats.js";
 import { launchProjectile } from "../threats/projectiles/projectiles.js";
 import { playSound } from "../sound/sounds.js";
 import { roomForMagpies } from "./director.js";
+import { isQuiet } from "./oneAtATime.js";
 import { startSnowballFight } from "../bonding/snowballFight.js";
 import { offerCocoa } from "../bonding/cocoa.js";
 import { meetTheCrew } from "../bonding/meetTheCrew.js";
@@ -15,12 +16,12 @@ const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [
 // What each beat does when its moment comes.
 const EVENTS = {
   helloTip: () => showTip("Psst… rest your hand on an elf to say hello. Wiggle it to tickle."),
-  meetTheCrew: (seconds) => meetTheCrew(seconds),
+  meetTheCrew: (seconds) => isQuiet(seconds) && (meetTheCrew(seconds), true),
   tickleTip: () => showTip("They're ticklish. Wiggle your hand over one… but not too long."),
-  snowballFight: (seconds) => startSnowballFight(seconds),
-  cocoa: (seconds) => offerCocoa(seconds),
+  snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,
+  cocoa: (seconds) => isQuiet(seconds) && (offerCocoa(seconds), true),
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
-  wishStar: (seconds) => { showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
+  wishStar: (seconds) => { if (!isQuiet(seconds)) return false; showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
   // the last stretch: the thieves all come at once, the clock ticks
   midnightRush: (seconds) => {
     showTip("Midnight is near: they all come at once!");
@@ -29,6 +30,9 @@ const EVENTS = {
     state.rushLaunches = BEATS.rushWaves.map((delay) => ({ at: seconds + delay, kind }));
   },
 };
+
+// a moment of tonight is due but waiting for the quiet: the director holds back so it gets its turn
+export const beatWaiting = () => (currentNight().beats ?? []).some((beat, index) => game.nightHeld / nightLength() >= beat.at && !state.fired.has(index));
 
 export function resetNightBeats() { Object.assign(state, { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] }); game.rush = false; }
 

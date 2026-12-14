@@ -2,8 +2,8 @@ import { DIRECTOR } from "../config/director.js";
 import { THREATS } from "../threats/threats.js";
 import { currentNight, run } from "./chapter.js";
 import { magpies } from "../threats/magpie/magpies.js";
-import { isFighting } from "../bonding/snowballFight.js";
-import { bondingBusy } from "../bonding/bonding.js";
+import { isQuiet, momentOn } from "./oneAtATime.js";
+import { beatWaiting } from "./nightBeats.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 import { showTip } from "./tip.js";
@@ -38,7 +38,8 @@ export function stepDirector(seconds) {
     if (THREATS[first]) { THREATS[first].start(seconds, true); state.calmUntil = seconds + DIRECTOR.teachCalm; }
     return;
   }
-  if (seconds < state.calmUntil || isFighting() || (currentNight().bonding && bondingBusy(seconds))) return;   // nobody steals during a snowball fight, nor during time with the elves on a bonding night
+  if (seconds < state.calmUntil || momentOn(seconds) || beatWaiting()) return;   // nobody steals during time with the elves
+  if (currentNight().bonding && !isQuiet(seconds)) return;   // a bonding night: one thing at a time
   // one breather each time the tree dips low (and again only once it has recovered)
   if (health.value < DIRECTOR.breatherBelow && !state.breathed) { state.breathed = true; state.calmUntil = seconds + DIRECTOR.breatherSeconds; return; }
   if (health.value > DIRECTOR.breatherBelow + 0.05) state.breathed = false;

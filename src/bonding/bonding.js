@@ -3,7 +3,7 @@ import { answerCocoa, cocoa, cocoaAt, drawCocoa, stepCocoa } from "./cocoa.js";
 import { catchDroppedPearl, droppedPearlAt, stepClumsyDrop } from "./clumsyDrop.js";
 import { dozerAt, wakeTheDozer } from "./dozing.js";
 import { answerPlay, playingElfAt, resetPlay, stepPlayWithUs } from "./playWithUs.js";
-import { meeting } from "./meetTheCrew.js";
+import { isQuiet, stepOneAtATime, resetOneAtATime } from "../game/oneAtATime.js";
 
 // Time with the elves, all together: what a tap can reach, what it does, each frame's step and drawing.
 export function bondingAt(x, y) {
@@ -25,10 +25,9 @@ export function stepBonding(seconds, deltaSeconds) {
   stepSnowballFight(seconds);
   stepCocoa(seconds);
   stepClumsyDrop(deltaSeconds);
-  stepPlayWithUs(seconds, bondingBusy(seconds));
+  stepOneAtATime(seconds);
+  stepPlayWithUs(seconds, isQuiet(seconds));
 }
-// a moment with the elves is on: no new magpie meanwhile on a bonding night, no little game on top
-export const bondingBusy = (seconds) => fight.on || cocoa.state !== "none" || seconds < meeting.until;
 export function drawBonding(seconds) {
   drawCocoa(seconds);
   drawOurSnowball(seconds);
@@ -38,4 +37,5 @@ export function resetBonding() {
   fight.ball = null;
   cocoa.state = "none";
   resetPlay();
+  resetOneAtATime();
 }
