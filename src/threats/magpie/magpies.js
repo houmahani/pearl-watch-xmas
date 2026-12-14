@@ -14,6 +14,11 @@ import { screenToCell } from "../../input/drag.js";
 import { GRID } from "../../config/grid.js";
 import { initialTree } from "../../sand/grid.js";
 import { bounceOffBubble, isShielded } from "../../wish/bubble.js";
+import { say } from "../../speech/speech.js";
+import { coreElves } from "../../warmth/warmth.js";
+import { marvel } from "../../wonder/marvel.js";
+
+const LOSS_WORDS = ["Brr… that was our light.", "Oh no… colder tonight.", "Our light!"];
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
 import { chooseSide, noteShoo } from "./magpieMind.js";
@@ -117,9 +122,18 @@ function bounceAway(magpie, seconds) {
   Object.assign(magpie, { shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
 }
 
+// a pearl gone is light gone: one of the four on the ground shivers and says so
+function feelTheLoss(seconds) {
+  const onTheGround = coreElves().filter((elf) => elf.climb <= 0 && !elf.ill);
+  const elf = onTheGround[Math.floor(Math.random() * onTheGround.length)];
+  if (!elf) return;
+  marvel(elf, seconds, { pose: "shiver", duration: 2, facingUs: true });
+  say(elf, LOSS_WORDS[Math.floor(Math.random() * LOSS_WORDS.length)]);
+}
+
 // it got away: the pearl is lost for good, and the streak of saves with it
 function finishFlight(magpie, seconds) {
-  if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); }
+  if (magpie.carrying) { Object.assign(magpie.carrying, { state: "lost", lostAt: seconds }); countTonight("pearlStolen"); feelTheLoss(seconds); }
   if (magpie.carryingStar) { star.state = "waiting"; countTonight("starStolen"); }
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   if (magpie.shooedAt === null && !magpie.variant.decoy) loseStreak();   // a decoy leaving was never a theft

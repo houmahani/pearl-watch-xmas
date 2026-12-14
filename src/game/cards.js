@@ -5,6 +5,7 @@ import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
 import { buildPhoto, photoTonight } from "../bonding/photo.js";
+import { buildMeetTheFour } from "../warmth/meetTheFour.js";
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
@@ -61,16 +62,13 @@ function buildChoices(choices) {
 // A card that asks: one of a few ways out (a wish, a deal).
 export const showChoiceCard = (content) => showCard(content);
 
-// Before the run: the whole game in one line.
+// Before the run: what is at stake, the four, and what to do.
 export function showOpeningCard(then) {
   showCard({
     kicker: `${NIGHTS[0].date} to 24 December`,
-    title: "Help the elves dress their tree",
-    rules: [
-      "Tap the magpies before they steal the pearls.",
-      "The pearls' light keeps the elves warm at night: lose them and someone stays out in the cold.",
-      "Help them, or break the tree. They'll remember.",
-    ],
+    title: "Keep the elves warm",
+    line: "Every pearl you save is light for one of them at night. Tap the magpies before they steal them.",
+    extra: buildMeetTheFour,
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },
   }, then);
