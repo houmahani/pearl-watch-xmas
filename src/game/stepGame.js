@@ -14,7 +14,7 @@ import { clearTally, tally } from "./nightTally.js";
 import { NIGHTS } from "../data/chapters.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
 import { resetProjectiles } from "../threats/projectiles/projectiles.js";
-import { isLastNight, run } from "./chapter.js";
+import { isLastNight, run, nightLength } from "./chapter.js";
 import { resetRun } from "./resetRun.js";
 import { stepDirector } from "./director.js";
 import { forgetCheckpoint, restoreCheckpoint, saveCheckpoint } from "./checkpoint.js";
@@ -38,14 +38,14 @@ export function stepGame(seconds, deltaSeconds) {
   if (game.phase === "try") return;
   evening.paused = game.phase !== "playing";
   const startOfNight = run.nightIndex === 0 ? GAME.firstDusk : GAME.dusk;
-  evening.speed = EVENING.seconds * (1 - startOfNight) / GAME.nightSeconds;   // dusk to midnight in one night
+  evening.speed = EVENING.seconds * (1 - startOfNight) / nightLength();   // dusk to midnight in one night
   if (game.phase === "playing") {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
     stepDirector(seconds);
     stepNightBeats(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
-    else if (game.nightHeld >= GAME.nightSeconds) endTheNight(seconds);
+    else if (game.nightHeld >= nightLength()) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
     if (seconds - game.fellAt >= GAME.collapseSeconds) {

@@ -10,7 +10,7 @@ export function letterTonight() {
   const letter = document.createElement("div");
   letter.className = "card-letter";
   letter.append(
-    Object.assign(document.createElement("p"), { className: "letter-from", textContent: `A stamp from ${nameOf(writer).toLowerCase()}:` }),
+    Object.assign(document.createElement("p"), { className: "letter-from", textContent: `A stamp from ${nameOf(writer)}:` }),
     Object.assign(document.createElement("p"), { className: "letter-words", textContent: `“${LETTERS[writer.personality] ?? LETTERS.eager}”` }),
   );
   return letter;

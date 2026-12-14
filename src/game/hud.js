@@ -1,5 +1,5 @@
 import { GAME } from "../config/game.js";
-import { currentNight, run } from "./chapter.js";
+import { currentNight, run, nightLength } from "./chapter.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 import { pearls, pearlScore } from "../pearls/pearls.js";
@@ -22,7 +22,7 @@ function drawPearlRow() {
 export function drawHud() {
   hud.hidden = game.phase === "card" || game.phase === "try";   // stays up while the night is paused for a choice
   setText(night, "night", `${currentNight().date} December`);
-  const left = Math.max(0, Math.ceil(GAME.nightSeconds - game.nightHeld));
+  const left = Math.max(0, Math.ceil(nightLength() - game.nightHeld));
   setText(time, "time", `${left}s to midnight`);
   const score = pearlScore();
   setText(count, "count", `${score.kept}/${score.brought}`);

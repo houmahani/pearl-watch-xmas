@@ -18,6 +18,12 @@ function along(values, pressure, grows) {
 // harder every night, and through each night; a streak of saves pushes too
 export const pressureNow = () => Math.max(0, (currentNight().calm ? DIRECTOR.calmNight : run.nightIndex) * DIRECTOR.perNight + run.nudge) + game.nightHeld / DIRECTOR.rampSeconds + game.combo * DIRECTOR.streakPush;
 
+// room tonight for this kind's magpies on top of those already in the air
+export function roomForMagpies(kind) {
+  const cap = DIRECTOR.magpiesAtOnce[run.nightIndex] ?? DIRECTOR.magpiesAtOnce.at(-1);
+  return magpies.length + (DIRECTOR.magpiesPerStart[kind] ?? 1) <= cap;
+}
+
 export function resetDirector() { Object.assign(state, { taughtNight: -1, calmUntil: 0, nextAt: {}, breathed: false }); }
 
 // Teaches tonight's new threat alone, then sends every known threat as often as the pressure asks, never more at once than it allows; a breather when the tree is low.
@@ -36,14 +42,14 @@ export function stepDirector(seconds) {
   if (health.value < DIRECTOR.breatherBelow && !state.breathed) { state.breathed = true; state.calmUntil = seconds + DIRECTOR.breatherSeconds; return; }
   if (health.value > DIRECTOR.breatherBelow + 0.05) state.breathed = false;
   const pressure = pressureNow();
-  const cap = DIRECTOR.magpiesAtOnce[run.nightIndex] ?? DIRECTOR.magpiesAtOnce.at(-1);
   for (const kind of currentNight().threats) {   // only tonight's own tricks, never the whole past at once
     const threat = THREATS[kind], pace = DIRECTOR.kinds[kind];
     if (!threat || !pace) continue;
-    state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * Math.random();
+    const slower = currentNight().bonding ? DIRECTOR.bondingSlowdown : 1;
+    state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * slower * Math.random();
     if (seconds < state.nextAt[kind] || threat.underWay(seconds) >= Math.round(along(pace.max, pressure, true))) continue;
-    if (kind.startsWith("magpie") && magpies.length + (DIRECTOR.magpiesPerStart[kind] ?? 1) > cap) continue;   // never more magpies than tonight allows
+    if (kind.startsWith("magpie") && !roomForMagpies(kind)) continue;   // never more magpies than tonight allows
     threat.start(seconds, false);
-    state.nextAt[kind] = seconds + along(pace.every, pressure, false) * (0.6 + Math.random() * 0.8);
+    state.nextAt[kind] = seconds + along(pace.every, pressure, false) * slower * (0.6 + Math.random() * 0.8);
   }
 }

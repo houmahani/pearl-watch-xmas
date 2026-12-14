@@ -1,19 +1,22 @@
-import { GAME } from "../config/game.js";
 import { BEATS } from "../config/beats.js";
-import { currentNight, run } from "./chapter.js";
+import { currentNight, run, nightLength } from "./chapter.js";
 import { game } from "./gameState.js";
 import { showTip } from "./tip.js";
 import { THREATS } from "../threats/threats.js";
 import { launchProjectile } from "../threats/projectiles/projectiles.js";
 import { playSound } from "../sound/sounds.js";
+import { roomForMagpies } from "./director.js";
 import { startSnowballFight } from "../bonding/snowballFight.js";
 import { offerCocoa } from "../bonding/cocoa.js";
+import { meetTheCrew } from "../bonding/meetTheCrew.js";
 
 const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] };
 
 // What each beat does when its moment comes.
 const EVENTS = {
   helloTip: () => showTip("Psst… rest your hand on an elf to say hello. Wiggle it to tickle."),
+  meetTheCrew: (seconds) => meetTheCrew(seconds),
+  tickleTip: () => showTip("They're ticklish. Wiggle your hand over one… but not too long."),
   snowballFight: (seconds) => startSnowballFight(seconds),
   cocoa: (seconds) => offerCocoa(seconds),
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
@@ -32,7 +35,7 @@ export function resetNightBeats() { Object.assign(state, { night: -1, fired: new
 // Each beat of tonight, once, when the night reaches it; in the rush, the waves of thieves and a tick every second to midnight.
 export function stepNightBeats(seconds) {
   if (state.night !== run.nightIndex) resetNightBeats(), state.night = run.nightIndex;
-  const share = game.nightHeld / GAME.nightSeconds;
+  const share = game.nightHeld / nightLength();
   (currentNight().beats ?? []).forEach((beat, index) => {
     if (share < beat.at || state.fired.has(index)) return;
     state.fired.add(index);
@@ -40,11 +43,11 @@ export function stepNightBeats(seconds) {
     if (EVENTS[beat.event]) { if (EVENTS[beat.event](seconds) === false) state.fired.delete(index); }   // not possible yet: tried again next frame
     else THREATS[beat.event]?.start(seconds, false);   // a threat at its moment
   });
-  for (const launch of state.rushLaunches.filter((wave) => seconds >= wave.at)) {
+  for (const launch of state.rushLaunches.filter((wave) => seconds >= wave.at && roomForMagpies(wave.kind))) {
     THREATS[launch.kind].start(seconds, false);
     state.rushLaunches.splice(state.rushLaunches.indexOf(launch), 1);
   }
   if (!game.rush) return;
-  const left = Math.ceil(GAME.nightSeconds - game.nightHeld);
+  const left = Math.ceil(nightLength() - game.nightHeld);
   if (left < state.lastTick) { state.lastTick = left; playSound("tick", left <= BEATS.lastTicks); }
 }

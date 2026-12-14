@@ -10,7 +10,8 @@ import { run } from "../game/chapter.js";
 // The four of the crew still here (the helpers have no say), and those who went home.
 export const departed = [];
 export const coreElves = () => crew.filter((elf) => !elf.helper).sort((one, other) => one.index - other.index);
-export const nameOf = (elf) => CHARACTERS[elf.index % CHARACTERS.length].title;
+export const nameOf = (elf) => CHARACTERS[elf.index % CHARACTERS.length].name;
+export const traitOf = (elf) => CHARACTERS[elf.index % CHARACTERS.length].title.toLowerCase();
 
 // How many elves tonight's light keeps warm: one per share of the pearls brought, counting every pearl not stolen.
 export function warmPlaces() {

@@ -2,7 +2,7 @@ import { WARMTH } from "../config/warmth.js";
 import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
 import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
-import { coreElves, departed, nameOf, warmPlaces } from "./warmth.js";
+import { coreElves, departed, nameOf, traitOf, warmPlaces } from "./warmth.js";
 import { holdsItAgainstYou } from "./coldElf.js";
 import { pearls } from "../pearls/pearls.js";
 import { run } from "../game/chapter.js";
@@ -65,7 +65,7 @@ export function buildWarmthChoice(container) {
     const button = document.createElement("button");
     button.className = "warmth-elf";
     const canvas = createElfCanvas(SIZE.width, SIZE.height);
-    const name = Object.assign(document.createElement("span"), { className: "warmth-name", textContent: nameOf(elf).replace("The ", "") });
+    const name = Object.assign(document.createElement("span"), { className: "warmth-name", textContent: nameOf(elf), title: traitOf(elf) });
     const state = Object.assign(document.createElement("span"), { className: "warmth-state" });
     button.append(canvas, name, state);
     if (elf.ill) button.append(buildPearlGift(elf, () => { places = Math.min(warmPlaces(), elves.length); while (free() > places) warm.delete([...warm].filter((one) => !one.cocoa).at(-1)); label(); }));
@@ -78,7 +78,7 @@ export function buildWarmthChoice(container) {
     row.append(button);
     return { elf, button, canvas, state };
   });
-  for (const gone of departed) row.append(Object.assign(document.createElement("span"), { className: "warmth-gone", textContent: `${nameOf(gone).replace("The ", "")} went home` }));
+  for (const gone of departed) row.append(Object.assign(document.createElement("span"), { className: "warmth-gone", textContent: `${nameOf(gone)} went home` }));
   const label = () => {
     const cold = elves.length - warm.size;
     const needing = elves.length - cocoaWarm.length;

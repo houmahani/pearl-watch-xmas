@@ -3,7 +3,7 @@ import { isBlowing, startGust } from "../weather/gust.js";
 import { magpies, launchMagpie } from "./magpie/magpies.js";
 import { launchProjectile, projectiles } from "./projectiles/projectiles.js";
 
-const SWARM_SIZE = 3, METEORS = 3, METEOR_GAP = 0.7;   // a swarm's magpies; a shower's stars and seconds between two
+const SWARM_SIZE = 2, METEORS = 3, METEOR_GAP = 0.7;   // a swarm's magpies; a shower's stars and seconds between two
 const flyingOf = (kindName) => () => projectiles.filter((projectile) => projectile.kindName === kindName).length;
 const projectileThreat = (kindName) => ({ start: (seconds, teach) => launchProjectile(kindName, seconds, teach), underWay: flyingOf(kindName) });
 

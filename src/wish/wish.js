@@ -7,7 +7,7 @@ import { pauseNight, resumeNight } from "../game/pauseNight.js";
 import { showTip } from "../game/tip.js";
 import { WARMTH } from "../config/warmth.js";
 
-const shortName = (elf) => nameOf(elf).replace("The ", "the ");
+const shortName = nameOf;
 
 // What a wish can do right now: a stolen pearl back, a sick elf well, an elf who left home again. Only the ones that mean something tonight.
 function wishesNow(fromX, fromY, seconds) {
