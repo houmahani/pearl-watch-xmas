@@ -6,11 +6,16 @@ import { showTip } from "./tip.js";
 import { THREATS } from "../threats/threats.js";
 import { launchProjectile } from "../threats/projectiles/projectiles.js";
 import { playSound } from "../sound/sounds.js";
+import { startSnowballFight } from "../bonding/snowballFight.js";
+import { offerCocoa } from "../bonding/cocoa.js";
 
 const state = { night: -1, fired: new Set(), lastTick: Infinity, rushLaunches: [] };
 
 // What each beat does when its moment comes.
 const EVENTS = {
+  helloTip: () => showTip("Psst… rest your hand on an elf to say hello. Wiggle it to tickle."),
+  snowballFight: (seconds) => startSnowballFight(seconds),
+  cocoa: (seconds) => offerCocoa(seconds),
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
   wishStar: (seconds) => { showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
   // the last stretch: the thieves all come at once, the clock ticks
@@ -31,8 +36,8 @@ export function stepNightBeats(seconds) {
   (currentNight().beats ?? []).forEach((beat, index) => {
     if (share < beat.at || state.fired.has(index)) return;
     state.fired.add(index);
-    if (beat.tip) showTip(beat.tip);
-    if (EVENTS[beat.event]) EVENTS[beat.event](seconds);
+    if (beat.tip && !EVENTS[beat.event]) showTip(beat.tip);
+    if (EVENTS[beat.event]) { if (EVENTS[beat.event](seconds) === false) state.fired.delete(index); }   // not possible yet: tried again next frame
     else THREATS[beat.event]?.start(seconds, false);   // a threat at its moment
   });
   for (const launch of state.rushLaunches.filter((wave) => seconds >= wave.at)) {

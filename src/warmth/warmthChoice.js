@@ -12,6 +12,7 @@ import { HELPED_REACTIONS } from "../config/wonder.js";
 const SIZE = WARMTH.portrait;
 // what tonight will do to it
 function stateOf(elf, warm) {
+  if (elf.cocoa) return "warm: its cocoa";
   if (warm && holdsItAgainstYou(elf)) return "warm, still hurt";
   if (warm) return elf.chill > 0 ? "warm: gets better" : "warm";
   if (elf.chill + 1 >= WARMTH.leaveAfter) return "will leave";
@@ -53,7 +54,9 @@ export function buildWarmthChoice(container) {
   let places = Math.min(warmPlaces(), elves.length);
   // by default the coldest are warmed first
   const hurtAt = new Map();   // when each one's warmth was taken away
-  const warm = new Set([...elves].sort((one, other) => other.chill - one.chill).slice(0, places));
+  const cocoaWarm = elves.filter((elf) => elf.cocoa);   // warm anyway: they had their cocoa
+  const warm = new Set([...cocoaWarm, ...elves.filter((elf) => !elf.cocoa).sort((one, other) => other.chill - one.chill).slice(0, places)]);
+  const free = () => warm.size - cocoaWarm.length;   // the light's places in use
   const heading = document.createElement("p");
   heading.className = "warmth-heading";
   const row = document.createElement("div");
@@ -65,10 +68,11 @@ export function buildWarmthChoice(container) {
     const name = Object.assign(document.createElement("span"), { className: "warmth-name", textContent: nameOf(elf).replace("The ", "") });
     const state = Object.assign(document.createElement("span"), { className: "warmth-state" });
     button.append(canvas, name, state);
-    if (elf.ill) button.append(buildPearlGift(elf, () => { places = Math.min(warmPlaces(), elves.length); while (warm.size > places) warm.delete([...warm].at(-1)); label(); }));
+    if (elf.ill) button.append(buildPearlGift(elf, () => { places = Math.min(warmPlaces(), elves.length); while (free() > places) warm.delete([...warm].filter((one) => !one.cocoa).at(-1)); label(); }));
     button.addEventListener("click", () => {
+      if (elf.cocoa) return;
       if (warm.has(elf)) { warm.delete(elf); hurtAt.set(elf, performance.now() / 1000); }
-      else if (warm.size < places) warm.add(elf);
+      else if (free() < places) warm.add(elf);
       label();
     });
     row.append(button);
@@ -77,7 +81,8 @@ export function buildWarmthChoice(container) {
   for (const gone of departed) row.append(Object.assign(document.createElement("span"), { className: "warmth-gone", textContent: `${nameOf(gone).replace("The ", "")} went home` }));
   const label = () => {
     const cold = elves.length - warm.size;
-    heading.textContent = cold === 0 ? "Enough light to keep everyone warm tonight." : `Light for ${places} of ${elves.length}. Who stays out in the cold?`;
+    const needing = elves.length - cocoaWarm.length;
+    heading.textContent = cold === 0 ? "Enough light to keep everyone warm tonight." : `Light for ${places} of ${needing}. Who stays out in the cold?`;
     for (const portrait of portraits) {
       const isWarm = warm.has(portrait.elf);
       portrait.button.classList.toggle("warm", isWarm);

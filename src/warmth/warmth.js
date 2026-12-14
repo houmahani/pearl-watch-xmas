@@ -24,7 +24,8 @@ export function warmPlaces() {
 export function spendTheNight(warmOnes) {
   const news = [];
   for (const elf of coreElves()) {
-    if (warmOnes.has(elf)) {
+    if (warmOnes.has(elf) || elf.cocoa) {
+      elf.cocoa = false;
       Object.assign(elf, { chill: 0, ill: false, coldPace: 1, leftOut: Math.max(0, elf.leftOut - 1) });   // slowly forgiven
       continue;
     }

@@ -19,6 +19,7 @@ import { restartNights } from "./chapter.js";
 import { bringEveryoneBack } from "../warmth/warmth.js";
 import { resetToppling } from "../crew/toppleLadder.js";
 import { resetMind } from "../threats/magpie/magpieMind.js";
+import { resetBonding } from "../bonding/bonding.js";
 
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
@@ -41,5 +42,6 @@ export function resetRun() {
   resetProjectiles();
   resetToppling();
   resetMind();
+  resetBonding();
   clearTally();
 }

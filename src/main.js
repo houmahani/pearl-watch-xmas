@@ -114,6 +114,7 @@ import { drawHud } from "./game/hud.js";
 import { stepMagpies } from "./threats/magpie/magpies.js";
 import { stepToppling } from "./crew/toppleLadder.js";
 import { isNightPaused } from "./game/pauseNight.js";
+import { stepBonding } from "./bonding/bonding.js";
 import { stepProjectiles } from "./threats/projectiles/projectiles.js";
 import { drawSnow } from "./weather/drawSnow.js";
 import { grieveIfDevastated } from "./crew/grieve.js";
@@ -157,6 +158,7 @@ renderer.setAnimationLoop(() => {
     stepMagpies(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
+    stepBonding(clock.elapsedTime, deltaSeconds);
   }
   drawHud();
   answerTaps(clock.elapsedTime);

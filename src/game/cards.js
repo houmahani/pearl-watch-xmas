@@ -4,6 +4,7 @@ import { game } from "./gameState.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
+import { buildPhoto, photoTonight } from "../bonding/photo.js";
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
@@ -80,11 +81,12 @@ const RECAP_LINES = [
   ["magpiePecked", "pecks at the tree", "peck at the tree"],
   ["flockTurned", "flocks turned away", "flock turned away"],
 ];
-// the midnight card's heart: a letter from one who left, if one comes tonight, then who sleeps warm
+// the midnight card's heart: the photo (the first night, and the night after one leaves), a letter from one who left, then who sleeps warm
 function buildMidnight(container) {
   const chosen = buildWarmthChoice(container);
   const letter = letterTonight();
   if (letter) container.prepend(letter);
+  if (photoTonight()) container.prepend(buildPhoto());
   return chosen;
 }
 

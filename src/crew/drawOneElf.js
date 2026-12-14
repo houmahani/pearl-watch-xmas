@@ -22,6 +22,7 @@ import { star } from "../star/star.js";
 import { griefPose } from "./grieve.js";
 import { drawVisitorMood } from "./drawVisitorMood.js";
 import { coldPose } from "../warmth/coldElf.js";
+import { dozerMood } from "../bonding/dozing.js";
 
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
@@ -112,9 +113,12 @@ export function drawOneElf(elf, seconds) {
   } else if (elf.task === "perched") {
     drawLeaningLadder(perchScreen.x, ground, ELF.scale, 1, perchLadderHeight);
     ELF.facing = 1;
-    drawElf(perchScreen.x + 6, perchScreen.y, "dangle", elfSeconds, react);
+    const handNear = pointer.screen && Math.hypot(pointer.screen.x - perchScreen.x, pointer.screen.y - perchScreen.y) < 120;
+    const mood = dozerMood(elf, seconds, handNear);   // grumbling just woken, or pretending to be awake
+    const startle = Math.max(0, 1 - (seconds - (elf.wokenAt ?? -Infinity)) * 2);
+    drawElf(perchScreen.x + 6, perchScreen.y, "dangle", elfSeconds, { ...react, mood: mood ?? react.mood, surprise: Math.max(react.surprise ?? 0, startle) });
     const scale = ELF.scale;
-    drawSleepBubbles(elf, seconds, perchScreen.x + 6 + ELF.facing * 6 * scale, perchScreen.y - (ELF.bodyHeight + ELF.headRadius * 2 - ELF.legLength) * scale);
+    if (!mood) drawSleepBubbles(elf, seconds, perchScreen.x + 6 + ELF.facing * 6 * scale, perchScreen.y - (ELF.bodyHeight + ELF.headRadius * 2 - ELF.legLength) * scale);
   } else if (elf.task === "climbPerch") {
     drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: perchLadderHeight, prop: "ladder", ...react });
   } else if (elf.task === "toPerch") {

@@ -29,8 +29,13 @@ export function stepSnowball(seconds, deltaSeconds) {
   const elf = throwers[Math.floor(Math.random() * throwers.length)];
   if (!elf) return;
   snowball.readyAt = seconds + BALL.cooldown;
+  throwAtTheGlass(elf, seconds, pointer.screen);
+}
+
+// An elf turns to us and throws a snowball at the glass (at the target, or somewhere in the middle).
+export function throwAtTheGlass(elf, seconds, target = null) {
   const scale = elfScale(elf);
-  const target = pointer.screen ?? { x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * (0.3 + Math.random() * 0.3) };
-  snowball.flying = { by: elf, start: seconds + RELEASE, fromX: elf.x, fromY: elf.y - (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale, toX: target.x, toY: target.y };
+  const at = target ?? { x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * (0.3 + Math.random() * 0.3) };
+  snowball.flying = { by: elf, start: seconds + RELEASE, fromX: elf.x, fromY: elf.y - (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale, toX: at.x, toY: at.y };
   marvel(elf, seconds, { pose: "tossUp", duration: RELEASE + BALL.flySeconds, facingUs: true, scene: { release: RELEASE } });
 }

@@ -13,8 +13,10 @@ import { burstFeathers } from "../threats/magpie/drawMagpie.js";
 import { cheerTheSave } from "../game/cheerTheSave.js";
 import { countTonight } from "../game/nightTally.js";
 import { burstProjectile, projectileAt } from "../threats/projectiles/projectiles.js";
+import { answerBonding, bondingAt } from "../bonding/bonding.js";
 
-const BASKET_REACH = 2;   // × catchRadius round the basket
+const BASKET_REACH = 2;
+const BONDING_KINDS = new Set(["throwBack", "dropped", "cocoa", "giveCocoa", "dozer"]);   // time with the elves (bonding/)   // × catchRadius round the basket
 
 // What the visitor's hand can take here: a magpie to shoo, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
@@ -22,6 +24,8 @@ export function catchableAt(x, y) {
   if (magpie) return { kind: "magpie", magpie };
   const flying = projectileAt(x, y);
   if (flying) return { kind: "projectile", flying };
+  const bonding = bondingAt(x, y);
+  if (bonding) return bonding;
   if (offeredStarAt(x, y)) return { kind: "star" };
   const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius;
   const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen") && near(pearl));
@@ -45,6 +49,7 @@ export function answerCatch(seconds) {
     return;
   }
   if (found.kind === "projectile") { burstProjectile(found.flying, seconds); cheerTheSave(found.flying.x, seconds); return; }
+  if (BONDING_KINDS.has(found.kind)) { answerBonding(found, seconds); return; }
   let thanker = null;
   if (found.kind === "star") thanker = takeOfferedStar(seconds);
   else {
