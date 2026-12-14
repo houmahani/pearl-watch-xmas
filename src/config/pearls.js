@@ -6,7 +6,8 @@ export const PEARLS = {
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
   radius: 3,
   basketShare: 0.18,
-  workers: 2,
+  workers: 3,
+  remakeSeconds: 6,   // a pearl a thief took: the elves have made another one in the basket after this long
   hangSeconds: 0.9,
   spotSpread: 0.78,
   margin: [0.14, 0.1],
@@ -21,6 +22,7 @@ export const PEARLS = {
 
 // The star: waiting as a faint outline at the tip from the start; carried up once every pearl hangs and the evening has reached nightFrom.
 export const STAR = {
+  onlyAtTheEnd: true,   // in the game the star goes up only when Christmas Eve is held (game/stepGame.js)
   nightFrom: 0.7,           // share of the evening
   radius: 9,                // elf units
   outline: 0.35,            // opacity of the waiting outline

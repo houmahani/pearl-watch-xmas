@@ -18,7 +18,7 @@ if (import.meta.env.DEV) window.star = star;   // debug
 export function checkForStar(seconds) {
   starWave.value = seconds - star.placedAt;
   stepStarFlight(seconds);
-  if (star.state !== "waiting" || finale.elf || !allPearlsHung() || evening.progress < STAR.nightFrom || hasWork()) return;
+  if (STAR.onlyAtTheEnd || star.state !== "waiting" || finale.elf || !allPearlsHung() || evening.progress < STAR.nightFrom || hasWork()) return;
   const tipScreen = cellToScreen(topTipCell.x, topTipCell.y);
   const candidates = crew.filter((elf) => !elf.helper && elf.task === "rest" && seconds >= elf.frozenUntil);
   if (!candidates.length) return;

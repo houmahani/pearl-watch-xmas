@@ -7,9 +7,11 @@ import { pearls } from "../../pearls/pearls.js";
 import { initialTree } from "../../sand/grid.js";
 
 // The magpie's choice, as an agent: among the hung pearls nobody else is after, the one furthest from the visitor's hand and from the elves.
-// No pearl to take: a spot on the tree to tear at.
+// Or, now and then (always with no pearl to take), a spot on the tree to tear at, away from the hand.
 export function choosePearl() {
   const hung = pearls.filter((pearl) => pearl.state === "hung" && !pearl.eyedBy);
+  // fewer pearls hanging, more often it tears at the tree instead
+  if (Math.random() < MAGPIE.peckChance + (1 - MAGPIE.peckChance) / (1 + hung.length)) return { pearl: null, cell: randomTreeCell() };
   let best = null, bestScore = -Infinity;
   for (const pearl of hung) {
     const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
@@ -22,10 +24,16 @@ export function choosePearl() {
   return { pearl: null, cell: randomTreeCell() };
 }
 
+const CELL_TRIES = 12;   // spots tried: it keeps the one furthest from the hand
 function randomTreeCell() {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const x = Math.floor(Math.random() * GRID.width), y = Math.floor(Math.random() * GRID.height * 0.85);
-    if (initialTree.homeMask[y * GRID.width + x] === 1) return { x, y };
+  let best = { x: GRID.width / 2, y: GRID.height / 2 }, bestDistance = -1;
+  for (let attempt = 0, found = 0; attempt < 200 && found < CELL_TRIES; attempt++) {
+    const x = Math.floor(Math.random() * GRID.width), y = Math.floor(Math.random() * GRID.height * 0.9);
+    if (initialTree.homeMask[y * GRID.width + x] !== 1) continue;
+    found++;
+    const screen = cellToScreen(x, y);
+    const distance = pointer.screen ? Math.hypot(screen.x - pointer.screen.x, screen.y - pointer.screen.y) + Math.random() * 150 : Math.random();
+    if (distance > bestDistance) { bestDistance = distance; best = { x, y }; }
   }
-  return { x: GRID.width / 2, y: GRID.height / 2 };
+  return best;
 }

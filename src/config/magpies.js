@@ -7,7 +7,10 @@ export const MAGPIE = {
   teachSlower: 2,           // × every stage's time the first time
   quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
   minShare: 0.45,
-  lookout: [130, 90],       // px from its pearl where it hovers: across, up
+  lookoutAngle: [0.25, 1.4],    // radians from straight above its target, towards the side it came from, where it hovers (random between)
+  lookoutDistance: [80, 170],   // px from its target
+  fromTopChance: 0.3,           // the chance it drops in from the top rather than a side
+  peckChance: 0.3,              // the chance it goes for the tree itself rather than a pearl (more when few pearls hang)
   size: 3.2,                // ink scale
   tapRadius: 56,            // px round it where a tap shoos it
   knockRadius: inCells(6),  // cells knocked loose where it grabs

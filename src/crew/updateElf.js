@@ -70,7 +70,10 @@ export function updateElf(elf, deltaSeconds) {
       if (hasWork()) {
         if (!bowlsReadSince(elf.placedAt)) return;   // wait to know what is left in its bowl
         // not needed yet (or not reacted yet): stays home
-        if (!mayStartWork(elf, clock.elapsedTime)) { elf.hole = null; walkTowards(elf, elf.home, deltaSeconds); return; }
+        if (!mayStartWork(elf, clock.elapsedTime)) {
+          if (startPearlJob(elf, clock.elapsedTime)) return;   // not needed for the repair: on with the pearls
+          elf.hole = null; walkTowards(elf, elf.home, deltaSeconds); return;
+        }
         const gap = chooseGap(elf);
         if (gap) {
           elf.hole = gap;
@@ -101,7 +104,7 @@ export function updateElf(elf, deltaSeconds) {
         return;
       }
     }
-    if (!hasWork() && startPearlJob(elf, clock.elapsedTime)) return;   // nothing to repair: on with the evening's job
+    if (startPearlJob(elf, clock.elapsedTime)) return;   // on with the evening's job
     elf.hole = null;
     const atHome = walkTowards(elf, elf.home, deltaSeconds);   // nothing to do: go back to its spot and sit
     if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY && !staresAtTheHand()) elf.task = "toPerch";   // with a breaker about, it stays down

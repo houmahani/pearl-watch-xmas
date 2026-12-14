@@ -1,4 +1,4 @@
-// The game (src/game/): keep the tree standing as long as you can; the threats grow as the night goes on.
+// The game (src/game/): hold the tree from the 17th to Christmas Eve, eight short nights in a row; it gets harder every night.
 // fallBelow / warnBelow: share of the tree standing below which it falls / the gauge warns; healthFollow: per second, how fast the gauge follows the tree;
 // collapseSeconds: how long the fall lasts before the card; collapseKnocks: knocks spread over the tree as it falls
 export const GAME = {
@@ -7,8 +7,10 @@ export const GAME = {
   healthFollow: 2.5,
   collapseSeconds: 4.5,
   collapseKnocks: 220,
-  nightSeconds: 150,        // a night, arrival to midnight: hold until then and the night is won
-  winCardAfter: 5,          // seconds of the star shining before the card
-  firstDecember: 17,        // the date of the first chapter (night 1)
-  bestKey: "xmasxp-best",   // where the best time is kept, per chapter
+  nightSeconds: 40,          // one night, dusk to midnight
+  firstDusk: 0,              // the evening's progress at the start of the first night (0 = afternoon)
+  dusk: 0.5,                 // and of every later night
+  bannerSeconds: 2.6,        // the new night's name over the scene
+  winCardAfter: 5,           // seconds of the star shining before the card
+  bestKey: "xmasxp-best-night",
 };

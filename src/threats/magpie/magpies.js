@@ -21,7 +21,12 @@ const stageSeconds = (magpie, stage) => {
 export function launchMagpie(seconds, teach = false) {
   const target = choosePearl(magpies);
   const side = Math.random() < 0.5 ? -1 : 1;
-  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.1 + Math.random() * 0.2), carrying: null, shooedAt: null };
+  // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
+  const fromTop = Math.random() < MAGPIE.fromTopChance;
+  const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
+  const angle = -Math.PI / 2 + side * (MAGPIE.lookoutAngle[0] + Math.random() * (MAGPIE.lookoutAngle[1] - MAGPIE.lookoutAngle[0]));
+  const distance = MAGPIE.lookoutDistance[0] + Math.random() * (MAGPIE.lookoutDistance[1] - MAGPIE.lookoutDistance[0]);
+  const magpie = { target, side, teach, stage: "arrive", stageStart: seconds, ...start, offset: { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance }, carrying: null, shooedAt: null };
   magpie.from = { x: magpie.x, y: magpie.y };
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
@@ -29,7 +34,7 @@ export function launchMagpie(seconds, teach = false) {
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
 const targetScreen = (magpie) => cellToScreen(magpie.target.cell.x, magpie.target.cell.y);
-const lookout = (magpie) => ({ x: targetScreen(magpie).x - magpie.side * MAGPIE.lookout[0], y: targetScreen(magpie).y - MAGPIE.lookout[1] });
+const lookout = (magpie) => ({ x: targetScreen(magpie).x + magpie.offset.x, y: targetScreen(magpie).y + magpie.offset.y });
 const ease = (share) => 1 - (1 - share) ** 2;
 
 export function stepMagpies(seconds) {
@@ -70,9 +75,9 @@ function grab(magpie, seconds) {
   triggerGasp(seconds);
 }
 
-// it got away: the pearl is lost for good, and the streak of saves with it
-function finishFlight(magpie) {
-  if (magpie.carrying) magpie.carrying.state = "lost";
+// it got away: the pearl is lost (the elves make another), and the streak of saves with it
+function finishFlight(magpie, seconds) {
+  if (magpie.carrying) Object.assign(magpie.carrying, { state: "lost", lostAt: seconds });
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   if (magpie.shooedAt === null) loseStreak();
 }

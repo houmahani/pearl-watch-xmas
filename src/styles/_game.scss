@@ -42,3 +42,13 @@
   .card-title { font-size: 34px; }
   .card-line { font-size: 16px; padding: 0 20px; }
 }
+
+// a new night: its date and name over the scene for a moment
+#night-banner {
+  position: fixed; top: 22vh; left: 0; right: 0; text-align: center; pointer-events: none;
+  color: #FFF8F0; text-shadow: 0 0 24px rgba(20, 18, 40, 0.6);
+  opacity: 0; transform: translateY(8px); transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#night-banner.shown { opacity: 1; transform: none; }
+.banner-date { margin: 0; font: italic 16px/1.4 var(--serif); letter-spacing: 0.06em; }
+.banner-title { margin: 0; font: normal 40px/1.1 var(--serif); }

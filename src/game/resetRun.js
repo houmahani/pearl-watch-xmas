@@ -11,6 +11,8 @@ import { health } from "./treeHealth.js";
 import { game } from "./gameState.js";
 import { resetDirector } from "./director.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
+import { GAME } from "../config/game.js";
+import { restartNights } from "./chapter.js";
 
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
@@ -23,9 +25,10 @@ export function resetRun() {
   crew.length = SETTINGS.crewSize;   // the helpers go home
   // each of the four fresh, where it stands, keeping what it has learned
   crew.forEach((elf, index) => { crew[index] = createElf(elf.index, { x: elf.x, y: elf.y, home: elf.home, traits: elf.traits }); });
-  evening.progress = 0;
+  restartNights();
+  evening.progress = GAME.firstDusk;
   health.value = 1;
-  Object.assign(game, { held: 0, combo: 0, bestCombo: 0 });
+  Object.assign(game, { held: 0, nightHeld: 0, combo: 0, bestCombo: 0 });
   resetDirector();
   resetMagpies();
 }

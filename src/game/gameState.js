@@ -1,15 +1,13 @@
 import { GAME } from "../config/game.js";
-import { chapter } from "./chapter.js";
 
-const bestKey = `${GAME.bestKey}-${chapter.night}`;
-// Where the run is: the chapter's card, playing, the tree falling, or fallen (the card with the time held); held: seconds the tree has stood this run.
-export const game = { phase: "card", held: 0, fellAt: 0, wonAt: 0, best: Number(localStorage.getItem(bestKey)) || 0, combo: 0, bestCombo: 0 };
+// Where the run is: the opening card, playing, the tree falling, fallen (the card), or won; held: seconds the tree has stood this run, nightHeld: this night.
+export const game = { phase: "card", held: 0, nightHeld: 0, fellAt: 0, wonAt: 0, best: Number(localStorage.getItem(GAME.bestKey)) || 0, combo: 0, bestCombo: 0 };
 
-export function keepBest() {
-  if (game.held <= game.best) return false;
-  game.best = game.held;
-  localStorage.setItem(bestKey, String(Math.round(game.best)));
+// the furthest night reached (its index + 1), kept in the browser
+export function keepBest(nightsReached) {
+  if (nightsReached <= game.best) return false;
+  game.best = nightsReached;
+  localStorage.setItem(GAME.bestKey, String(nightsReached));
   return true;
 }
-export const formatTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 if (import.meta.env.DEV) window.game = game;   // debug: the run

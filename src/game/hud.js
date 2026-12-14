@@ -1,22 +1,21 @@
 import { GAME } from "../config/game.js";
-import { chapter } from "./chapter.js";
-import { formatTime, game } from "./gameState.js";
+import { currentNight } from "./chapter.js";
+import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 
 const hud = document.getElementById("hud");
 const night = hud.querySelector(".hud-night"), time = hud.querySelector(".hud-time"), combo = hud.querySelector(".hud-combo");
 const fill = hud.querySelector(".hud-gauge-fill");
 hud.querySelector(".hud-gauge-limit").style.left = `${GAME.fallBelow * 100}%`;
-night.textContent = `Night ${chapter.night}`;
-const shown = { time: "", combo: "" };
+const shown = { night: "", time: "", combo: "" };
+const setText = (element, key, text) => { if (shown[key] !== text) element.textContent = shown[key] = text; };
 
-// The night, the time the tree has stood, how much of it stands (warning near the fall), and the streak of saves.
+// The date, a moon filling up to midnight, how much tree stands (warning near the fall), and the streak of saves.
 export function drawHud() {
   hud.hidden = game.phase === "card";
-  const timeText = formatTime(game.held);
-  if (timeText !== shown.time) time.textContent = shown.time = timeText;
-  const comboText = game.combo >= 2 ? `×${game.combo}` : "";
-  if (comboText !== shown.combo) combo.textContent = shown.combo = comboText;
+  setText(night, "night", `${currentNight().date} Dec`);
+  setText(time, "time", `${Math.max(0, Math.ceil(GAME.nightSeconds - game.nightHeld))}s`);
+  setText(combo, "combo", game.combo >= 2 ? `×${game.combo}` : "");
   fill.style.transform = `scaleX(${Math.max(0, health.value)})`;
   hud.classList.toggle("warning", health.value < GAME.warnBelow);
 }

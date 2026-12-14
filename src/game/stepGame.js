@@ -1,48 +1,62 @@
 import { GAME } from "../config/game.js";
 import { GRID } from "../config/grid.js";
+import { EVENING } from "../config/evening.js";
 import { initialTree } from "../sand/grid.js";
 import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
-import { game, keepBest } from "./gameState.js";
-import { health, stepTreeHealth } from "./treeHealth.js";
-import { resetRun } from "./resetRun.js";
-import { stepDirector } from "./director.js";
-import { showChapterCard, showFallCard, showWinCard } from "./cards.js";
 import { pearls } from "../pearls/pearls.js";
 import { star, placeStar } from "../star/star.js";
-import { EVENING } from "../config/evening.js";
+import { game, keepBest } from "./gameState.js";
+import { health, stepTreeHealth } from "./treeHealth.js";
+import { showOpeningCard, showFallCard, showWinCard } from "./cards.js";
+import { isLastNight, run } from "./chapter.js";
+import { showNightBanner } from "./nightBanner.js";
+import { resetRun } from "./resetRun.js";
+import { stepDirector } from "./director.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-showChapterCard(() => { game.phase = "playing"; });
+const startPlaying = () => { game.phase = "playing"; showNightBanner(); };
+showOpeningCard(startPlaying);
 
-// The run: the time held grows while the tree stands; below the line it falls apart, the elves gasp, and the card offers another try.
+// The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;
+// Christmas Eve held, the star goes up.
 export function stepGame(seconds, deltaSeconds) {
   stepTreeHealth(deltaSeconds);
   evening.paused = game.phase !== "playing";
-  evening.speed = EVENING.seconds / GAME.nightSeconds;   // the whole evening fits in one night of the game
+  const startOfNight = run.nightIndex === 0 ? GAME.firstDusk : GAME.dusk;
+  evening.speed = EVENING.seconds * (1 - startOfNight) / GAME.nightSeconds;   // dusk to midnight in one night
   if (game.phase === "playing") {
     game.held += deltaSeconds;
-    stepDirector(seconds, deltaSeconds);
+    game.nightHeld += deltaSeconds;
+    stepDirector(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); }
-    else if (evening.progress >= 1) winTheNight(seconds);
-  } else if (game.phase === "won") {
-    if (seconds - game.wonAt >= GAME.winCardAfter) { game.phase = "card"; showWinCard(pearls.filter((pearl) => pearl.state === "hung").length, pearls.length, () => { resetRun(); game.phase = "playing"; }); }
+    else if (game.nightHeld >= GAME.nightSeconds) endTheNight(seconds);
   } else if (game.phase === "falling") {
-    const share = (seconds - game.fellAt) / GAME.collapseSeconds;
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
-    if (share >= 1) {
-      game.phase = "fallen";
-      showFallCard(keepBest(), () => { resetRun(); game.phase = "playing"; });
+    if (seconds - game.fellAt >= GAME.collapseSeconds) {
+      game.phase = "card";
+      showFallCard(keepBest(run.nightIndex + 1), () => { resetRun(); startPlaying(); });
     }
+  } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) {
+    game.phase = "card";
+    keepBest(run.nightIndex + 1);
+    showWinCard(pearls.filter((pearl) => pearl.state === "hung").length, pearls.length, () => { resetRun(); startPlaying(); });
   }
 }
 
-// Midnight with the tree standing: the star goes up (if the elves had not put it up yet), its light runs down the tree.
-function winTheNight(seconds) {
-  game.phase = "won";
-  game.wonAt = seconds;
-  if (star.state !== "up") placeStar(seconds);
+// Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
+function endTheNight(seconds) {
+  if (isLastNight()) {
+    game.phase = "won";
+    game.wonAt = seconds;
+    if (star.state !== "up") placeStar(seconds);
+    return;
+  }
+  run.nightIndex += 1;
+  game.nightHeld = 0;
+  evening.progress = GAME.dusk;
+  showNightBanner();
 }
 
 function knockSomewhere() {
