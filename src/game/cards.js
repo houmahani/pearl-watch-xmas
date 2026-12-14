@@ -68,8 +68,8 @@ export function showOpeningCard(then) {
     title: "Help the elves dress their tree",
     rules: [
       "Tap the magpies before they steal the pearls.",
-      "Help them, or break it. They'll remember.",
-      "Every lost pearl leaves an elf out in the cold.",
+      "The pearls' light keeps the elves warm at night: lose them and someone stays out in the cold.",
+      "Help them, or break the tree. They'll remember.",
     ],
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },

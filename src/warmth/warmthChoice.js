@@ -64,6 +64,7 @@ export function buildWarmthChoice(container) {
   const portraits = elves.map((elf) => {
     const button = document.createElement("button");
     button.className = "warmth-elf";
+    button.style.setProperty("--elf-colour", ELF_LOOKS[elf.personality]?.colour ?? "var(--warm-glow)");   // each in its own colour, as on its pompom and scarf
     const canvas = createElfCanvas(SIZE.width, SIZE.height);
     const name = Object.assign(document.createElement("span"), { className: "warmth-name", textContent: nameOf(elf), title: traitOf(elf) });
     const state = Object.assign(document.createElement("span"), { className: "warmth-state" });
