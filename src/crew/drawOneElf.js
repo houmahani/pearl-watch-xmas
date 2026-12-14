@@ -45,6 +45,11 @@ export function drawOneElf(elf, seconds) {
   if (handPose && !elf.introduced && !elf.helper && !HAND_FEELINGS.has(handPose.name)) { elf.introduced = true; say(elf, `Hi, I'm ${nameOf(elf)}!`); }   // the first hello says its name
   const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null);
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
+  if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
+    drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null });
+    ELF.scale = baseScale;
+    return;
+  }
   if (elf.idle?.name === "lap") {
     drawLappingElf(elf, seconds, elfSeconds, ELF.scale, react);
     ELF.scale = baseScale;

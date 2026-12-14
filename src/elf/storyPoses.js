@@ -16,6 +16,7 @@ import { posePickUp } from "./poses/pickUp.js";
 import { posePoint } from "./poses/point.js";
 import { posePuzzled } from "./poses/puzzled.js";
 import { poseRun } from "./poses/run.js";
+import { poseCatchSand } from "./poses/catchSand.js";
 import { poseSalute } from "./poses/salute.js";
 import { poseShiver } from "./poses/shiver.js";
 import { poseShoo } from "./poses/shoo.js";
@@ -35,7 +36,7 @@ const CLAPS_PER_SECOND = { clap: 2.2, slowClap: 0.8 };
 
 // The poses with a face, hands that reach and little marks, one file each in poses/.
 export const STORY_POSES = {
-  admire: poseAdmire, angry: poseAngry, blowKiss: poseBlowKiss, bow: poseBow, chat: poseChat, climb: poseClimb, cry: poseCry, dance: poseDance, facepalm: poseFacepalm, laugh: poseLaugh, lie: poseLie, nap: poseNap, peekaboo: posePeekaboo, pickUp: posePickUp, point: posePoint, puzzled: posePuzzled, run: poseRun, salute: poseSalute, shiver: poseShiver, shoo: poseShoo, shrug: poseShrug, sleep: poseSleep, slide: poseSlide, sneeze: poseSneeze, stare: poseStare, stretch: poseStretch, sweep: poseSweep, think: poseThink, tiptoe: poseTiptoe, trip: poseTrip, yawn: poseYawn,
+  admire: poseAdmire, angry: poseAngry, blowKiss: poseBlowKiss, catchSand: poseCatchSand, bow: poseBow, chat: poseChat, climb: poseClimb, cry: poseCry, dance: poseDance, facepalm: poseFacepalm, laugh: poseLaugh, lie: poseLie, nap: poseNap, peekaboo: posePeekaboo, pickUp: posePickUp, point: posePoint, puzzled: posePuzzled, run: poseRun, salute: poseSalute, shiver: poseShiver, shoo: poseShoo, shrug: poseShrug, sleep: poseSleep, slide: poseSlide, sneeze: poseSneeze, stare: poseStare, stretch: poseStretch, sweep: poseSweep, think: poseThink, tiptoe: poseTiptoe, trip: poseTrip, yawn: poseYawn,
   clap: (pose, seconds) => poseClap(pose, seconds, CLAPS_PER_SECOND.clap),
   slowClap: (pose, seconds) => poseClap(pose, seconds, CLAPS_PER_SECOND.slowClap),
 };

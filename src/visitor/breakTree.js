@@ -12,6 +12,8 @@ import { noteBreaking } from "../crew/rememberHits.js";
 import { hand } from "./handIntent.js";
 import { noteBreakEvidence } from "./visitorBelief.js";
 import { sulkIfBetrayed } from "./sulk.js";
+import { sendCatcher } from "../crew/catchFalling.js";
+import { scoldTheHand } from "../crew/scold.js";
 
 // The breaking hand knocks grains loose, and the crew takes note: where, how long, and what it says about the visitor.
 export function breakUnderHand(seconds, deltaSeconds) {
@@ -24,7 +26,7 @@ export function breakUnderHand(seconds, deltaSeconds) {
   rememberHole(cell.x, cell.y);
   playSound("grains", 1.4);   // the hand in the tree: the sand hisses
   leaveMark(cell.x, cell.y, "danger", deltaSeconds);
-  if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) triggerGasp(seconds);
+  if (initialTree.homeMask[Math.floor(cell.y) * GRID.width + Math.floor(cell.x)] === 1) { triggerGasp(seconds); sendCatcher(cell.x, seconds); scoldTheHand(seconds); }   // one runs to catch, one scolds
   if (!noteBreaking(pointer.screen.x, cell, deltaSeconds)) return;
   noteBreakEvidence(deltaSeconds);
   if (!pointer.press.strokeNoted) { pointer.press.strokeNoted = true; sulkIfBetrayed(seconds); }

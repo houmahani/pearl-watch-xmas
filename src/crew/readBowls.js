@@ -19,3 +19,4 @@ export function refreshBowls(seconds) {
 export const grainsInBowl = (elf) => bowls.contents[BOWL_OFFSET + elf.index] ?? 0;
 // True once a reading taken after this moment has arrived.
 export const bowlsReadSince = (seconds) => bowls.readAt > seconds;
+if (import.meta.env.DEV) window.bowls = bowls;   // debug: what each elf holds

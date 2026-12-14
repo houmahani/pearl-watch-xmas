@@ -28,6 +28,7 @@ import { stepColdElf } from "../warmth/coldElf.js";
 import { staresAtTheHand } from "../visitor/crewWariness.js";
 import { speak } from "../speech/voice.js";
 import { workOf } from "./readWork.js";
+import { updateCatcher } from "./catchFalling.js";
 
 const PROUD_FROM = 50;   // grains of its own in the tree before it boasts
 export const LADDER_TOP_GAP = 30;
@@ -68,6 +69,7 @@ export function updateElf(elf, deltaSeconds) {
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
   if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
+  if (elf.task === "catchFalling") { updateCatcher(elf, walkTowards, deltaSeconds, clock.elapsedTime, elfScale(elf)); return; }
   if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
     if (stepColdElf(elf, walkTowards, deltaSeconds)) return;   // ill at home, or going home for good

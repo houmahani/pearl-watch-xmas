@@ -34,6 +34,12 @@ export const VOICES = {
   geeseAnswer: ["They'll be back in spring, Bramble.", "Wave goodbye!"],
   lightingUp: ["Ooh…", "Oh… look at it."],
   lightingUpAnswer: ["It's glowing! Our tree is glowing!", "We did that. We did that!"],
+  // the arrival: the hand appears, then comes over the tree
+  noticed: ["Oh! Someone's here!", "Hello? Who's there?"],
+  dontTouch: ["Don't touch it…", "Careful… it's only sand."],
+  // the rescue
+  catching: ["I've got it!", "Catch!", "Mine!"],
+  scold: ["Really?!", "Hey! We just fixed that!", "Why?!", "That's our tree!"],
   // the patchwork shows for the first time
   patchwork: ["Look! Each colour is one of us.", "See? That's all our work."],
   // what the crew made of the visitor
