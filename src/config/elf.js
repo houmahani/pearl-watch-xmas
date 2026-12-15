@@ -9,7 +9,8 @@ export const ELF = {
 
 // a walk round the tree (crew/treeLap.js): an elf at rest sometimes takes one; ?orbit: one runs round without stopping
 // lapSeconds: once round; leadSeconds: out from its spot and back; width/depthShare: the loop's size against the tree's base (half width, half depth); frontMargin: how far in front of the base an elf at home stands (world units)
-export const LAP = { lapSeconds: 14, leadSeconds: 1.2, widthShare: 1.2, depthShare: 1.1, frontMargin: 0.03 };
+// growWithDepth: how much of the perspective's growth and shrink it takes (1 = all: a giant in front of the tree; 0 = none: the same size all round)
+export const LAP = { lapSeconds: 14, leadSeconds: 1.2, widthShare: 1.2, depthShare: 1.1, frontMargin: 0.03, growWithDepth: 0.2 };
 
 // seconds for the poses that tell a little story (elf/poses/)
 export const POSE_TIMES = { tripSeconds: 3.2, yawnSeconds: 4.5, peekabooSeconds: 2.6, pickUpSeconds: 3.4, sneezeSeconds: 3.2, blowKissSeconds: 2.8,

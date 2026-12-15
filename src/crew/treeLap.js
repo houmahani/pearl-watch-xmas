@@ -26,14 +26,15 @@ function frontOfBase(worldX) {
   return Math.sqrt(Math.max(0, 1 - across * across)) * BASE_HALF_DEPTH + LAP.frontMargin;
 }
 
-// one elf walking on the ground at its real depth, on the walker's layer: bigger in front, covered by the tree behind it
+// one elf walking on the ground at its real depth, on the walker's layer: a little bigger in front, covered by the tree behind it
 // staysInFront: on its way out and back it is still in front of the tree, wherever its feet are
 export function drawWalker(walker, worldX, worldZ, baseScale, seconds, react = {}, staysInFront = false) {
   const feet = worldToScreen(worldX, WORLD.bottom, worldZ);
   if (Math.abs(feet.x - (walker.lastScreenX ?? feet.x)) > 0.01) walker.walkFacing = Math.sign(feet.x - walker.lastScreenX);
   walker.lastScreenX = feet.x;
   const savedScale = ELF.scale, savedFacing = ELF.facing;
-  ELF.scale = baseScale * CAMERA_DISTANCE / (CAMERA_DISTANCE - worldZ);
+  const perspective = CAMERA_DISTANCE / (CAMERA_DISTANCE - worldZ);
+  ELF.scale = baseScale * (1 + (perspective - 1) * LAP.growWithDepth);   // only a hint of it: a real perspective makes it a giant in front of the tree
   ELF.facing = walker.walkFacing ?? 1;
   drawOnWalkerLayer();
   context.clearRect(0, 0, innerWidth, innerHeight);

@@ -2,7 +2,6 @@ import { REST_DELAY, crew } from "./crew.js";
 import { traitsOf } from "./personalities.js";
 import { startLap } from "./treeLap.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
-import { game } from "../game/gameState.js";
 
 export const IDLE_DURATION = [3, 6];   // seconds
 export const PAIR_IDLES = new Set(["toss", "chat"]);
@@ -28,7 +27,7 @@ export function updateIdles(seconds) {
     if (elf.idle && seconds < elf.idle.until) continue;
     if (elf.idle?.partner) { elf.idle.partner.idle = null; }
     const picked = pickWeighted(traitsOf(elf).idles, elf.lastIdle);
-    const choice = picked === "lap" && game.phase === "playing" ? restPose(elf) : picked;   // no walk behind the tree while the night needs it
+    const choice = picked === "lap" && !ADDRESS_OPTIONS.orbit ? restPose(elf) : picked;   // no walks round the tree (only ?orbit, to check its depth)
     const until = seconds + IDLE_DURATION[0] + Math.random() * (IDLE_DURATION[1] - IDLE_DURATION[0]);
     if (choice === "lap") {
       const someoneWalking = ADDRESS_OPTIONS.orbit || crew.some((other) => isOnLap(other, seconds));   // one walker at a time
