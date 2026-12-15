@@ -4,6 +4,7 @@ import { catchDroppedPearl, droppedPearlAt, stepClumsyDrop } from "./clumsyDrop.
 import { dozerAt, wakeTheDozer } from "./dozing.js";
 import { answerPlay, playingElfAt, resetPlay, stepPlayWithUs } from "./playWithUs.js";
 import { isQuiet, stepOneAtATime, resetOneAtATime } from "../game/oneAtATime.js";
+import { EXPERIENCE } from "../config/experience.js";
 
 // Time with the elves, all together: what a tap can reach, what it does, each frame's step and drawing.
 export function bondingAt(x, y) {
@@ -21,11 +22,13 @@ export function answerBonding(found, seconds) {
   else if (found.kind === "dozer") wakeTheDozer(found.elf, seconds);
   else if (found.kind === "playBack") answerPlay(seconds);
 }
+// the snowball fight is part of the night; the other little moments only with EXPERIENCE.bonding
 export function stepBonding(seconds, deltaSeconds) {
   stepSnowballFight(seconds);
+  stepOneAtATime(seconds);
+  if (!EXPERIENCE.bonding) return;
   stepCocoa(seconds);
   stepClumsyDrop(deltaSeconds);
-  stepOneAtATime(seconds);
   stepPlayWithUs(seconds, isQuiet(seconds));
 }
 export function drawBonding(seconds) {

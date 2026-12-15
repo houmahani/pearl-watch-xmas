@@ -11,6 +11,7 @@ import { startFirstSnow } from "../wonders/firstSnow.js";
 import { startFrost } from "../wonders/frost.js";
 import { startAurora } from "../wonders/aurora.js";
 import { startGeese } from "../wonders/geese.js";
+import { startGust } from "../weather/gust.js";
 import { say } from "../speech/speech.js";
 import { coreElves } from "../warmth/warmth.js";
 
@@ -31,6 +32,7 @@ const EVENTS = {
   tickleTip: (seconds) => isQuiet(seconds) && (sayFromOne("clumsy", "No tickling… hee!"), true),
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,
   cocoa: (seconds) => isQuiet(seconds) && (offerCocoa(seconds), true),
+  gust: (seconds) => { showTip("A gust of wind!"); startGust(seconds, false); },
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
   wishStar: (seconds) => { if (!isQuiet(seconds)) return false; showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
   // the last stretch: the thieves all come at once, the clock ticks

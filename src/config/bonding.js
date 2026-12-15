@@ -1,7 +1,7 @@
 // Time with the elves (src/bonding/): small moments in the first nights, the same one tap, to get to know them before you have to choose between them.
 export const BONDING = {
   // the snowball fight: rounds thrown each way; seconds between one of theirs and the next; px round an elf a tap throws back at it; our ball's flight
-  fight: { rounds: 3, nextThrowSeconds: 2.2, tapRadius: 70, flySeconds: 0.55, ballPixels: 26, giveUpSeconds: 9 },
+  fight: { rounds: 2, nextThrowSeconds: 1.6, tapRadius: 70, flySeconds: 0.55, ballPixels: 26, giveUpSeconds: 6 },
   // the hot cocoa at the tree's foot: how long it waits, px round it (or round an elf) a tap takes it (or gives it)
   cocoa: { waitSeconds: 14, tapRadius: 60, giveRadius: 70, size: 1.3, basketSide: -0.32 },
   // the clumsy one sometimes drops its pearl up the ladder (chance per second while it climbs); px round it a tap catches it
