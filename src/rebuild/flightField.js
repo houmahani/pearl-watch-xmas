@@ -1,4 +1,4 @@
-import { Fn, If, instanceIndex, instancedArray, uint, float, vec2, vec4, hash, select } from "three/tsl";
+import { Fn, If, instanceIndex, instancedArray, uint, float, vec2, vec4, hash, select, sin, cos, time } from "three/tsl";
 import { CELL, GRID } from "../config/grid.js";
 import { REBUILD } from "../config/rebuild.js";
 import { cellCount, cells } from "../sand/grid.js";
@@ -31,8 +31,13 @@ export const driftFlight = Fn(() => {
     const distance = fromCentre.length().max(1);
     const velocity = state.zw.toVar();
     velocity.addAssign(vec2(fromCentre.y.negate(), fromCentre.x).mul(REBUILD.swirl).mul(rebuildDelta));
+    const churn = position.mul(REBUILD.turbulenceScale);   // slow eddies, so the cloud keeps moving
+    velocity.addAssign(vec2(sin(churn.y.add(time.mul(0.7))), cos(churn.x.add(time.mul(0.9)))).mul(REBUILD.turbulence).mul(rebuildDelta));
     const reach = float(shape.outerRadius * REBUILD.cloudReach);
     velocity.subAssign(fromCentre.div(distance).mul(distance.sub(reach).max(0)).mul(REBUILD.cloudPull).mul(rebuildDelta));
+    velocity.subAssign(fromCentre.mul(REBUILD.centrePull).mul(rebuildDelta));
+    const belowFloor = position.y.sub(GRID.height - REBUILD.floorMargin).max(0);   // it lifts off the ground
+    velocity.y.subAssign(belowFloor.mul(REBUILD.floorPush).mul(rebuildDelta));
     const fromHand = position.sub(handCell);
     const handDistance = fromHand.length().max(1);
     const handFeel = float(1).sub(handDistance.div(REBUILD.hand.radius)).max(0).pow(2);

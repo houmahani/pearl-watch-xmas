@@ -8,8 +8,13 @@ export const REBUILD = {
   burstSpeed: [90, 260],
   burstLift: 50,
   swirl: 0.55,
-  drag: 1.1,
-  cloudReach: 1.5,
+  drag: 0.7,
+  turbulence: 26,           // cells/s² of a slow churning, so the cloud never hangs still
+  turbulenceScale: 0.035,   // per cell: the size of its eddies
+  cloudReach: 1.15,
+  centrePull: 0.35,         // per second: a gentle pull to the tree's heart, so the cloud stays full, not a hollow dome
+  floorMargin: 30,          // cells above the ground the cloud keeps (no grains lying still on the ground line)
+  floorPush: 6,
   cloudPull: 1.6,
   hand: { radius: 70, swirl: 900, push: 260 },
   burstSeconds: 2.6,
@@ -32,6 +37,7 @@ export const REBUILD = {
   dispersedSeconds: 0.8,    // the glow fading out as the tree bursts
   revealSeconds: 0.6,       // the four parts light up in their colours
   endSeconds: 1.2,
+  burstPose: "admire",      // how they watch the cloud
   dropSeconds: 0.8,         // an elf up a ladder or the perch drops to the snow
   standApart: 0.13,         // × the tree's width: the top's elf and the middle's stand this far either side of the trunk
 };
