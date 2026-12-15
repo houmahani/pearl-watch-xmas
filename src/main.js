@@ -137,6 +137,7 @@ import { stepFirstSnow } from "./wonders/firstSnow.js";
 import { stepGeese } from "./wonders/geese.js";
 import { stepPassingGeese } from "./wonders/passingGeese.js";
 import { strollHomes } from "./crew/strollHome.js";
+import { keepApart } from "./crew/keepApart.js";
 import { stepEndFireworks } from "./wonders/endFireworks.js";
 import { stepFrost } from "./wonders/frost.js";
 import { stepAurora } from "./wonders/aurora.js";
@@ -219,7 +220,7 @@ renderer.setAnimationLoop(() => {
   const statusText = `${baseStatus}  ·  ${sensingLabel}  ·  ${Math.round(framesPerSecond)} fps`;
   if (statusLabel.textContent !== statusText) statusLabel.textContent = statusText;
   trackWorkStart(clock.elapsedTime, hasWork());
-  checkForHelp(clock.elapsedTime);
+  if (EXPERIENCE.helpers) checkForHelp(clock.elapsedTime);
   checkForFinale(clock.elapsedTime);
   grieveIfDevastated(clock.elapsedTime);
   updateHelpersLeaving(clock.elapsedTime);
@@ -227,6 +228,7 @@ renderer.setAnimationLoop(() => {
   appointGuard(crew);
   relaxTraits(crew, deltaSeconds);
   for (const elf of crew) if (clock.elapsedTime >= elf.frozenUntil) updateElf(elf, deltaSeconds);
+  keepApart(deltaSeconds);
   armNextJobs();
   leaveFootprints(clock.elapsedTime);
   drawCrew(clock.elapsedTime, deltaSeconds);

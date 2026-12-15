@@ -5,6 +5,8 @@ export const TEAMWORK = {
   holdHeight: 70,           // a ladder taller than this is worth someone holding it
   holdGap: 15,              // how far from the ladder's foot the holder stands
   holdBreakSeconds: 10,
+  personalSpace: 22,        // elf units: two standing elves keep this far apart
+  stepAsidePace: 40,        // elf units/s: how fast one steps aside
   waitLadderGiveUp: 4,      // seconds in line before it puts up a ladder of its own
   ownLadderAside: 60,       // px from the busy one     // an elf that just held a ladder leaves the next one to the others
   heldClimbBoost: 1.4,      // climbing a held ladder: faster

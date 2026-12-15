@@ -14,6 +14,7 @@ import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
 import { TEAMWORK } from "../config/teamwork.js";
+import { TREE } from "../config/tree.js";
 import { updateGuard } from "./standGuard.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
@@ -48,7 +49,9 @@ export function hasWork() {
   return totalMissing() > DONE_THRESHOLD || (totalMissing() > 0 && sandLeft());
 }
 export function walkTowards(elf, targetScreenX, deltaSeconds) {
-  const distance = targetScreenX - elf.x;
+  const offScreenAllowed = elf.helper || elf.leaving;   // only those going away for good leave the screen
+  const target = offScreenAllowed ? targetScreenX : Math.min(innerWidth - TREE.homeMargin, Math.max(TREE.homeMargin, targetScreenX));
+  const distance = target - elf.x;
   elf.facing = Math.sign(distance) || elf.facing;
   const stepLength = Math.min(Math.abs(distance), inPixels(SETTINGS.walkSpeed) * elf.speed * elf.coldPace * traitsOf(elf).speed * deltaSeconds);
   elf.x += Math.sign(distance) * stepLength;
