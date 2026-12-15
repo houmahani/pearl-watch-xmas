@@ -13,6 +13,7 @@ import { sensingIsLive, totalMissing } from "./senseSand.js";
 import { findPileNear, isClaimedByAnother } from "./claims.js";
 import { chooseGap } from "./chooseGap.js";
 import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
+import { TEAMWORK } from "../config/teamwork.js";
 import { updateGuard } from "./standGuard.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
@@ -158,8 +159,12 @@ export function updateElf(elf, deltaSeconds) {
       else startPainting(elf);
     }
   } else if (elf.task === "waitLadder") {
-    // its turn: walk to the ladder's foot and climb
-    if (!elf.waitingFor.user && walkTowards(elf, elf.waitingFor.x, deltaSeconds)) startLadder(elf, holeScreen.y);
+    // its turn: walk to the ladder's foot and climb; tired of waiting, it puts up its own a step aside
+    if (clock.elapsedTime - elf.waitSince > TEAMWORK.waitLadderGiveUp) {
+      elf.x = elf.waitingFor.x + (Math.sign(elf.x - elf.waitingFor.x) || 1) * inPixels(TEAMWORK.ownLadderAside);
+      takeLadder(elf, holeScreen.y, elfScale(elf), { own: true });
+      Object.assign(elf, { task: "climbUp", climb: 0, waitingFor: null });
+    } else if (!elf.waitingFor.user && walkTowards(elf, elf.waitingFor.x, deltaSeconds)) startLadder(elf, holeScreen.y);
   } else if (elf.task === "climbUp") {
     const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
     elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, elfScale(elf)) * deltaSeconds / elfScale(elf));
@@ -195,6 +200,7 @@ function startLadder(elf, topScreenY) {
   const outcome = takeLadder(elf, topScreenY, elfScale(elf));
   if (outcome === "climb") { elf.task = "climbUp"; elf.climb = 0; return; }
   elf.waitingFor = ladderNear(elf.x);
+  if (elf.task !== "waitLadder") elf.waitSince = clock.elapsedTime;
   elf.task = "waitLadder";
   // in line on the side where nobody is holding the ladder
   const holder = elf.waitingFor.user?.helpedBy;

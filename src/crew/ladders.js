@@ -2,9 +2,11 @@ import { TEAMWORK } from "../config/teamwork.js";
 import { inPixels } from "../world/view.js";
 import { groundScreenY } from "../world/screenMapping.js";
 import { drawLeaningLadder } from "./perch.js";
+import { crew } from "./crew.js";
 
 // The ladders standing against the tree: each one stays up a moment after use, for the next elf.
 export const ladders = [];
+const firstInLine = (ladder) => crew.filter((other) => other.task === "waitLadder" && other.waitingFor === ladder).sort((one, other) => one.waitSince - other.waitSince)[0];
 
 export function ladderNear(screenX) {
   let nearest = null;
@@ -15,9 +17,12 @@ export function ladderNear(screenX) {
   return nearest;
 }
 // At the foot of the tree: climb the ladder already there, wait for it, or put up a new one.
-export function takeLadder(elf, topScreenY, scale) {
-  const ladder = ladderNear(elf.x);
+// own: tired of waiting, it puts up a ladder of its own
+export function takeLadder(elf, topScreenY, scale, { own = false } = {}) {
+  const ladder = own ? null : ladderNear(elf.x);
   if (ladder && ladder.user && ladder.user !== elf) return "wait";
+  const first = ladder && firstInLine(ladder);
+  if (first && first !== elf) return "wait";   // the one who has waited longest goes first
   if (ladder) {
     ladder.user = elf;
     ladder.topY = Math.min(ladder.topY, topScreenY);   // a higher gap: it slides the ladder up a bit

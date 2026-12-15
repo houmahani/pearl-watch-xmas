@@ -22,6 +22,7 @@ export function stopAskingForHolder(elf) {
 
 // A free elf takes a request if it is willing (its own stable mood about this one) and it is the closest willing one.
 export function answerHoldRequest(elf) {
+  if (performance.now() / 1000 - (elf.heldAt ?? -Infinity) < TEAMWORK.holdBreakSeconds) return false;   // just held one: someone else's turn
   for (const request of openRequests("holdLadder")) {
     if (!request.from.hole || !LADDER_TASKS.has(request.from.task)) { closeRequestsFrom(request.from); continue; }   // the climber gave up meanwhile
     const willing = pseudoRandom(elf.index * 131 + request.from.index * 17 + Math.floor(request.from.hole.x)) < traitsOf(elf).helpful;
@@ -39,7 +40,7 @@ export const holderOf = (climber) => (climber.helpedBy && climber.helpedBy.task 
 // Walk to the ladder's foot, then hold it until the climber is down.
 export function updateHolder(elf, walkTowards, deltaSeconds, scale) {
   const climber = elf.request?.from;
-  if (!climber || !LADDER_TASKS.has(climber.task)) { if (climber) climber.helpedBy = null; elf.request = null; elf.task = "rest"; return; }
+  if (!climber || !LADDER_TASKS.has(climber.task)) { if (climber) climber.helpedBy = null; elf.request = null; elf.task = "rest"; elf.heldAt = performance.now() / 1000; return; }
   const side = Math.sign(elf.x - climber.x) || 1;
   const footX = climber.x + side * TEAMWORK.holdGap * scale;
   if (elf.task === "toHold" && walkTowards(elf, footX, deltaSeconds)) { elf.task = "holding"; climber.helpedBy = elf; learnFromHelp(climber); }
