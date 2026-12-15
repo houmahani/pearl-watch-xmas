@@ -9,7 +9,6 @@ export const NIGHTS = [
       { at: 0.42, event: "firstSnow" },
       { at: 0.72, event: "midnightRush" },
       { at: 0.55, event: "magpieKing", tip: "The magpie king!!" },
-      { at: 0.57, event: "snowballFight" },
       { at: 0.85, event: "gust" },
     ],
   },
