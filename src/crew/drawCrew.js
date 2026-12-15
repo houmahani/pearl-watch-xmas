@@ -23,6 +23,7 @@ import { drawSnowball } from "../play/drawSnowball.js";
 import { drawMagpies } from "../threats/magpie/drawMagpie.js";
 import { drawFallingLadders } from "./toppleLadder.js";
 import { drawBonding } from "../bonding/bonding.js";
+import { drawEndFireworks } from "../wonders/endFireworks.js";
 import { drawBubble } from "../wish/bubble.js";
 import { drawSpeech } from "../speech/speech.js";
 import { drawGeese } from "../wonders/geese.js";
@@ -62,6 +63,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawBubble(seconds);
   drawSpeech();
   drawProjectiles(seconds);
+  drawEndFireworks(seconds);
   drawMagpies(seconds);
   drawSnowball(seconds);   // on the glass, over everything
 }

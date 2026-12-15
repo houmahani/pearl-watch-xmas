@@ -12,4 +12,6 @@ export const WONDERS = {
     // flights just passing over the night (wonders/passingGeese.js), each drawn between these: when, how many, how high (share of the height), how far apart, how fast, how big, how loose
     passing: { firstAfter: [8, 20], every: [22, 40], count: [3, 11], height: [0.07, 0.3], gapPixels: [26, 48], crossSeconds: [11, 21], size: [1.6, 2.5], wander: [0, 10], flap: [0.8, 1.3] },
   },
+  // fireworks once the star is up and the elves thank us: how many, over how long, from where (share of the width, each side), how high they burst (share of the height), the bloom
+  fireworks: { count: 16, overSeconds: 9, firstAfter: 1.2, fromShare: [0.08, 0.36], burstHeight: [0.1, 0.4], riseSeconds: [0.9, 1.4], sparks: 80, bloomPixels: 210, sparkSeconds: 2.2, sparkPixels: 2.4, gravity: 40 },
 };

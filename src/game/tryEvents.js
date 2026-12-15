@@ -1,4 +1,5 @@
 import { startRebuild } from "../rebuild/rebuild.js";
+import { startEndFireworks } from "../wonders/endFireworks.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { THREATS } from "../threats/threats.js";
 import { evening } from "../evening/eveningClock.js";
@@ -29,6 +30,7 @@ export function showTryButtons(clock) {
   for (const [kind, label] of EVENTS) addButton(label, () => THREATS[kind].start(clock.elapsedTime, false));
   for (const [label, start] of WONDER_BUTTONS) addButton(label, () => start(clock.elapsedTime));
   addButton("rebuild", () => startRebuild(treeGeometry().centreX, treeGeometry().centreY, clock.elapsedTime));
+  addButton("fireworks", () => startEndFireworks(clock.elapsedTime));
   addButton("day", () => { evening.progress = DAY; });
   addButton("night", () => { evening.progress = NIGHT; });
   addButton("star up", () => { if (star.state !== "up") placeStar(clock.elapsedTime); });

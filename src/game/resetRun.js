@@ -22,6 +22,7 @@ import { resetToppling } from "../crew/toppleLadder.js";
 import { resetMind } from "../threats/magpie/magpieMind.js";
 import { resetBonding } from "../bonding/bonding.js";
 import { resetBubble } from "../wish/bubble.js";
+import { stopEndFireworks } from "../wonders/endFireworks.js";
 
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
@@ -47,5 +48,6 @@ export function resetRun() {
   if (isRebuilding()) finishRebuild();
   resetBonding();
   resetBubble();
+  stopEndFireworks();
   clearTally();
 }
