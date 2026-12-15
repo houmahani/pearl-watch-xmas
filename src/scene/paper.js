@@ -12,14 +12,18 @@ const GEOMETRY = treeGeometry();
 // the tree's heart in world units, pushed back to the paper's depth (the paper sits behind, so it looks larger there)
 const TREE_CENTRE = vec2(GEOMETRY.centreX / GRID.width * WORLD.width - WORLD.width / 2, WORLD.bottom + WORLD.height - GEOMETRY.centreY / GRID.height * WORLD.height);
 const PAPER_DEPTH_SCALE = 1.8;
+const PAPER_WIDTH = 12, PAPER_HEIGHT = 24;   // world units: tall enough for a phone held upright
+const GRAIN_SQUARES_PER_UNIT = 250;
+const FIBRES_PER_UNIT = vec2(260 / 12, 9 / 8), FIBRE_SLANT = 5;
+const paperPlace = uv().mul(vec2(PAPER_WIDTH, PAPER_HEIGHT));                    // where on the paper, in world units
 
 export const paperGrain = uniform(PAPER.grain);
 export const paperFibres = uniform(PAPER.fibres);
 export const paperMaterial = new THREE.MeshBasicNodeMaterial({ depthWrite: false });
-export const paperPixel = uv().mul(vec2(3000, 2000)).floor();                     // one random value per tiny square
-export const fineGrain = hash(paperPixel.x.add(paperPixel.y.mul(7919))).sub(0.5);
+export const paperPixel = paperPlace.mul(GRAIN_SQUARES_PER_UNIT).floor();                     // one random value per tiny square
+export const fineGrain = hash(paperPixel.x.add(paperPixel.y.mul(3001))).sub(0.5);   // 3001: one more than the squares in a row
 // fibres: long thin streaks on a diagonal, like the reference paper
-export const fibreCoordinate = uv().mul(vec2(260, 9)).add(vec2(uv().y.mul(40), 0));
+export const fibreCoordinate = paperPlace.mul(FIBRES_PER_UNIT).add(vec2(paperPlace.y.mul(FIBRE_SLANT), 0));
 export const fibreCell = fibreCoordinate.floor();
 export const fibres = hash(fibreCell.x.add(fibreCell.y.mul(613))).sub(0.5);
 // the air around the tree, on the evening's sky: its warm light spreads behind it, a soft dusk gathers towards the edges, an icy mist lies low on the right
@@ -33,7 +37,7 @@ const nightFromTree = positionWorld.xy.div(PAPER_DEPTH_SCALE).sub(TREE_CENTRE).d
 const nightHalo = exp(nightFromTree.dot(nightFromTree).negate()).mul(NIGHT_LIGHT.haloStrength).mul(eveningLight.glow);
 const litAir = mix(air, color(NIGHT_LIGHT.halo), nightHalo);
 paperMaterial.colorNode = litAir.add(fineGrain.mul(paperGrain)).add(fibres.mul(paperFibres));
-export const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), paperMaterial);
+export const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(PAPER_WIDTH, PAPER_HEIGHT), paperMaterial);
 paperSheet.position.z = -2;
 paperSheet.renderOrder = -1;
 scene.add(paperSheet);
