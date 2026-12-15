@@ -47,6 +47,7 @@ export function waitForSand(elf, deltaSeconds) {
 }
 export function answerSandRequest(elf) {
   for (const request of openRequests("bringSand")) {
+    if (!request.from.hole) { closeRequestsFrom(request.from); continue; }   // the climber gave up meanwhile
     const willing = pseudoRandom(elf.index * 977 + request.from.index * 31 + Math.floor(request.from.hole.x)) < traitsOf(elf).helpful;
     if (!willing) continue;
     request.takenBy = elf;

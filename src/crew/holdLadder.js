@@ -23,6 +23,7 @@ export function stopAskingForHolder(elf) {
 // A free elf takes a request if it is willing (its own stable mood about this one) and it is the closest willing one.
 export function answerHoldRequest(elf) {
   for (const request of openRequests("holdLadder")) {
+    if (!request.from.hole || !LADDER_TASKS.has(request.from.task)) { closeRequestsFrom(request.from); continue; }   // the climber gave up meanwhile
     const willing = pseudoRandom(elf.index * 131 + request.from.index * 17 + Math.floor(request.from.hole.x)) < traitsOf(elf).helpful;
     if (!willing) continue;
     request.takenBy = elf;
