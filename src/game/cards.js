@@ -1,6 +1,4 @@
-import { NIGHTS } from "../data/chapters.js";
 import { currentNight } from "./chapter.js";
-import { game } from "./gameState.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
@@ -65,9 +63,9 @@ export const showChoiceCard = (content) => showCard(content);
 // Before the run: the goal, what to do, and the four you'll do it with (their warmth comes later, at the first midnight).
 export function showOpeningCard(then) {
   showCard({
-    kicker: `${NIGHTS[0].date} to 24 December`,
+    kicker: "Christmas Eve",
     title: "Dress the tree for Christmas",
-    line: "Help the elves hang every pearl by the 24th. Tap the magpies before they steal them.",
+    line: "Help the elves hang every pearl. Tap the magpies before they steal them.",
     extra: buildMeetTheFour,
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },
@@ -99,12 +97,13 @@ export function showRecapCard(tally, score, nextDate, then) {
 
 // The tree fell: on which night, the pearls saved, the best so far, and again from the first.
 export function showFallCard(score, isBest, then) {
-  const night = currentNight();
-  const best = isBest ? "Your furthest yet." : `Your best: ${NIGHTS[game.best - 1]?.date ?? NIGHTS[0].date} December.`;
-  showCard({ kicker: `The tree fell on ${night.date} December`, title: `${score.kept} of ${score.brought} pearls saved`, line: best, button: `Try the ${night.date}th again` }, then);
+  showCard({ kicker: "The magpies tore the tree apart", title: `${score.kept} of ${score.brought} pearls saved`, line: "The elves will build it again.", button: "Try again" }, then);
 }
 
-// Christmas Eve held: the star is up; the score is the pearls the thieves left.
+// Christmas Eve held: the star is up; the score is the pearls the thieves left, and the elves' word on it.
 export function showWinCard(score, then) {
-  showCard({ kicker: "Christmas Eve · the tree held", title: `${score.kept} of ${score.brought} pearls`, line: "The star is up. The elves thank you.", button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
+  const line = score.kept === score.brought ? "Every pearl saved. The elves thank you."
+    : score.kept === 0 ? "The magpies took every pearl. The star shines all the same."
+    : `The star is up, and ${score.kept} ${score.kept === 1 ? "pearl shines" : "pearls shine"} with it.`;
+  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
 }

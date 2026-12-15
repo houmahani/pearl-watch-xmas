@@ -19,8 +19,7 @@ export function buildMeetTheFour(container) {
     row.append(tile);
     return { elf, canvas };
   });
-  const warmth = Object.assign(document.createElement("p"), { className: "meet-warmth", textContent: "At night, the pearls' light keeps them warm." });
-  container.replaceChildren(row, warmth);
+  container.replaceChildren(row);
   const animate = (time) => {
     if (!container.isConnected || container.closest("[hidden]")) return;
     portraits.forEach(({ elf, canvas }, order) => drawElvesOn(canvas, SIZE.scale * elf.size, () => {

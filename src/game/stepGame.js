@@ -26,6 +26,7 @@ import { forgetSome } from "../threats/magpie/magpieMind.js";
 import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepArrival } from "../arrival/arrival.js";
+import { startAurora } from "../wonders/aurora.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
@@ -68,6 +69,7 @@ function endTheNight(seconds) {
     game.phase = "won";
     game.wonAt = seconds;
     if (star.state !== "up") placeStar(seconds);
+    startAurora(seconds);   // the sky answers the star
     return;
   }
   game.phase = "card";

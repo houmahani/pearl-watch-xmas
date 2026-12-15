@@ -2,7 +2,7 @@
 // pushes harder while the visitor saves everything (streakPush per save in a row), and gives a breather when the tree is low.
 // Per threat: every [at pressure 0, at 1, at 2] seconds between two (a straight line between; past 2 it keeps shrinking); max: at once, the same way.
 export const DIRECTOR = {
-  rampSeconds: 40,
+  rampSeconds: 60,
   perNight: 0.2,
   calmNight: 0,             // a calm night is paced like the first
   streakPush: 0.04,
@@ -10,11 +10,11 @@ export const DIRECTOR = {
   teachCalm: 4,             // seconds of calm after it
   breatherBelow: 0.66,      // the tree below this: no new threat for breatherSeconds
   breatherSeconds: 5,
-  magpiesAtOnce: [1, 2, 1, 2, 2, 1, 2, 2],   // per night: never more magpies in the air than this, the midnight rush too (2 at most, ever)
+  magpiesAtOnce: [2],   // never more magpies in the air than this, the midnight rush too
   magpiesPerStart: { magpiePair: 2, magpieFeint: 2, magpieSwarm: 2 },
   bondingSlowdown: 5,     // on a bonding night (the first ones) the threats come this many times less often
   kinds: {
-    magpie: { every: [4, 2.6, 1.6], max: [1, 2, 3] },
+    magpie: { every: [8, 5.5, 4], max: [1, 1, 2] },
     magpiePair: { every: [6, 4, 2.5], max: [1, 1, 2] },
     magpieFast: { every: [6, 4, 2.6], max: [1, 1, 2] },
     magpieBig: { every: [9, 6, 4], max: [1, 1, 2] },
