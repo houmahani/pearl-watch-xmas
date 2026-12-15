@@ -41,9 +41,8 @@ export const VOICES = {
   catching: ["Got it!", "Catch!", "Mine!"],
   caught: ["Got them!", "Phew!", "Saved!"],
   scold: ["Really?!", "Hey!", "Why?!", "Our tree!"],
-  // defending the pearls: taking a magpie on (split: the hand has the other one), and how the throw went
-  defend: ["Mine!", "I've got it!", "Leave it to me!"],
-  defendSplit: ["You take that one!", "That one's yours!"],
+  // defending the pearls: a snowball at the magpie, and how the throw went
+  defend: ["Snowball!", "Take that!", "Shoo, magpie!"],
   defendHit: ["Got it!", "Bullseye!", "Shoo!"],
   defendMiss: ["Missed!", "Oops…", "Argh!"],
   // the patchwork shows for the first time

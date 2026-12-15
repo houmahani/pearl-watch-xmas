@@ -65,8 +65,7 @@ export function drawOneElf(elf, seconds) {
   }
   if (elf.task === "defend") {   // running under the magpie, then the throw
     const throwing = elf.defence.throwAt !== null, since = seconds - (elf.defence.throwAt ?? seconds);
-    const thinking = !throwing && seconds - elf.defence.since < DEFENCE.thinkSeconds;
-    drawElf(elf.x, elf.y, throwing ? "tossUp" : thinking ? "point" : "run", throwing ? since : elfSeconds, { ...react, surprise: 0, emotion: null, release: DEFENCE.releaseSeconds, prop: throwing && since < DEFENCE.releaseSeconds ? "grain" : null });
+    drawElf(elf.x, elf.y, throwing ? "tossUp" : "run", throwing ? since : elfSeconds, { ...react, surprise: 0, emotion: null, release: DEFENCE.releaseSeconds, prop: throwing && since < DEFENCE.releaseSeconds ? "grain" : null });
     ELF.scale = baseScale;
     return;
   }

@@ -8,7 +8,7 @@ export const DEFENCE = {
   atOnce: 1,
   runPace: 1.8,
   throwFrom: 140,
-  thinkSeconds: 0.45,       // it looks up at the magpie and says so before it runs
+  thinkSeconds: 0.2,        // it looks up at the magpie and says so before it runs
   giveUpSeconds: 1.1,
   releaseSeconds: 0.3,
   flySeconds: 0.45,
