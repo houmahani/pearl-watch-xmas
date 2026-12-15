@@ -10,7 +10,7 @@ import { speak } from "../speech/voice.js";
 import { marvel } from "../wonder/marvel.js";
 import { playSound } from "../sound/sounds.js";
 
-const FREE_TASKS = new Set(["rest", "guard", "toPile"]);
+const FREE_TASKS = new Set(["rest", "guard", "toPile", "sentry"]);
 export const snowballs = [];   // in the air: { from, to, start, magpie, hits }
 const handNear = (magpie) => pointer.screen && Math.hypot(pointer.screen.x - magpie.x, pointer.screen.y - magpie.y) < DEFENCE.handCovers;
 const isComing = (magpie) => magpie.shooedAt === null && (magpie.stage === "eye" || magpie.stage === "dive") && !magpie.variant.decoy;   // once it has picked its pearl
@@ -57,7 +57,7 @@ function throwSnowball(elf, magpie, seconds) {
 
 function stopDefending(elf, seconds) {
   if (elf.defence?.magpie) elf.defence.magpie.defender = null;
-  Object.assign(elf, { task: "rest", defence: null, defendRestUntil: seconds + DEFENCE.restSeconds });
+  Object.assign(elf, { task: elf.sentrySide ? "sentry" : "rest", defence: null, defendRestUntil: seconds + DEFENCE.restSeconds });   // a sentry goes back to its watch
 }
 
 // a snowball reaching its magpie: it hits (the magpie drops its pearl and flees, the elf cheers) or misses (it passes, the elf winces)

@@ -18,4 +18,8 @@ export const DEFENCE = {
   ballRadius: 3.2,          // px
   thoughtDash: [2, 6],      // the dotted line from the elf to the magpie it has chosen
   thoughtAlpha: 0.7,
+  // once the magpies know the side the visitor guards, an elf watches the other one (crew/sentry.js); treeShare: how far out from the trunk it stands, × half the tree's width
+  sentry: { treeShare: 0.8, saySeconds: 3 },
+  // the gap an elf has just chosen to repair: a faint dotted line from its head, for a moment (crew/drawChoice.js)
+  choiceLine: { seconds: 1.4, alpha: 0.45, linePixels: 1.5, ringPixels: 6 },
 };

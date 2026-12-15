@@ -1,8 +1,6 @@
 import { MAGPIE } from "../../config/magpies.js";
 import { cellToScreen } from "../../world/screenMapping.js";
 import { treeGeometry } from "../../tree/treeGeometry.js";
-import { coreElves } from "../../warmth/warmth.js";
-import { say } from "../../speech/speech.js";
 
 // What the magpies, as a flock, have learned about the visitor: on which side of the tree its taps chase them off. They come where it guards least.
 export const mind = { guarded: { [-1]: 0, [1]: 0 }, toldSide: 0 };
@@ -15,15 +13,13 @@ export function guardedShare(side) {
   return total === 0 ? 0.5 : mind.guarded[side] / total;
 }
 
-// a magpie chased off on this side: the flock remembers; once it has clearly learned, an elf warns the visitor
+// a magpie chased off on this side: the flock remembers, and once it has clearly learned, says so in mind.toldSide
 export function noteShoo(screenX) {
   mind.guarded[sideOf(screenX)] += 1;
   const total = mind.guarded[-1] + mind.guarded[1];
   const watched = guardedShare(-1) > MAGPIE.mind.learnedAbove ? -1 : guardedShare(1) > MAGPIE.mind.learnedAbove ? 1 : 0;
   if (total < MAGPIE.mind.learnAfter || watched === 0 || watched === mind.toldSide) return;
-  mind.toldSide = watched;
-  const elf = coreElves()[0];
-  if (elf) say(elf, `Psst… watch the ${watched < 0 ? "right" : "left"}!`, 3.5);
+  mind.toldSide = watched;   // an elf goes to watch the other side (crew/sentry.js)
 }
 
 // the side a magpie comes in from, when it is free to choose: mostly the less guarded one

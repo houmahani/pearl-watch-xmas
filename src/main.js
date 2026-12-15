@@ -112,6 +112,7 @@ import { startAmbience } from "./sound/ambience.js";
 import { startMusic } from "./sound/music.js";
 import { stepSuspense } from "./sound/suspense.js";
 import { landSnowballs, stepDefence } from "./crew/defendPearls.js";
+import { stepSentry } from "./crew/sentry.js";
 import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
@@ -169,6 +170,7 @@ renderer.setAnimationLoop(() => {
     stepMagpies(clock.elapsedTime);
     stepSuspense();
     stepDefence(clock.elapsedTime);
+    stepSentry();
     landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);

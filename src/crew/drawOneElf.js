@@ -148,6 +148,8 @@ export function drawOneElf(elf, seconds) {
   else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
   else if (GATHER_TASKS.has(elf.task)) {
     drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: gatherLadderHeight(elf, ELF.scale), prop: "ladder", ...react });
+  } else if (elf.task === "sentry" && elf.sentryStill) {
+    drawElf(elf.x, elf.y, "stare", elfSeconds, react);   // keeping watch, facing out
   } else if (elf.task === "guard" && elf.guardStill) {
     if (pointer.screen) ELF.facing = Math.sign(pointer.screen.x - elf.x) || ELF.facing;
     drawElf(elf.x, elf.y, isShooing(elf) ? "shoo" : "stare", elfSeconds, react);   // on guard: hands on hips, or shooing the hand away
