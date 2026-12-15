@@ -12,8 +12,9 @@ export const GAME = {
   dusk: 0,                   // and of every later night (0: each day starts again in the afternoon)
   bannerSeconds: 2.6,        // the new night's name over the scene
   starNeeds: 3,              // pearls on the tree at midnight for the star to go up: fewer and the night is lost, no star, no northern lights
-  winCardAfter: 9,           // seconds of grief before the card, when the night is lost
+  winCardAfter: 5,           // seconds of grief before the card, when the night is lost
+  midnightAfterLanding: 1.5, // seconds after the rebuilt tree lands before midnight strikes
   // the night won (game/celebrateTheNight.js): seconds at most for everyone to come down, of northern lights before they greet us, each greeting pose, between two elves, of greeting before the card
-  celebration: { downSeconds: 3, lightsSeconds: 4, greetPoseSeconds: 2.2, greetStagger: 0.4, greetSeconds: 5.5 },
+  celebration: { downSeconds: 2, lightsSeconds: 2.5, greetPoseSeconds: 1.6, greetStagger: 0.3, greetSeconds: 3.5 },
   bestKey: "xmasxp-best-night",
 };

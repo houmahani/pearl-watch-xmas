@@ -7,9 +7,9 @@ export const NIGHTS = [
     beats: [
       { at: 0.3, event: "magpiePair", tip: "Two at once!" },
       { at: 0.42, event: "firstSnow" },
-      { at: 0.72, event: "midnightRush" },
-      { at: 0.55, event: "magpieKing", tip: "The magpie king!!" },
-      { at: 0.85, event: "gust" },
+      { at: 0.55, event: "gust" },
+      { at: 0.66, event: "midnightRush" },
+      { at: 0.84, event: "magpieKing", tip: "The magpie king!!" },   // the night's last moment: midnight strikes once the tree is back (game/midnight.js)
     ],
   },
 ];

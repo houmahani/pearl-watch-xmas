@@ -47,6 +47,8 @@ export function resetRun() {
   resetToppling();
   resetMind();
   if (isRebuilding()) finishRebuild();
+  forgetTonightsBreaking();
+  rebuild.landedAt = null;
   resetBonding();
   resetBubble();
   stopEndFireworks();

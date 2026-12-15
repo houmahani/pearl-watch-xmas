@@ -1,5 +1,4 @@
 import { scatterMagpies } from "../threats/magpie/magpies.js";
-import { isRebuilding } from "../rebuild/rebuild.js";
 import { GAME } from "../config/game.js";
 import { GRID } from "../config/grid.js";
 import { EVENING } from "../config/evening.js";
@@ -29,6 +28,7 @@ import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepArrival } from "../arrival/arrival.js";
 import { startCelebration, stepCelebration, celebrationOver } from "./celebrateTheNight.js";
+import { midnightIsDue } from "./midnight.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
@@ -49,7 +49,7 @@ export function stepGame(seconds, deltaSeconds) {
     stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
     stepDirector(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
-    else if (game.nightHeld >= nightLength() && !isRebuilding()) endTheNight(seconds);
+    else if (midnightIsDue(seconds)) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
     if (seconds - game.fellAt >= GAME.collapseSeconds) {

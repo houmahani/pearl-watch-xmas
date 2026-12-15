@@ -88,5 +88,5 @@ export function finish(seconds = null) {
   resetAskForHelp();
   if (rebuild.pausedNight && isNightPaused()) resumeNight({ shiftThieves: false });   // the magpies flew on during the rebuild
   if (seconds !== null) calmDirector(seconds + REBUILD.calmAfter);   // a breath before the magpies come back
-  Object.assign(rebuild, { phase: "idle", pausedNight: false });
+  Object.assign(rebuild, { phase: "idle", pausedNight: false, landedAt: seconds });
 }
