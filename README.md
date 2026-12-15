@@ -84,6 +84,7 @@ These only work with `npm run dev`.
 | `characters.html` | The elves' test page (development only). |
 | `public/` | Files copied as they are: favicon, home-screen icon, share image. |
 | `src/main.js` | Starts everything and runs the frame loop. |
+| `src/loader/` | The little tree of dots shown while the game loads. |
 | `src/config/` | Every number to tune, one file per subject (`game.js`, `pearls.js`, `magpies.js`, `evening.js`…). |
 | `src/data/` | Content: the tree's measured dots and glow, the elves (`characters.js`), what they say, the music. |
 | `src/sand/` | The sand game on the graphics card: grains falling, knocked loose, scooped and put back. |

@@ -140,6 +140,7 @@ import { keepApart } from "./crew/keepApart.js";
 import { stepEndFireworks } from "./wonders/endFireworks.js";
 import { stepFrost } from "./wonders/frost.js";
 import { stepAurora } from "./wonders/aurora.js";
+import { hideLoader } from "./loader/loader.js";
 
 addEventListener("resize", fitWindow);
 placeCrewAtHome();
@@ -237,3 +238,4 @@ renderer.setAnimationLoop(() => {
   drawGifts(clock.elapsedTime);
   if (senseView.visible) { drawSenses(); drawIntentions(); drawLearning(); drawBelief(); }
 });
+hideLoader();
