@@ -67,6 +67,7 @@ export function stepMagpies(seconds) {
     if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
     if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, share * share);
     if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
+    if (magpie.target.pearl && magpie.target.pearl.state !== "hung" && (magpie.stage === "arrive" || magpie.stage === "eye")) changeTarget(magpie, seconds);   // its pearl fell or was taken
     brushTheTree(magpie, seconds);
     if (magpie.variant.decoy && magpie.stage === "eye" && seconds - (magpie.calledAt ?? -Infinity) > MAGPIE.chatterEvery) { magpie.calledAt = seconds; playSound("magpieCall"); }
     if (share < 1) continue;
@@ -77,6 +78,14 @@ export function stepMagpies(seconds) {
     nextStage(magpie, seconds);
     if (magpie.stage === "eye") { callOutMagpie(magpie, seconds); warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive")); }
   }
+}
+
+// another hung pearl on its side, or it gives up and leaves (not a theft, not a save)
+function changeTarget(magpie, seconds) {
+  magpie.target.pearl.eyedBy = null;
+  const next = choosePearl(magpie.side);
+  if (next.pearl) { magpie.target = next; next.pearl.eyedBy = magpie; return; }
+  Object.assign(magpie, { shooedAt: seconds, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
 }
 
 // over the tree, its wingbeats knock grains loose: a magpie left alone wears the tree away even before it steals

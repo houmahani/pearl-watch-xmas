@@ -12,9 +12,9 @@ import { guardedShare } from "./magpieMind.js";
 // Or, now and then (always with no pearl to take), a spot on the tree to tear at, away from the hand.
 // side (-1 left, 1 right, or null): the side of the tree it came in from, which it keeps to
 export function choosePearl(side = null) {
-  const hung = pearls.filter((pearl) => pearl.state === "hung" && !pearl.eyedBy);
-  // fewer pearls hanging, more often it tears at the tree instead
-  if (Math.random() < MAGPIE.peckChance + (1 - MAGPIE.peckChance) / (1 + hung.length)) return { pearl: null, cell: randomTreeCell() };
+  const free = pearls.filter((pearl) => pearl.state === "hung" && !pearl.eyedBy);
+  const hung = free.length ? free : pearls.filter((pearl) => pearl.state === "hung");   // two may go for the same one
+  if (!hung.length || Math.random() < MAGPIE.peckChance) return { pearl: null, cell: randomTreeCell() };
   let best = null, bestScore = -Infinity;
   for (const pearl of hung) {
     const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
