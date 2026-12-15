@@ -87,6 +87,7 @@ import { relaxTraits } from "./crew/learning/driftTraits.js";
 import { drawLearning } from "./crew/learning/drawLearning.js";
 import { updateHand } from "./visitor/handIntent.js";
 import { breakUnderHand } from "./visitor/breakTree.js";
+import { EXPERIENCE } from "./config/experience.js";
 import { answerTaps } from "./visitor/helpGesture.js";
 import { stepBelief } from "./visitor/visitorBelief.js";
 import { thankIfNowHelper } from "./visitor/thank.js";
@@ -151,24 +152,24 @@ renderer.setAnimationLoop(() => {
   applyEveningLight(stepEveningClock(deltaSeconds));
   runArmedJobs();
   updateHand();
-  breakUnderHand(clock.elapsedTime, deltaSeconds);
+  if (EXPERIENCE.handBreaks) breakUnderHand(clock.elapsedTime, deltaSeconds);
   answerBirdShoo(clock.elapsedTime);
   stepBirds(clock.elapsedTime, true);
   stepGust(clock.elapsedTime, true);
-  feelShake(clock.elapsedTime, deltaSeconds);
+  if (EXPERIENCE.shake) feelShake(clock.elapsedTime, deltaSeconds);
   stepTremor(clock.elapsedTime);
   stepWonderMoments(clock.elapsedTime);
   stepPearls(deltaSeconds, clock.elapsedTime);
   checkForStar(clock.elapsedTime);
   answerCatch(clock.elapsedTime);
-  stepSnowball(clock.elapsedTime, deltaSeconds);
+  if (EXPERIENCE.handBreaks) stepSnowball(clock.elapsedTime, deltaSeconds);   // the naughty visitor's snowball
   stepGame(clock.elapsedTime, deltaSeconds);
   if (!isNightPaused()) {   // a choice in the middle of the night holds the thieves still
     stepMagpies(clock.elapsedTime);
     stepSuspense();
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
-    stepBonding(clock.elapsedTime, deltaSeconds);
+    if (EXPERIENCE.bonding) stepBonding(clock.elapsedTime, deltaSeconds);
   }
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
@@ -179,7 +180,7 @@ renderer.setAnimationLoop(() => {
   answerTaps(clock.elapsedTime);
   const beliefBefore = stepBelief(deltaSeconds);
   thankIfNowHelper(beliefBefore, clock.elapsedTime);
-  if (beliefBefore) { announceVerdict(belief.label); sayWhatWeThink(belief.label); }
+  if (beliefBefore && EXPERIENCE.verdict) { announceVerdict(belief.label); sayWhatWeThink(belief.label); }
   stepVerdict(clock.elapsedTime);
   for (let stepIndex = 0; stepIndex < SETTINGS.stepsPerFrame; stepIndex++) {
     renderer.compute(sandSteps[0]);

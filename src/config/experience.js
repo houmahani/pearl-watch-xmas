@@ -1,0 +1,12 @@
+// What is part of the one-night game. Everything set false is still in the code, only switched off: the player's one gesture is a tap on a magpie.
+// handBreaks: a drag or a hold on the tree knocks grains loose; helpClicks: a click on fallen sand hands it to an elf; shake: shaking the window shakes the tree;
+// worldBirds / worldGusts: birds and gusts of wind now and then; bonding: little games, the clumsy one's drops, the dozer; verdict: the nice/naughty list line
+export const EXPERIENCE = {
+  handBreaks: false,
+  helpClicks: false,
+  shake: false,
+  worldBirds: false,
+  worldGusts: false,
+  bonding: false,
+  verdict: false,
+};
