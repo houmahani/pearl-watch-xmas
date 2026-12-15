@@ -58,7 +58,9 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
 const targetScreen = (magpie) => cellToScreen(magpie.target.cell.x, magpie.target.cell.y);
-const lookout = (magpie) => ({ x: targetScreen(magpie).x + magpie.offset.x, y: targetScreen(magpie).y + magpie.offset.y });
+// where it hovers, kept inside the screen so its ring and its words show on a narrow phone
+const keepOnScreen = (value, size) => Math.min(Math.max(value, MAGPIE.lookoutMargin), size - MAGPIE.lookoutMargin);
+const lookout = (magpie) => ({ x: keepOnScreen(targetScreen(magpie).x + magpie.offset.x, innerWidth), y: keepOnScreen(targetScreen(magpie).y + magpie.offset.y, innerHeight) });
 const ease = (share) => 1 - (1 - share) ** 2;
 
 export function stepMagpies(seconds) {
