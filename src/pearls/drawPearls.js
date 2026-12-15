@@ -26,6 +26,14 @@ export function drawPearl(x, y, colour, seconds, flare = 0) {
   context.beginPath();
   context.arc(x, y, radius * (1 + flare * 0.5), 0, Math.PI * 2);
   context.fill();
+  if (night > 0) {   // at night a white-hot core, glowing too: a pearl must outshine the fairy-light dots around it
+    context.globalAlpha = night;
+    context.fillStyle = HIGHLIGHT;
+    context.beginPath();
+    context.arc(x, y, radius * PEARLS.nightCore, 0, Math.PI * 2);
+    context.fill();
+    context.globalAlpha = 1;
+  }
   context.shadowBlur = 0;
   context.lineWidth = ELF.lineWidth * 0.5 * unit() * (1 - night);
   context.strokeStyle = PUPPET_PALETTE.ink;

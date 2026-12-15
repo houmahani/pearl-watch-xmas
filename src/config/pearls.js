@@ -6,14 +6,15 @@ export const PEARLS = {
   hungAtStart: 3,      // already on the tree when we arrive, so a magpie always has something to steal
   perNight: 6,         // pearls the elves bring tonight, the lowest spots first: the decoration climbs towards the star
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
-  radius: 3,
+  radius: 4.6,
   basketShare: 0.18,
   workers: 3,
   hangSeconds: 0.9,
   spotSpread: 0.78,
   margin: [0.14, 0.1],
   emptySpot: 0.4,          // opacity of the dotted ring where a pearl is still missing
-  glowPixels: 14,           // its halo at night
+  glowPixels: 26,           // its halo at night
+  nightCore: 0.5,           // the white-hot core at night, × radius, so it reads against the glittering tree
   nightPulse: 0.25,         // how much it breathes at night
   shakenLoose: 4,           // cells past the knock's radius where a hung pearl is shaken loose
   gravity: 1400,            // px/s² as it falls
