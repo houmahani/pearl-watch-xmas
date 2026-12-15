@@ -17,6 +17,7 @@ export const treeDispersed = uniform(0);   // 0 the tree whole … 1 all in the 
 export const rebuildDelta = uniform(0);
 export const burstOrigin = uniform(new THREE.Vector2());
 export const handCell = uniform(new THREE.Vector2(-9999, -9999));
+export const handVelocity = uniform(new THREE.Vector2());   // cells/s
 
 const shape = treeGeometry();
 const topLine = shape.topTip.y + (GRID.height - shape.topTip.y) * REBUILD.zones.topShare;

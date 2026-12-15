@@ -1,7 +1,7 @@
 // The rebuild (src/rebuild/): the magpie king crashes through the tree, it bursts into a cloud of every grain, and the elves pull it back together, a part each.
 // Distances in cells, times in seconds.
 // burstSpeed: [min, max] cells/s outwards; burstLift: cells/s upwards; swirl: how fast the cloud turns round the tree; drag: speed lost per second;
-// cloudReach: × the tree's half height, a grain further out is pulled back; hand: the hand stirs the cloud (radius, swirl, push)
+// cloudReach: × the tree's half height, a grain further out is pulled back; hand: the dust near the hand is carried along with it and eddies round it
 // zones: where the tree is cut in four (topShare: the top part, down from the tip; sideShare: × width, the middle part's half width)
 // pace: how fast each one pulls its part back (× 1 / zoneSeconds), and with whom the work is shared (secondShare of the grains still to come)
 export const REBUILD = {
@@ -16,7 +16,16 @@ export const REBUILD = {
   floorMargin: 30,          // cells above the ground the cloud keeps (no grains lying still on the ground line)
   floorPush: 6,
   cloudPull: 1.6,
-  hand: { radius: 70, swirl: 900, push: 260 },
+  hand: {
+    radius: 150,            // cells round the hand that feel it
+    reachSpread: 0.6,       // each grain's own reach, ± half this share
+    follow: 9,              // per second: how quickly a grain near the hand takes on its speed
+    carry: 1.1,             // × the hand's speed
+    swirl: 260,             // cells/s² turning round the hand
+    gather: 120,            // cells/s² towards the hand, so a trail clings to it
+    velocityEase: 0.06,     // seconds: the hand's speed, eased
+    maxSpeed: 1600,         // cells/s
+  },
   burstSeconds: 2.6,
   planSeconds: 2.4,
   zoneSeconds: 7,

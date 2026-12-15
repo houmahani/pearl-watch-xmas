@@ -1,16 +1,18 @@
-import { Fn, If, instanceIndex, instancedArray, uint, float, vec2, vec4, hash, select, sin, cos, time } from "three/tsl";
+import { Fn, If, instanceIndex, instancedArray, uint, float, vec2, vec4, hash, select, sin, cos, time, mix } from "three/tsl";
 import { CELL, GRID } from "../config/grid.js";
 import { REBUILD } from "../config/rebuild.js";
 import { cellCount, cells } from "../sand/grid.js";
 import { withMaker } from "../sand/workLedger.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
-import { burstOrigin, handCell, rebuildDelta, zoneOf } from "./rebuildUniforms.js";
+import { burstOrigin, handCell, handVelocity, rebuildDelta, zoneOf } from "./rebuildUniforms.js";
 import { REBUILD_ROLLS, whoseGrain } from "./flightPath.js";
 
 // Every grain of the tree in flight: where it is from its home (xy, cells) and how fast it goes (zw, cells/s).
 export const flight = instancedArray(cellCount, "vec4");
 const shape = treeGeometry();
 const isHeldCell = (cell) => cell.bitAnd(uint(3)).equal(uint(CELL.held));
+// each grain feels the hand from its own distance, so the stirred cloud has no edge
+const handReach = (index) => hash(index.add(uint(911))).mul(REBUILD.hand.reachSpread).add(1 - REBUILD.hand.reachSpread / 2).mul(REBUILD.hand.radius);
 const cellPosition = () => vec2(float(instanceIndex.mod(uint(GRID.width))), float(instanceIndex.div(uint(GRID.width))));
 
 // the crash: each grain of the tree flies off away from where it was hit, a little up, each at its own speed
@@ -40,8 +42,9 @@ export const driftFlight = Fn(() => {
     velocity.y.subAssign(belowFloor.mul(REBUILD.floorPush).mul(rebuildDelta));
     const fromHand = position.sub(handCell);
     const handDistance = fromHand.length().max(1);
-    const handFeel = float(1).sub(handDistance.div(REBUILD.hand.radius)).max(0).pow(2);
-    velocity.addAssign(vec2(fromHand.y.negate(), fromHand.x).div(handDistance).mul(REBUILD.hand.swirl).add(fromHand.div(handDistance).mul(REBUILD.hand.push)).mul(handFeel).mul(rebuildDelta));
+    const handFeel = float(1).sub(handDistance.div(handReach(instanceIndex))).max(0).pow(1.5);
+    velocity.assign(mix(velocity, handVelocity.mul(REBUILD.hand.carry), handFeel.mul(REBUILD.hand.follow).mul(rebuildDelta).min(1)));   // carried along with the hand
+    velocity.addAssign(vec2(fromHand.y.negate(), fromHand.x).div(handDistance).mul(REBUILD.hand.swirl).sub(fromHand.div(handDistance).mul(REBUILD.hand.gather)).mul(handFeel).mul(rebuildDelta));   // and eddying round it
     velocity.mulAssign(float(1).sub(rebuildDelta.mul(REBUILD.drag)).max(0));
     state.assign(vec4(state.xy.add(velocity.mul(rebuildDelta)), velocity));
   });
