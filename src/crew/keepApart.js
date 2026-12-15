@@ -3,7 +3,7 @@ import { crew } from "./crew.js";
 import { elfScale } from "./updateElf.js";
 
 // standing still on the snow, and free to shuffle a step (not holding, not at its own home spot)
-const SHUFFLES = new Set(["waitLadder", "sentry", "guard", "defend", "waitSand", "rest"]);
+const SHUFFLES = new Set(["sentry", "guard", "defend", "waitSand", "rest"]);
 const canShuffle = (elf) => !elf.helper && elf.climb <= 0 && !elf.onLadder && SHUFFLES.has(elf.task) && !(elf.task === "rest" && Math.abs(elf.x - elf.home) < 2);
 const isStanding = (elf) => elf.climb <= 0 && !elf.onLadder && !elf.onTower;
 

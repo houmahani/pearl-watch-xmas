@@ -15,6 +15,7 @@ import { chooseGap } from "./chooseGap.js";
 import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
 import { TEAMWORK } from "../config/teamwork.js";
 import { TREE } from "../config/tree.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 import { updateGuard } from "./standGuard.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
 import { mayStartWork, sandLeft } from "./shareWork.js";
@@ -164,7 +165,8 @@ export function updateElf(elf, deltaSeconds) {
   } else if (elf.task === "waitLadder") {
     // its turn: walk to the ladder's foot and climb; tired of waiting, it puts up its own a step aside
     if (clock.elapsedTime - elf.waitSince > TEAMWORK.waitLadderGiveUp) {
-      elf.x = elf.waitingFor.x + (Math.sign(elf.x - elf.waitingFor.x) || 1) * inPixels(TEAMWORK.ownLadderAside);
+      const towardsTrunk = Math.sign(cellToScreen(treeGeometry().centreX, GRID.height).x - elf.waitingFor.x) || 1;   // never out into the sky
+      elf.x = elf.waitingFor.x + towardsTrunk * inPixels(TEAMWORK.ownLadderAside);
       takeLadder(elf, holeScreen.y, elfScale(elf), { own: true });
       Object.assign(elf, { task: "climbUp", climb: 0, waitingFor: null });
     } else if (!elf.waitingFor.user && walkTowards(elf, elf.waitingFor.x, deltaSeconds)) startLadder(elf, holeScreen.y);
