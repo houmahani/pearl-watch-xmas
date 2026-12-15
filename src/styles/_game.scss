@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "mixins" as *;
 
 // The game: the night, the time held, the tree gauge and the streak along the top; the chapter card and the fall card in the middle.
@@ -109,6 +110,12 @@
   .card-title { font-size: 34px; }
   .card-line { font-size: 16px; padding: 0 20px; }
 }
+// a phone held upright: the card shrinks a step on shorter screens so the whole stamp fits without scrolling
+@mixin card-zoom($zoom) {
+  .card-paper { zoom: $zoom; width: min(480px, math.div(92vw, $zoom)); max-height: math.div(96vh, $zoom); }
+}
+@media (max-width: 600px) and (max-height: 820px) { @include card-zoom(0.86); }
+@media (max-width: 600px) and (max-height: 640px) { @include card-zoom(0.74); }
 // a phone held sideways: the card and the HUD shrink so the whole card fits the short screen
 @media (max-height: 520px) {
   .card-paper { zoom: 0.6; max-height: 160vh; }
