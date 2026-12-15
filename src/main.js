@@ -113,6 +113,7 @@ import { startMusic } from "./sound/music.js";
 import { stepSuspense } from "./sound/suspense.js";
 import { landSnowballs, stepDefence } from "./crew/defendPearls.js";
 import { stepSentry } from "./crew/sentry.js";
+import { stepVisitorHold } from "./crew/visitorHold.js";
 import { isRebuilding, stepRebuild } from "./rebuild/rebuild.js";
 import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
@@ -173,6 +174,7 @@ renderer.setAnimationLoop(() => {
     stepSuspense();
     stepDefence(clock.elapsedTime);
     stepSentry();
+    stepVisitorHold();
     landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);

@@ -1,3 +1,4 @@
+import { askingLadderAt, holdLadderFor } from "../crew/visitorHold.js";
 import { firstMagpie } from "../threats/magpie/firstMagpieHint.js";
 import { PLAY } from "../config/play.js";
 import { pointer } from "../input/drag.js";
@@ -25,6 +26,8 @@ export function catchableAt(x, y) {
   if (magpie) return { kind: "magpie", magpie };
   const flying = projectileAt(x, y);
   if (flying) return { kind: "projectile", flying };
+  const ladderClimber = askingLadderAt(x, y);
+  if (ladderClimber) return { kind: "ladder", climber: ladderClimber };
   const bonding = bondingAt(x, y);
   if (bonding) return bonding;
   if (offeredStarAt(x, y)) return { kind: "star" };
@@ -50,6 +53,7 @@ export function answerCatch(seconds) {
     if (shooMagpie(found.magpie, seconds)) { cheerTheSave(found.magpie.x, seconds); countTonight("magpieChased"); }
     return;
   }
+  if (found.kind === "ladder") { holdLadderFor(found.climber); return; }   // held while the press lasts (crew/visitorHold.js)
   if (found.kind === "projectile") { burstProjectile(found.flying, seconds); cheerTheSave(found.flying.x, seconds); return; }
   if (BONDING_KINDS.has(found.kind)) { answerBonding(found, seconds); return; }
   let thanker = null;
