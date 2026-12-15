@@ -2,6 +2,7 @@
 // pushes harder while the visitor saves everything (streakPush per save in a row), and gives a breather when the tree is low.
 // Per threat: every [at pressure 0, at 1, at 2] seconds between two (a straight line between; past 2 it keeps shrinking); max: at once, the same way.
 export const DIRECTOR = {
+  calmSpread: 4,   // seconds over which threats come back after a breather (calmDirector), not all at once
   rampSeconds: 60,
   perNight: 0.2,
   calmNight: 0,             // a calm night is paced like the first

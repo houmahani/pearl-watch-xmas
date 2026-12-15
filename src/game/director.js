@@ -28,6 +28,11 @@ export function roomForMagpies(kind) {
   return magpies.length + (DIRECTOR.magpiesPerStart[kind] ?? 1) <= cap;
 }
 
+// a breather: nothing new before then, and each threat's next time pushed past it
+export function calmDirector(untilSeconds) {
+  state.calmUntil = Math.max(state.calmUntil, untilSeconds);
+  for (const kind in state.nextAt) state.nextAt[kind] = Math.max(state.nextAt[kind], untilSeconds + Math.random() * DIRECTOR.calmSpread);
+}
 export function resetDirector() { Object.assign(state, { taughtNight: -1, calmUntil: 0, nextAt: {}, breathed: false }); }
 
 // Teaches tonight's new threat alone, then sends every known threat as often as the pressure asks, never more at once than it allows; a breather when the tree is low.

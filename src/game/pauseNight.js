@@ -13,8 +13,9 @@ export function pauseNight() {
   return true;
 }
 // back to it: every thief's clock moves on by the time spent choosing, so none jumps ahead
-export function resumeNight() {
-  const held = nowSeconds() - pausedAt;
+// shiftThieves false: they kept flying meanwhile (the rebuild), so their clocks must not move
+export function resumeNight({ shiftThieves = true } = {}) {
+  const held = shiftThieves ? nowSeconds() - pausedAt : 0;
   for (const magpie of magpies) magpie.stageStart += held;
   for (const projectile of projectiles) projectile.startedAt += held;
   game.phase = "playing";

@@ -1,3 +1,4 @@
+import { calmDirector } from "../game/director.js";
 import { marvel } from "../wonder/marvel.js";
 import { game } from "../game/gameState.js";
 import { showTip } from "../game/tip.js";
@@ -56,7 +57,7 @@ export function stepRebuild(seconds, deltaSeconds) {
     }
     stepAskForHelp(seconds);
     if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); playSound("cheer"); }
-  } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish();
+  } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish(seconds);
   if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds * 0.3) rebuild.partsShown = true;
   stepConductors(seconds, deltaSeconds);
   stepHelperHands();
@@ -73,12 +74,13 @@ function stepDispersed(deltaSeconds) {
 function nextPhase(phase, seconds) { Object.assign(rebuild, { phase, since: seconds }); }
 
 // every grain home and signed by whoever brought it back (also to cut it short when the run starts again)
-export function finish() {
+export function finish(seconds = null) {
   renderer.compute(signRebuild);
   rebuildActive.value = 0;
   treeDispersed.value = 0;
   releaseConductors();
   resetAskForHelp();
-  if (rebuild.pausedNight && isNightPaused()) resumeNight();
+  if (rebuild.pausedNight && isNightPaused()) resumeNight({ shiftThieves: false });   // the magpies flew on during the rebuild
+  if (seconds !== null) calmDirector(seconds + REBUILD.calmAfter);   // a breath before the magpies come back
   Object.assign(rebuild, { phase: "idle", pausedNight: false });
 }

@@ -37,6 +37,7 @@ export const REBUILD = {
   dispersedSeconds: 0.8,    // the glow fading out as the tree bursts
   revealSeconds: 0.6,       // the four parts light up in their colours
   endSeconds: 1.2,
+  calmAfter: 4,             // seconds with no new magpie once the tree is back
   burstPose: "admire",      // how they watch the cloud
   dropSeconds: 0.8,         // an elf up a ladder or the perch drops to the snow
   standApart: 0.13,         // × the tree's width: the top's elf and the middle's stand this far either side of the trunk
