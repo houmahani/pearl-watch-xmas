@@ -6,10 +6,11 @@ import { cellCount, cells, counters, homeLooks, homeMask } from "./grid.js";
 import { withMaker } from "./workLedger.js";
 
 const BOWL_OFFSET = 3;   // counters[3 + elf index] is that elf's bowl; its maker number is 1 + elf index
+const PLACE_REACH = 3.2;   // × hitRadius: how far round its gap an elf puts back one bowlful
 
 // Scooping and placing each have their own values, so they can never use each other's.
 export const scoopWork = { cellX: uniform(0), cellY: uniform(0), radius: uniform(SETTINGS.scoopRadius), budget: uniform(SETTINGS.bowlSize), bowl: uniform(3, "uint") };
-export const placeWork = { cellX: uniform(0), cellY: uniform(0), radius: uniform(SETTINGS.hitRadius * 2.5), bowl: uniform(3, "uint") };
+export const placeWork = { cellX: uniform(0), cellY: uniform(0), radius: uniform(SETTINGS.hitRadius * PLACE_REACH), bowl: uniform(3, "uint") };
 export const resetPlaceCounter = Fn(() => { atomicStore(counters.element(2), uint(0)); })().compute(1);
 
 // Scoop: take loose grains around a spot (the ground under the elf, or a clump stuck in the branches), topping the bowl up to one bowlful.
@@ -81,7 +82,7 @@ export function armNextJobs() {
   if (armedJobs.place) {
     const job = placeJobs.shift();
     placeWork.cellX.value = job.x; placeWork.cellY.value = job.y;
-    placeWork.radius.value = SETTINGS.hitRadius * 2.5; placeWork.bowl.value = BOWL_OFFSET + job.elfIndex;
+    placeWork.radius.value = SETTINGS.hitRadius * PLACE_REACH; placeWork.bowl.value = BOWL_OFFSET + job.elfIndex;
   }
 }
 export function runArmedJobs() {
