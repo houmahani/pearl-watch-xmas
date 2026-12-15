@@ -135,6 +135,7 @@ import { sayWhatWeThink } from "./visitor/sayWhatWeThink.js";
 import { stepPatchwork } from "./patchwork/patchwork.js";
 import { stepFirstSnow } from "./wonders/firstSnow.js";
 import { stepGeese } from "./wonders/geese.js";
+import { stepPassingGeese } from "./wonders/passingGeese.js";
 import { stepFrost } from "./wonders/frost.js";
 import { stepAurora } from "./wonders/aurora.js";
 
@@ -183,6 +184,7 @@ renderer.setAnimationLoop(() => {
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
   stepGeese(clock.elapsedTime);
+  stepPassingGeese(clock.elapsedTime);
   stepFrost(clock.elapsedTime);
   stepAurora(clock.elapsedTime);
   drawHud();

@@ -7,5 +7,9 @@ export const WONDERS = {
   // the northern lights: how long, how high their lower edge (0 top … 1 bottom), how tall the curtains, their two colours (low and high), how bright
   aurora: { seconds: 22, edgeY: 0.3, height: 0.26, low: "#8FF2D8", high: "#B48CFF", strength: 0.85, danceSeconds: 5 },
   // the wild geese: how many, how long they take to cross, how high (share of the height), their size, the gap between two in the V (px)
-  geese: { count: 9, crossSeconds: 16, y: 0.16, size: 2.2, gapPixels: 40, waveSeconds: 3, nightInk: "#ECEAFF", nightFrom: 0.6 },
+  geese: {
+    count: 9, crossSeconds: 16, y: 0.16, size: 2.2, gapPixels: 40, waveSeconds: 3, nightInk: "#ECEAFF", nightFrom: 0.6,
+    // flights just passing over the night (wonders/passingGeese.js), each drawn between these: when, how many, how high (share of the height), how far apart, how fast, how big, how loose
+    passing: { firstAfter: [8, 20], every: [22, 40], count: [3, 11], height: [0.07, 0.3], gapPixels: [26, 48], crossSeconds: [11, 21], size: [1.6, 2.5], wander: [0, 10], flap: [0.8, 1.3] },
+  },
 };
