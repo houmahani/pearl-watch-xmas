@@ -104,10 +104,14 @@ export function showFallCard(score, isBest, then) {
   showCard({ kicker: "The tree fell apart", title: `${score.kept} of ${score.brought} pearls saved`, line: `The elves will build it again. ${elvesWord()}`, button: "Try again" }, then);
 }
 
+// Midnight with too few pearls: no star tonight
+export function showLostCard(score, then) {
+  showCard({ kicker: "Christmas Eve · midnight", title: `Only ${score.kept} of ${score.brought} pearls`, line: `Not enough light for the star. The elves are heartbroken. ${elvesWord()}`, button: "Try again" }, then);
+}
+
 // Christmas Eve held: the star is up; the score is the pearls the thieves left, and the elves' word on it.
 export function showWinCard(score, then) {
   const line = score.kept === score.brought ? "Every pearl saved. The elves thank you."
-    : score.kept === 0 ? "The magpies took every pearl. The star shines all the same."
     : `The star is up, and ${score.kept} ${score.kept === 1 ? "pearl shines" : "pearls shine"} with it.`;
   showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line: `${line} ${elvesWord()}`, button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
 }

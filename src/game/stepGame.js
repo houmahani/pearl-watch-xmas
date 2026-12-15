@@ -1,3 +1,5 @@
+import { scatterMagpies } from "../threats/magpie/magpies.js";
+import { isRebuilding } from "../rebuild/rebuild.js";
 import { GAME } from "../config/game.js";
 import { GRID } from "../config/grid.js";
 import { EVENING } from "../config/evening.js";
@@ -9,7 +11,8 @@ import { bringPearlsFor, pearlScore } from "../pearls/pearls.js";
 import { star, placeStar } from "../star/star.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
-import { showOpeningCard, showFallCard, showRecapCard, showWinCard } from "./cards.js";
+import { showOpeningCard, showFallCard, showRecapCard, showWinCard, showLostCard } from "./cards.js";
+import { grieveTheNight } from "./grieveTheNight.js";
 import { clearTally, tally } from "./nightTally.js";
 import { NIGHTS } from "../data/chapters.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
@@ -47,7 +50,7 @@ export function stepGame(seconds, deltaSeconds) {
     stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
     stepDirector(seconds);
     if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
-    else if (game.nightHeld >= nightLength()) endTheNight(seconds);
+    else if (game.nightHeld >= nightLength() && !isRebuilding()) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
     if (seconds - game.fellAt >= GAME.collapseSeconds) {
@@ -57,17 +60,20 @@ export function stepGame(seconds, deltaSeconds) {
   } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) {
     game.phase = "card";
     keepBest(run.nightIndex + 1);
-    showWinCard(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });   // a whole new run
+    (game.failed ? showLostCard : showWinCard)(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });   // a whole new run
   }
 }
 
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
 function endTheNight(seconds) {
-  playSound("musicBox");
   game.rush = false;
+  scatterMagpies(seconds);   // midnight: the thieves leave
   if (isLastNight()) {
     game.phase = "won";
     game.wonAt = seconds;
+    game.failed = pearlScore().kept < GAME.starNeeds;
+    if (game.failed) { grieveTheNight(seconds); return; }   // not enough light: no star, no northern lights
+    playSound("musicBox");
     if (star.state !== "up") placeStar(seconds);
     startAurora(seconds);   // the sky answers the star
     return;

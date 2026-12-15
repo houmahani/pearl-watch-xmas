@@ -27,6 +27,7 @@ const EVENTS = {
   frost: (seconds) => isQuiet(seconds) && (startFrost(seconds), true),
   aurora: (seconds) => isQuiet(seconds) && (startAurora(seconds), true),
   geese: (seconds) => isQuiet(seconds) && (startGeese(seconds), true),
+  geesePassing: (seconds) => (startGeese(seconds, { quiet: true }), true),   // just beauty over the night
   helloTip: (seconds) => isQuiet(seconds) && (sayFromOne("eager", "Psst… hand on me!"), true),
   tickleTip: (seconds) => isQuiet(seconds) && (sayFromOne("clumsy", "No tickling… hee!"), true),
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,

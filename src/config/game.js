@@ -11,6 +11,7 @@ export const GAME = {
   firstDusk: 0,              // the evening's progress at the start of the first night (0 = afternoon)
   dusk: 0,                   // and of every later night (0: each day starts again in the afternoon)
   bannerSeconds: 2.6,        // the new night's name over the scene
+  starNeeds: 3,              // pearls on the tree at midnight for the star to go up: fewer and the night is lost, no star, no northern lights
   winCardAfter: 9,           // seconds of the star shining (and the northern lights) before the card
   bestKey: "xmasxp-best-night",
 };

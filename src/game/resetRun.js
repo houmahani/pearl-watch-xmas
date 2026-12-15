@@ -1,3 +1,4 @@
+import { finish as finishRebuild, isRebuilding } from "../rebuild/rebuild.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
 import { pearls, startingState } from "../pearls/pearls.js";
 import { star } from "../star/star.js";
@@ -36,13 +37,14 @@ export function resetRun() {
   restartNights();
   evening.progress = GAME.firstDusk;
   health.value = 1;
-  Object.assign(game, { held: 0, nightHeld: 0, combo: 0, bestCombo: 0 });
+  Object.assign(game, { held: 0, nightHeld: 0, combo: 0, bestCombo: 0, failed: false });
   resetDirector();
   resetNightBeats();
   resetMagpies();
   resetProjectiles();
   resetToppling();
   resetMind();
+  if (isRebuilding()) finishRebuild();
   resetBonding();
   resetBubble();
   clearTally();
