@@ -4,6 +4,7 @@ import { crew } from "../crew/crew.js";
 import { elfScale } from "../crew/updateElf.js";
 import { groundScreenY } from "../world/screenMapping.js";
 import { context } from "../draw/overlay.js";
+import { babble } from "../sound/elfVoice.js";
 
 const now = () => performance.now() / 1000;
 let lastSaidAt = -Infinity;
@@ -16,6 +17,7 @@ export function say(elf, text, seconds = SPEECH.seconds, { urgent = false } = {}
   for (const other of talking) other.speech = null;   // an urgent one cuts in
   elf.speech = { text, from: now(), until: now() + seconds };
   lastSaidAt = now();
+  if (!elf.helper) babble(elf.personality, text);
   return true;
 }
 
