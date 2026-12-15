@@ -15,9 +15,14 @@ export function stepSuspense() {
   if (on !== state.on) { state.on = on; duckMusic(on); state.nextPulseAt = now(); }
   if (!on || now() < state.nextPulseAt) return;
   const eyeing = coming.some((magpie) => magpie.stage === "eye");
+  playSuspensePulse(eyeing);
+  state.nextPulseAt = now() + (eyeing ? SUSPENSE.eyePulseSeconds : SUSPENSE.pulseSeconds);
+}
+
+// one beat: the low pulse and a high note of the trembling pair (stronger while a magpie eyes its pearl)
+export function playSuspensePulse(eyeing = false) {
   playTone({ frequency: SUSPENSE.low, type: "sine", level: SOUND.levels.suspense, attack: 0.01, decay: 0.3, glideTo: SUSPENSE.low * 0.9 });
   const high = SUSPENSE.high[state.pulse % SUSPENSE.high.length];
   playTone({ frequency: high, type: "sine", level: SOUND.levels.suspense * (eyeing ? 0.35 : 0.2), attack: 0.05, decay: 0.25 });
   state.pulse += 1;
-  state.nextPulseAt = now() + (eyeing ? SUSPENSE.eyePulseSeconds : SUSPENSE.pulseSeconds);
 }

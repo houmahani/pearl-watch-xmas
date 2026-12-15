@@ -30,6 +30,11 @@ export function duckMusic(ducked) {
   state.bus.gain.setTargetAtTime(ducked ? MUSIC.duck : 1, audio.context.currentTime, MUSIC.duckSeconds / 3);
 }
 
+// the music in or out entirely (?sound, to hear the other sounds alone)
+export function setMusicOn(on) {
+  if (state.bus) state.bus.gain.setTargetAtTime(on ? 1 : 0, audio.context.currentTime, MUSIC.duckSeconds / 3);
+}
+
 function bookNotes() {
   const beatSeconds = 60 / MUSIC.beatsPerMinute;
   while (state.nextNoteAt < audio.context.currentTime + LOOKAHEAD_SECONDS) {

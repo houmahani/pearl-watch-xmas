@@ -32,7 +32,7 @@ import { startCelebration, stepCelebration, celebrationOver } from "./celebrateT
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
-if (ADDRESS_OPTIONS.try) game.phase = "try";   // otherwise the arrival: no card until the visitor has met the elves (arrival/arrival.js)
+if (ADDRESS_OPTIONS.try || ADDRESS_OPTIONS.sound) game.phase = "try";   // otherwise the arrival: no card until the visitor has met the elves (arrival/arrival.js)
 
 // The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;
 // Christmas Eve held, the star goes up.

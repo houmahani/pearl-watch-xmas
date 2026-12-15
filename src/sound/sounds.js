@@ -22,7 +22,8 @@ const SOUNDS = {
   grains: (size = 1) => {
     if (now() - lastGrains < SOUND.grainsEvery) return;
     lastGrains = now();
-    playNoise({ filter: "highpass", frequency: 3500, level: level.grains * Math.min(2, size), attack: 0.01, decay: 0.25 + Math.min(0.5, size * 0.1), sweepTo: 6000 });
+    const taps = 3 + Math.min(4, Math.round(size));
+    for (let tap = 0; tap < taps; tap++) playNoise({ filter: "lowpass", frequency: 900 + Math.random() * 700, q: 0.7, level: level.grains * (0.5 + Math.random() * 0.5), attack: 0.004, decay: 0.05, when: Math.random() * 0.25 });
   },
   // ice breaking: bright scattered glass
   ice: () => { for (let shard = 0; shard < 6; shard++) playBell(2400 + Math.random() * 2600, level.ice * (0.6 + Math.random() * 0.4), 0.3, shard * 0.02 + Math.random() * 0.03); playNoise({ filter: "highpass", frequency: 4000, level: level.ice * 0.6, decay: 0.15 }); },
@@ -50,6 +51,7 @@ const SOUNDS = {
   musicBox: (phrase = [1047, 1319, 1568, 2093]) => phrase.forEach((note, step) => playBell(note, level.musicBox, 1.4, step * 0.22)),
 };
 
+export const SOUND_NAMES = Object.keys(SOUNDS);
 export function playSound(name, ...details) {
   if (!canPlay()) return;
   SOUNDS[name]?.(...details);

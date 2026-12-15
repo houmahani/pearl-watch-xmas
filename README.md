@@ -25,6 +25,7 @@ Needs a browser with WebGPU (Chrome, Edge, Safari 26+).
 - `?orbit`: one elf runs round the tree, to check its depth.
 - `?bird`: a bird (or a little flock) flies by every few seconds and brushes the tree. Click it to shoo it away.
 - `?gust`: a gust of snowy wind every few seconds.
+- `?sound`: no game, one button per sound to hear each on its own: every sound, each elf talking and gasping, stirring the dust cloud, the suspense, and switches to dip or stop the music and the wind.
 - `?senses` (or "what the elves sense" in the debug panel): shows what the elves sense, tile by tile: holes in the tree (violet), loose grains (blue), where elves are working (teal), where the visitor's hand passed (orange), a dotted line from each elf to the gap it chose, with its reason, and above each elf how far its character has drifted with what happened to it (bar to the right: more, to the left: less). In the top left: what the crew believes about the visitor (kindness, relentlessness) and what it changes (wariness, when the guard comes, how many guards).
 
 ## Tuning

@@ -105,6 +105,7 @@ import { stepSnowball } from "./play/snowball.js";
 import { stepGame } from "./game/stepGame.js";
 import { hideDebugBehindKey } from "./helpers/debugToggle.js";
 import { showTryButtons } from "./game/tryEvents.js";
+import { showSoundButtons } from "./sound/soundBoard.js";
 import { listenForAudio } from "./sound/audio.js";
 import { startAmbience } from "./sound/ambience.js";
 import { startMusic } from "./sound/music.js";
@@ -152,6 +153,7 @@ startMusic();
 showSoundToggle();
 export const clock = new THREE.Clock();
 if (ADDRESS_OPTIONS.try) showTryButtons(clock);
+if (ADDRESS_OPTIONS.sound) showSoundButtons();
 export let framesPerSecond = 60;
 renderer.setAnimationLoop(() => {
   const deltaSeconds = Math.min(clock.getDelta(), 0.1);
