@@ -136,6 +136,8 @@ import { stepPatchwork } from "./patchwork/patchwork.js";
 import { stepFirstSnow } from "./wonders/firstSnow.js";
 import { stepGeese } from "./wonders/geese.js";
 import { stepPassingGeese } from "./wonders/passingGeese.js";
+import { strollHomes } from "./crew/strollHome.js";
+import { stepEndFireworks } from "./wonders/endFireworks.js";
 import { stepFrost } from "./wonders/frost.js";
 import { stepAurora } from "./wonders/aurora.js";
 
@@ -179,12 +181,14 @@ renderer.setAnimationLoop(() => {
     landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
-    if (EXPERIENCE.bonding) stepBonding(clock.elapsedTime, deltaSeconds);
+    stepBonding(clock.elapsedTime, deltaSeconds);
   } else if (isRebuilding()) stepMagpies(clock.elapsedTime);   // the night holds still in the rebuild, but the king and the scared ones fly off
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
   stepGeese(clock.elapsedTime);
   stepPassingGeese(clock.elapsedTime);
+  stepEndFireworks(clock.elapsedTime);
+  strollHomes(clock.elapsedTime);
   stepFrost(clock.elapsedTime);
   stepAurora(clock.elapsedTime);
   drawHud();
