@@ -8,7 +8,6 @@ import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { bringPearlsFor, pearlScore } from "../pearls/pearls.js";
-import { star, placeStar } from "../star/star.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
 import { showOpeningCard, showFallCard, showRecapCard, showWinCard, showLostCard } from "./cards.js";
@@ -29,8 +28,7 @@ import { forgetSome } from "../threats/magpie/magpieMind.js";
 import { showTip } from "./tip.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepArrival } from "../arrival/arrival.js";
-import { startAurora } from "../wonders/aurora.js";
-import { startEndFireworks } from "../wonders/endFireworks.js";
+import { startCelebration, stepCelebration, celebrationOver } from "./celebrateTheNight.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
@@ -58,26 +56,28 @@ export function stepGame(seconds, deltaSeconds) {
       game.phase = "card";
       showFallCard(pearlScore(), keepBest(run.nightIndex + 1), () => { resetRun(); restoreCheckpoint(); startPlaying(); });   // tonight again, as it began
     }
-  } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) {
-    game.phase = "card";
-    keepBest(run.nightIndex + 1);
-    (game.failed ? showLostCard : showWinCard)(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });   // a whole new run
-  }
+  } else if (game.phase === "won" && !game.failed) {
+    stepCelebration(seconds);
+    if (celebrationOver()) showEndCard();
+  } else if (game.phase === "won" && seconds - game.wonAt >= GAME.winCardAfter) showEndCard();
+}
+// the end of the run: the win card (or the lost one), then a whole new run
+function showEndCard() {
+  game.phase = "card";
+  keepBest(run.nightIndex + 1);
+  (game.failed ? showLostCard : showWinCard)(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });
 }
 
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
 function endTheNight(seconds) {
   game.rush = false;
-  scatterMagpies(seconds);   // midnight: the thieves leave
+  scatterMagpies(seconds, { king: true });   // midnight: the thieves leave, all of them
   if (isLastNight()) {
     game.phase = "won";
     game.wonAt = seconds;
     game.failed = pearlScore().kept < GAME.starNeeds;
     if (game.failed) { grieveTheNight(seconds); return; }   // not enough light: no star, no northern lights
-    playSound("musicBox");
-    if (star.state !== "up") placeStar(seconds);
-    startAurora(seconds);   // the sky answers the star
-    startEndFireworks(seconds);   // and the village lets off fireworks
+    startCelebration(seconds);   // everyone down, one carries the star up, the sky answers, they thank us
     return;
   }
   game.phase = "card";

@@ -84,8 +84,9 @@ export function stepMagpies(seconds) {
 }
 
 // the crash scares every other magpie off: they flee, with whatever they carry
-export function scatterMagpies(seconds) {
-  for (const magpie of magpies) if (!magpie.king && magpie.stage !== "flee") {
+// king: midnight sends even the king away (in the rebuild it is the one that crashed)
+export function scatterMagpies(seconds, { king = false } = {}) {
+  for (const magpie of magpies) if ((king || !magpie.king) && magpie.stage !== "flee") {
     if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
     Object.assign(magpie, { shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
   }

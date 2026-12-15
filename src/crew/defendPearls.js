@@ -18,6 +18,7 @@ const isComing = (magpie) => magpie.shooedAt === null && (magpie.stage === "eye"
 
 // Each frame: a magpie nobody has taken on and the hand isn't covering gets the free elf who can be under it soonest.
 export function stepDefence(seconds) {
+  if (game.phase !== "playing" && game.phase !== "try") return;   // midnight: the thieves are gone
   if (crew.filter((elf) => elf.task === "defend").length >= (game.rush ? DEFENCE.atOnceInRush : DEFENCE.atOnce)) return;
   const open = magpies.filter((magpie) => magpie.stage === "eye" && isComing(magpie) && !magpie.defender && !handNear(magpie));
   for (const magpie of open) {

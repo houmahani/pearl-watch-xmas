@@ -15,6 +15,7 @@ import { chooseGap } from "./chooseGap.js";
 import { leaveLadder, ladderNear, takeLadder } from "./ladders.js";
 import { TEAMWORK } from "../config/teamwork.js";
 import { TREE } from "../config/tree.js";
+import { game } from "../game/gameState.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { updateGuard } from "./standGuard.js";
 import { bowlsReadSince, grainsInBowl } from "./readBowls.js";
@@ -87,6 +88,7 @@ export function updateElf(elf, deltaSeconds) {
   if (GATHER_TASKS.has(elf.task)) { updateGathering(elf, deltaSeconds, elfScale(elf)); return; }
   if (elf.task === "rest") {
     if (stepColdElf(elf, walkTowards, deltaSeconds)) return;   // ill at home, or going home for good
+    if (game.phase === "won" || game.phase === "card") { walkTowards(elf, elf.home, deltaSeconds); return; }   // the night is over: no more work
     if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
     if (sensingIsLive()) {
       if (hasWork()) {
@@ -133,7 +135,7 @@ export function updateElf(elf, deltaSeconds) {
     if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY && !staresAtTheHand()) elf.task = "toPerch";   // with a breaker about, it stays down
     return;
   }
-  const holeScreen = cellToScreen(elf.hole.x, elf.hole.y);
+  const holeScreen = elf.hole ? cellToScreen(elf.hole.x, elf.hole.y) : { x: elf.x, y: groundScreenY() };   // no gap any more (the night ended): only the way down is left
   if (elf.task === "toPile") {
     const pileX = cellToScreen(elf.pileColumn, GRID.height).x;
     if (elf.willTrip && Math.abs(pileX - elf.x) < 120) {
