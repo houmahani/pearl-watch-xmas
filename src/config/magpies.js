@@ -39,6 +39,7 @@ export const MAGPIE = {
   nightHalo: { colour: "#E6E9FF", blurPixels: 14, from: 0.55 },
   aim: { dashPixels: [2, 7], alpha: 0.55, ringPixels: 16, pulsePerSecond: 2.5 },
   miss: { seconds: 0.45, ringPixels: 30, missReach: 3 },
+  hint: { ringPixels: 40, wordPixels: 22, words: "tap to shoo!" },   // round the coming magpie until the visitor has shooed one (firstMagpieHint.js)
   feathers: 10,             // feathers burst when it is shooed
   featherSeconds: 0.9,
 };

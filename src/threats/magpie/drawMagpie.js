@@ -4,6 +4,7 @@ import { context } from "../../draw/overlay.js";
 import { drawDot, drawTaperedCurve } from "../../draw/ink.js";
 import { magpies } from "./magpies.js";
 import { drawAim, drawMisses, lightMagpieAtNight } from "./drawMagpieCues.js";
+import { drawFirstMagpieHint } from "./firstMagpieHint.js";
 
 const FLAP_RATE = 7;          // wingbeats per second (faster as it dives or flees)
 const EYE_GLINT = "#FFD88E";  // the glint in its eye while it eyes its pearl
@@ -25,6 +26,7 @@ export function drawMagpies(seconds) {
   }
   drawFeathers(seconds);
   drawMisses();
+  drawFirstMagpieHint(seconds);
 }
 
 function drawOneMagpie(x, y, facing, lift, eyeing, sizeTimes) {

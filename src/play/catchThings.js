@@ -1,3 +1,4 @@
+import { firstMagpie } from "../threats/magpie/firstMagpieHint.js";
 import { PLAY } from "../config/play.js";
 import { pointer } from "../input/drag.js";
 import { crew } from "../crew/crew.js";
@@ -45,6 +46,7 @@ export function answerCatch(seconds) {
   if (!found) return;
   if (found.kind === "magpie") {
     burstFeathers(found.magpie.x, found.magpie.y, seconds);
+    firstMagpie.shooed = true;
     if (shooMagpie(found.magpie, seconds)) { cheerTheSave(found.magpie.x, seconds); countTonight("magpieChased"); }
     return;
   }
