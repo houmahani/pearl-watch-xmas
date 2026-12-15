@@ -9,6 +9,7 @@ import { senseAt } from "../senses/senses.js";
 import { crew } from "./crew.js";
 import { totalMissing } from "./senseSand.js";
 import { DONE_THRESHOLD } from "./updateElf.js";
+import { isInsideTreeCone } from "../tree/treeGeometry.js";
 
 export const GATHER_TASKS = new Set(["climbToGather", "climbFromGather"]);
 const MIN_STUCK_GRAINS = 6;        // loose grains in a tile before it's worth climbing for (any at all once the tree is nearly whole)
@@ -28,7 +29,7 @@ export function findStuckGrains(elf, gapX) {
       const stuck = senseAt("loose", tileX, tileY);
       if (stuck < minimum) continue;
       const cellX = (tileX + 0.5) * GRID.width / TILES.width;
-      if (someoneGathering(cellX, elf)) continue;
+      if (!isInsideTreeCone(cellX, cellY) || someoneGathering(cellX, elf)) continue;   // never up a ladder into the empty sky
       const score = stuck - DISTANCE_COST * stuck * Math.abs(cellX - gapX) / GRID.width;
       if (!best || score > best.score) best = { x: cellX, y: cellY, score };
     }

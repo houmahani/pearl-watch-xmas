@@ -14,3 +14,11 @@ function buildTree() {
 
 const GEOMETRY = buildTree();
 export function treeGeometry() { return GEOMETRY; }
+
+const CONE_MARGIN = 1.1;   // a little wider than the cone, so grains on a bough's tip still count
+// Whether a cell lies inside the tree's cone (from its top tip to its full width at the ground), not in the trail of dots beside it.
+export function isInsideTreeCone(cellX, cellY) {
+  const { topTip, width, centreX } = GEOMETRY;
+  const down = (cellY - topTip.y) / (GRID.height - 1 - topTip.y);
+  return down >= 0 && Math.abs(cellX - centreX) <= down * width / 2 * CONE_MARGIN;
+}
