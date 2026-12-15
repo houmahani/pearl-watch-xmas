@@ -35,13 +35,17 @@ export let calmTime = 0;
 
 // how long everyone has been home with nothing to do (idles and the perch wait for it)
 export function updateCalmTime(isCalm, deltaSeconds) { calmTime = isCalm ? calmTime + deltaSeconds : 0; }
+// its spot on the snow: its side of the tree, inner or outer, moved by its last stroll, never off the screen
+export function homeOf(elf) {
+  const side = elf.index % 2 === 0 ? -1 : 1;
+  const homeShare = HOME_SPOTS[Math.min(Math.floor(elf.index / 2), HOME_SPOTS.length - 1)];
+  const spot = treeGeometry().centreX + (side * homeShare + (elf.homeShift ?? 0)) * treeGeometry().width / 2;
+  return Math.min(innerWidth - TREE.homeMargin, Math.max(TREE.homeMargin, cellToScreen(spot, GRID.height).x));
+}
 export function placeCrewAtHome() {
   for (const elf of crew) {
     if (elf.helper) continue;
-    const side = elf.index % 2 === 0 ? -1 : 1;
-    const homeShare = HOME_SPOTS[Math.min(Math.floor(elf.index / 2), HOME_SPOTS.length - 1)];
-    const spot = treeGeometry().centreX + side * homeShare * treeGeometry().width / 2;
-    elf.home = cellToScreen(spot, GRID.height).x;
+    elf.home = homeOf(elf);
     if (!elf.x) elf.x = elf.home;
   }
 }

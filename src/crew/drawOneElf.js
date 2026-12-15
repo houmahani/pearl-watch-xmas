@@ -7,6 +7,7 @@ import { drawElf } from "../elf/drawElf.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { surfaceScreenY } from "./senseSand.js";
 import { REST_DELAY, calmTime } from "./crew.js";
+import { restPose } from "./idles.js";
 import { traitsOf } from "./personalities.js";
 import { BRAVO_POSES, finale, topTipCell } from "./finale.js";
 import { drawLeaningLadder, perchCell } from "./perch.js";
@@ -189,9 +190,9 @@ export function drawOneElf(elf, seconds) {
       { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: elf.task === "paint" ? "brush" : "ladder", ...react });
   } else {
     const atHome = Math.abs(elf.x - elf.home) < 2;
-    if (elf.task === "rest" && atHome && calmTime > REST_DELAY) drawPlayingElf(elf, elfSeconds, seconds, react.gaze);
+    if (elf.task === "rest" && atHome && (elf.idle || calmTime > REST_DELAY)) drawPlayingElf(elf, elfSeconds, seconds, react.gaze);
     else {
-      const poseName = elf.task === "rest" ? (atHome ? "sit" : "walk") : elf.carrying > 0 ? "carry" : "walk";
+      const poseName = elf.task === "rest" ? (atHome ? restPose(elf) : "walk") : elf.carrying > 0 ? "carry" : "walk";
       drawElf(elf.x, elf.y, poseName, elfSeconds, react);
     }
   }

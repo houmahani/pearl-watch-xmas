@@ -3,6 +3,7 @@ import { inPixels } from "../world/view.js";
 import { context } from "../draw/overlay.js";
 import { drawElf } from "../elf/drawElf.js";
 import { TOSS, crew } from "./crew.js";
+import { restPose } from "./idles.js";
 import { elfScale } from "./updateElf.js";
 const TOSSED_GRAIN_RADIUS = 2.6;   // px
 
@@ -15,7 +16,7 @@ export const handHeight = (elf) => (ELF.legLength + ELF.bodyHeight * 0.9) * elfS
 
 export function drawPlayingElf(elf, elfSeconds, seconds, gaze) {
   const idle = elf.idle;
-  if (!idle) { drawElf(elf.x, elf.y, "sit", elfSeconds, { surprise: elf.surprise, reaction: elf.personality, gaze }); return; }
+  if (!idle) { drawElf(elf.x, elf.y, restPose(elf), elfSeconds, { surprise: elf.surprise, reaction: elf.personality, gaze }); return; }
   if (idle.partner) ELF.facing = Math.sign(idle.partner.x - elf.x) || 1;
   if (idle.name === "toss") {
     const progress = tossProgress(seconds);
