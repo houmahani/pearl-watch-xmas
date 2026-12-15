@@ -23,7 +23,7 @@ export function sendCatcher(column, seconds) {
   const elf = free.sort((one, other) => Math.abs(one.x - x) - Math.abs(other.x - x))[0];
   if (!elf) return;
   lastSentAt = seconds;
-  Object.assign(elf, { task: "catchFalling", catchColumn: column, catchUntil: null, hole: null, frozenUntil: 0, marvel: null });
+  Object.assign(elf, { task: "catchFalling", catchColumn: column, catchUntil: null, caught: 0, hole: null, frozenUntil: 0, marvel: null });
   speak(elf, "catching", { group: "catch", urgent: true });
 }
 
@@ -36,13 +36,24 @@ export function updateCatcher(elf, walkTowards, deltaSeconds, seconds, scale) {
   }
   if (seconds < elf.catchUntil) {
     walkTowards(elf, x, deltaSeconds * CATCH.runPace);   // keeps under the grains as the hand moves on
+    const grains = grainsInBowl(elf);
+    if (grains > (elf.caught ?? 0)) elf.pouringUntil = seconds + CATCH.bowl.pourSeconds;
+    elf.caught = grains;
     if (!scoopJobs.some((job) => job.elfIndex === elf.index)) scoopJobs.push({ column: elf.catchColumn, row: GRID.height - CATCH.bowlRowsUp, elfIndex: elf.index });
     return;
   }
+  if (elf.caught > CATCH.bowl.proudAbove) speak(elf, "caught", { urgent: true });
+  elf.caught = 0;
   const gap = chooseGap(elf);
   if (!gap) { elf.task = "rest"; return; }
   elf.hole = gap;
   elf.carrying = SETTINGS.bowlSize;   // its bowl is read back from the GPU: what it didn't catch it won't place
   elf.task = "toTree";
   askForHolderIfHigh(elf, scale);
+}
+
+// What the bowl shows: how full it really is (the GPU's count) and whether grains are pouring in right now.
+export function catchBowlOf(elf, seconds) {
+  if (elf.catchUntil === null) return null;
+  return { fill: (elf.caught ?? 0) / SETTINGS.bowlSize, pour: seconds < (elf.pouringUntil ?? 0) ? 1 : 0 };
 }

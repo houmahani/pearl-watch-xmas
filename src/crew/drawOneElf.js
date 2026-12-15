@@ -25,6 +25,7 @@ import { coldPose } from "../warmth/coldElf.js";
 import { dozerMood } from "../bonding/dozing.js";
 import { say } from "../speech/speech.js";
 import { nameOf } from "../warmth/warmth.js";
+import { catchBowlOf } from "./catchFalling.js";
 
 const HAND_FEELINGS = new Set(["laugh", "shoo"]);   // tickled or cross: not a hello
 
@@ -46,7 +47,7 @@ export function drawOneElf(elf, seconds) {
   const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null);
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
-    drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null });
+    drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null, bowl: catchBowlOf(elf, seconds) });
     ELF.scale = baseScale;
     return;
   }

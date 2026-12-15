@@ -2,13 +2,15 @@ import { ELF, PUPPET_PALETTE } from "../config/elf.js";
 import { pseudoRandom } from "../helpers/math.js";
 import { context } from "../draw/overlay.js";
 import { drawDot, drawTaperedCurve } from "../draw/ink.js";
+import { drawCatchBowl } from "./drawCatchBowl.js";
 
 const BOWL_SPECKS = 9;
 
 const BRISTLES = 7;
 
 // What an elf holds in its front hand: a brush, a bowl of grains, a checklist, a grain.
-export function drawHeldProp(prop, hand) {
+export function drawHeldProp(prop, hand, bowl) {
+  if (prop === "catchBowl") drawCatchBowl(hand, bowl);
   if (prop === "sheet") drawSheet(hand);
   if (prop === "grain") drawDot({ x: hand.x + 0.8, y: hand.y - 1.2 }, 1);
   if (prop === "brush") {

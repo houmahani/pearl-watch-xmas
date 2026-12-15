@@ -27,6 +27,7 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
   const face = { ...chooseFace(look, poseName, surprise, scene.mood, gaspOf(scene.reaction).face), ...pose.face };
   if (scene.climbHeight !== undefined) pose.climbHeight = scene.climbHeight;
   if (scene.prop !== undefined) pose.prop = scene.prop;
+  if (scene.bowl) pose.bowl = { ...scene.bowl, seconds: pacedSeconds };
   const unit = ELF;
   resetStrokeSeed();
 

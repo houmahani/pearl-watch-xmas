@@ -59,6 +59,6 @@ export function drawBody(pose, look, face, { onLadder, climbOffset, seconds, gaz
   if (frontArmLast && !pose.armsCrossed) frontHand = drawFrontArm();
 
   drawMarks(pose.marks, anchors, headCentre, hip, seconds);
-  if (frontHand) drawHeldProp(pose.prop, frontHand);
+  if (frontHand) drawHeldProp(pose.prop, frontHand, pose.bowl);
   if (pose.ball && frontHand) drawDot({ x: frontHand.x + pose.ball.forward, y: -pose.ball.up - 30 }, 1.8);
 }

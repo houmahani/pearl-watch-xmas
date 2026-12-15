@@ -39,6 +39,7 @@ export const VOICES = {
   dontTouch: ["Don't touch it…", "Careful… it's only sand."],
   // the rescue
   catching: ["I've got it!", "Catch!", "Mine!"],
+  caught: ["Got them!", "Phew! Saved them.", "Caught them!"],
   scold: ["Really?!", "Hey! We just fixed that!", "Why?!", "That's our tree!"],
   // the patchwork shows for the first time
   patchwork: ["Look! Each colour is one of us.", "See? That's all our work."],
