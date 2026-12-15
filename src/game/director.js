@@ -49,7 +49,7 @@ export function stepDirector(seconds) {
   const pressure = pressureNow();
   for (const kind of currentNight().threats) {   // only tonight's own tricks, never the whole past at once
     const threat = THREATS[kind], pace = DIRECTOR.kinds[kind];
-    if (!threat || !pace) continue;
+    if (!threat || !pace || game.nightHeld < (pace.from ?? 0)) continue;
     const slower = currentNight().bonding ? DIRECTOR.bondingSlowdown : 1;
     state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * slower * Math.random();
     if (seconds < state.nextAt[kind] || threat.underWay(seconds) >= Math.round(along(pace.max, pressure, true))) continue;

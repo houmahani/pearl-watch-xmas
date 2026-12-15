@@ -10,12 +10,12 @@ export const DIRECTOR = {
   teachCalm: 4,             // seconds of calm after it
   breatherBelow: 0.66,      // the tree below this: no new threat for breatherSeconds
   breatherSeconds: 5,
-  magpiesAtOnce: [2],   // never more magpies in the air than this, the midnight rush too
+  magpiesAtOnce: [3],   // never more magpies in the air than this, the midnight rush too: more than one hand can cover, so the elves' help counts
   magpiesPerStart: { magpiePair: 2, magpieFeint: 2, magpieSwarm: 2 },
   bondingSlowdown: 5,     // on a bonding night (the first ones) the threats come this many times less often
   kinds: {
     magpie: { every: [5, 3.5, 2.5], max: [1, 2, 2] },
-    magpiePair: { every: [6, 4, 2.5], max: [1, 1, 2] },
+    magpiePair: { every: [14, 8, 5], max: [1, 1, 1], from: 30 },   // from: not before this many seconds into the night (the beat shows them first)
     magpieFast: { every: [6, 4, 2.6], max: [1, 1, 2] },
     magpieBig: { every: [9, 6, 4], max: [1, 1, 2] },
     magpieHidden: { every: [6, 4, 2.6], max: [1, 2, 2] },
