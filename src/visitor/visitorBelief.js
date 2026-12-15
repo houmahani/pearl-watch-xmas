@@ -3,11 +3,25 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 
 // What the crew believes about the visitor, from what its hand has done: shared by every elf.
 // help and breaking: evidence (seconds of breaking on the tree; a helping click weighs helpWorth), slowly forgotten.
-export const belief = { help: 0, breaking: ADDRESS_OPTIONS.naughty ? 60 : 0, recentBreaking: ADDRESS_OPTIONS.naughty ? 60 : 0, lastHelpAt: -Infinity, owedTrust: false, label: "unsure" };
+// brokenTonight: seconds of breaking since the night began, never forgotten before its card; lastBreakAt: when it last broke (wall clock, seconds)
+export const belief = { help: 0, breaking: ADDRESS_OPTIONS.naughty ? 60 : 0, recentBreaking: ADDRESS_OPTIONS.naughty ? 60 : 0, lastHelpAt: -Infinity, owedTrust: false, label: "unsure", brokenTonight: 0, lastBreakAt: -Infinity };
+const wallSeconds = () => performance.now() / 1000;
 
 export function noteBreakEvidence(deltaSeconds) {
   belief.breaking += deltaSeconds;
   belief.recentBreaking += deltaSeconds;
+  belief.brokenTonight += deltaSeconds;
+  belief.lastBreakAt = wallSeconds();
+}
+export function forgetTonightsBreaking() { Object.assign(belief, { brokenTonight: 0, lastBreakAt: -Infinity }); }
+
+// The end card's word on the visitor: the last thing it did weighs most. Breaking the tree near the end, or a lot of it tonight,
+// keeps it off the nice list (and out of "unsure") whatever it did before.
+export function verdictLabel() {
+  if (belief.label !== "helper" && belief.label !== "unsure") return belief.label;
+  const brokeLately = wallSeconds() - belief.lastBreakAt < VISITOR.verdictMemorySeconds;
+  if (!brokeLately && belief.brokenTonight <= VISITOR.niceListBreakLimit) return belief.label;
+  return relentlessness() > VISITOR.relentlessAbove ? "relentless breaker" : "playful breaker";
 }
 export function noteHelpEvidence(seconds) {
   belief.help += VISITOR.helpWorth;

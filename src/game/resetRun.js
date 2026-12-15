@@ -1,4 +1,5 @@
-import { finish as finishRebuild, isRebuilding } from "../rebuild/rebuild.js";
+import { finish as finishRebuild, isRebuilding, rebuild } from "../rebuild/rebuild.js";
+import { forgetTonightsBreaking } from "../visitor/visitorBelief.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
 import { pearls, startingState } from "../pearls/pearls.js";
 import { star } from "../star/star.js";

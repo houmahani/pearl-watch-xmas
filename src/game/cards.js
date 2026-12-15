@@ -5,9 +5,9 @@ import { letterTonight } from "../warmth/letters.js";
 import { buildPhoto, photoTonight } from "../bonding/photo.js";
 import { buildMeetTheFour } from "../warmth/meetTheFour.js";
 import { VERDICTS } from "../data/verdicts.js";
-import { belief } from "../visitor/visitorBelief.js";
+import { verdictLabel } from "../visitor/visitorBelief.js";
 
-const elvesWord = () => VERDICTS[belief.label]?.[0] ?? "";   // what the elves made of you tonight
+const elvesWord = () => VERDICTS[verdictLabel()]?.[0] ?? "";   // what the elves made of you tonight
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));

@@ -28,6 +28,8 @@ export const VISITOR = {
   helperAbove: 0.65,     // kindness above this: a helper
   breakerBelow: 0.35,    // kindness below this: a breaker
   relentlessAbove: 0.5,  // a breaker more relentless than this is relentless, otherwise playful
+  verdictMemorySeconds: 45,  // the end card: breaking the tree this recently (seconds) and you are on the naughty list, whatever you did before
+  niceListBreakLimit: 3,     // and so with more than this many seconds of breaking over the whole night
 
   // what the belief changes: wariness 1 = as before; below = relaxed, above = on guard
   waryWithHelper: 0.4,   // wariness with a sure helper
