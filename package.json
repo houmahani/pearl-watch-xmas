@@ -1,8 +1,13 @@
 {
-  "name": "xmasxp-sand-star",
+  "name": "xmasxp-dress-the-tree",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "A Christmas tree of luminous dust, looked after by four little elves (XmasXP 2026, WebGPU + agents).",
+  "author": "Houmahani Kane",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
