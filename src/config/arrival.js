@@ -7,8 +7,8 @@ export const ARRIVAL = {
   noticeSeconds: 2.8,
   warnAfter: 2.5,
   cardAfterBreak: 7,
-  cardAfterNotice: 16,
-  cardAfterArrival: 22,
+  cardAfterNotice: 12,
+  cardAfterArrival: 10,
   // how each one greets the hand that just appeared, facing us
   noticePoses: { eager: "wave", sleepy: "peekaboo", perfectionist: "stare", clumsy: "point" },
 };
