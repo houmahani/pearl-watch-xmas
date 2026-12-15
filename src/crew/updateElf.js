@@ -1,3 +1,4 @@
+import { TOWER_TASKS, tryTower, updateBooster, updateTower } from "./shoulderTower.js";
 import { isRebuilding } from "../rebuild/rebuild.js";
 import { updateSentry } from "./sentry.js";
 import { updateDefender } from "./defendPearls.js";
@@ -73,6 +74,8 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
   if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
   if (elf.task === "conduct" || isRebuilding()) return;   // the rebuild moves them (rebuild/conductors.js); nobody wanders off meanwhile
+  if (TOWER_TASKS.has(elf.task)) { updateTower(elf, walkTowards, deltaSeconds, startPainting); return; }
+  if (elf.task === "boost") { updateBooster(elf, walkTowards, deltaSeconds); return; }
   if (elf.task === "sentry") { updateSentry(elf, walkTowards, deltaSeconds); return; }
   if (elf.task === "defend") { updateDefender(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "catchFalling") { updateCatcher(elf, walkTowards, deltaSeconds, clock.elapsedTime, elfScale(elf)); return; }
@@ -147,11 +150,12 @@ export function updateElf(elf, deltaSeconds) {
       if (goForSandIfNobodyCame(elf)) return;
       // within arm's reach: paint from the ground; otherwise fetch the ladder
       const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * elfScale(elf);
+      if (!elf.awaitingSand && tryTower(elf, groundScreenY() - holeScreen.y, reach, elfScale(elf))) return;   // just out of reach: a friend's shoulders
       elf.onLadder = groundScreenY() - holeScreen.y > reach;
       elf.climb = 0;
       if (elf.onLadder) startLadder(elf, holeScreen.y);
       else if (elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
-      else { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
+      else startPainting(elf);
     }
   } else if (elf.task === "waitLadder") {
     // its turn: walk to the ladder's foot and climb
@@ -175,7 +179,7 @@ export function updateElf(elf, deltaSeconds) {
         if (elf.carrying === 0 || elf.hole.estimate <= 0) holes.splice(holes.indexOf(elf.hole), 1);
       }
       elf.carrying = 0;
-      elf.task = elf.onLadder ? "climbDown" : "rest";
+      elf.task = elf.onLadder ? "climbDown" : elf.onTower ? "towerDown" : "rest";
       if (!elf.onLadder) stopAskingForHolder(elf);
       if (!elf.onLadder) admireIfPerfectionist(elf);
     }
@@ -197,6 +201,7 @@ function startLadder(elf, topScreenY) {
   const side = holder ? -Math.sign(holder.x - elf.waitingFor.x) || 1 : Math.sign(elf.x - elf.waitingFor.x) || 1;
   elf.x = elf.waitingFor.x + side * inPixels(WAIT_BESIDE_LADDER);
 }
+function startPainting(elf) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
 // the perfectionist steps back to look at the work before the next job
 export function admireIfPerfectionist(elf) {
   if (!traitsOf(elf).admires) return;

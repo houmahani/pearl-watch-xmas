@@ -1,3 +1,4 @@
+import { TOWER_TASKS, shoulderLift } from "./shoulderTower.js";
 import { partOf, zoneScreen } from "../rebuild/conductors.js";
 import { rebuild } from "../rebuild/rebuild.js";
 import { DEFENCE } from "../config/defence.js";
@@ -52,6 +53,16 @@ export function drawOneElf(elf, seconds) {
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
     drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null, bowl: catchBowlOf(elf, seconds) });
+    ELF.scale = baseScale;
+    return;
+  }
+  if (TOWER_TASKS.has(elf.task)) {   // waiting for its friend, stepping up onto its shoulders, stepping down
+    drawElf(elf.x, elf.y - shoulderLift(elf, elfScale(elf)), "idle", elfSeconds, react);
+    ELF.scale = baseScale;
+    return;
+  }
+  if (elf.task === "boost" && elf.braced) {   // bracing, hands up holding the climber's feet
+    drawElf(elf.x, elf.y, "tossUp", CONDUCT_ARMS_UP, { ...react, release: 0, prop: null });
     ELF.scale = baseScale;
     return;
   }
@@ -155,7 +166,7 @@ export function drawOneElf(elf, seconds) {
   } else if (elf.task === "holding") drawElf(elf.x, elf.y, "hold", elfSeconds, react);
   else if (elf.task === "tossUp") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: TEAMWORK.tossRelease, ...react });
   else if (elf.task === "waitSand" && !elf.onLadder) drawElf(elf.x, elf.y, "idle", elfSeconds, react);
-  else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y, "paint", elfSeconds, react);
+  else if (elf.task === "paint" && !elf.onLadder) drawElf(elf.x, elf.y - shoulderLift(elf, elfScale(elf)), "paint", elfSeconds, react);   // from the ground, or a friend's shoulders
   else if (GATHER_TASKS.has(elf.task)) {
     drawElf(elf.x, ground, "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight: gatherLadderHeight(elf, ELF.scale), prop: "ladder", ...react });
   } else if (elf.task === "sentry" && elf.sentryStill) {

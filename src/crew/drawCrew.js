@@ -1,3 +1,4 @@
+import { drawVisitorHold } from "./visitorHold.js";
 import { drawRebuild } from "../rebuild/drawRebuild.js";
 import { drawChoices } from "./drawChoice.js";
 import { drawDefence } from "./drawDefence.js";
@@ -43,7 +44,7 @@ export function drawCrew(seconds, deltaSeconds) {
   if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);
   foldIdleLadders(seconds, crew);
   drawLadders();
-  for (const elf of crew) {
+  for (const elf of [...crew].sort((one, other) => Number(Boolean(one.onTower)) - Number(Boolean(other.onTower)))) {   // one on a friend's shoulders is drawn in front of it
     elf.surprise = gaspAmount(elf, seconds);
     drawOneElf(elf, seconds);
     drawCarriedPearl(elf, seconds);
@@ -52,6 +53,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTossedSand(seconds);
   drawDefence(seconds);
   drawChoices();
+  drawVisitorHold(seconds);
   drawRebuild(seconds);
   drawTwinkle(seconds);
   drawStarInHand(seconds);

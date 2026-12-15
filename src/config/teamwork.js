@@ -13,4 +13,8 @@ export const TEAMWORK = {
   tossTime: 1.0,            // seconds the carrier takes to toss the bowl up
   tossRelease: 0.35,        // seconds into the toss when the grains leave its hands
   sandPatience: 12,         // seconds an elf waits up its ladder for sand before giving up
+  // the visitor holds a ladder (crew/visitorHold.js): an elf up a tall ladder nobody came to hold asks us after askVisitorAfter seconds; a press kept on the ladder holds it
+  visitor: { askVisitorAfter: 1.2, ringPixels: 30, wordPixels: 20, words: "hold me!", holdingWords: "holding…", reachPixels: 45 },
+  // a tower of two (crew/shoulderTower.js): a gap just out of reach from the ground is reached standing on a friend's shoulders (heights in elf units)
+  tower: { sink: 3, climbSeconds: 0.6 },   // sink: how far the climber's feet sink into the friend's head
 };
