@@ -16,7 +16,7 @@ import { senseTotal } from "../senses/senses.js";
 import { GATHER_TASKS, findStuckGrains, startGathering, updateGathering } from "./gatherFromBranches.js";
 import { CARRIER_TASKS, answerSandRequest, askForSandIfFar, goForSandIfNobodyCame, updateCarrier, waitForSand } from "./relaySand.js";
 import { answerHoldRequest, askForHolderIfHigh, climbPace, stopAskingForHolder, updateHolder } from "./holdLadder.js";
-import { PILE_WAIT, REST_DELAY, calmTime } from "./crew.js";
+import { PILE_WAIT, REST_DELAY, calmTime, crew } from "./crew.js";
 import { traitsOf } from "./personalities.js";
 import { updateFinaleElf } from "./finale.js";
 import { PEARL_TASKS, startPearlJob, updatePearlElf } from "../pearls/pearlJob.js";
@@ -82,6 +82,7 @@ export function updateElf(elf, deltaSeconds) {
           if (startPearlJob(elf, clock.elapsedTime)) return;   // not needed for the repair: on with the pearls
           elf.hole = null; walkTowards(elf, elf.home, deltaSeconds); return;
         }
+        if (!crew.some((other) => PEARL_TASKS.has(other.task)) && startPearlJob(elf, clock.elapsedTime)) return;   // one of them always keeps on with the pearls
         const gap = chooseGap(elf);
         if (gap) {
           elf.hole = gap;

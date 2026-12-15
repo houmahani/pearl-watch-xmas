@@ -16,14 +16,14 @@ export const MAGPIE = {
   peckChance: 0.3,              // the chance it goes for the tree itself rather than a pearl (more when few pearls hang)
   size: 4.4,                // ink scale
   tapRadius: 80,            // px round it where a tap shoos it
-  knockRadius: inCells(6),  // cells knocked loose where it grabs
-  peckRadius: inCells(9),   // with no pearl left to steal, it tears at the tree instead
+  knockRadius: inCells(10), // cells knocked loose where it grabs: a rain of grains the elves catch and put back
+  peckRadius: inCells(13),  // with no pearl to steal, it tears at the tree instead
   avoidHand: 300,           // px: it prefers pearls this far from the hand
   avoidElves: 160,          // px: and from the elves
   king: { size: 2, taps: 3, knockRadius: inCells(16) },   // the magpie king: × size, taps it takes, cells torn round the tip
   dustEvery: 0.18,          // seconds between two brushes of its wings on the tree, while it is over it
   dustRadius: inCells(3),   // cells its wings knock loose
-  scrambleRadius: inCells(6),   // cells knocked loose where it is chased off the tree
+  scrambleRadius: inCells(9),   // cells knocked loose where it is chased off the tree
   // the kinds of magpie the nights bring: pace × every stage's time, taps it takes, size ×, faint: how much of it shows before it dives (in the dark)
   variants: {
     fast: { pace: 0.55 },

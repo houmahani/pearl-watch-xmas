@@ -18,6 +18,7 @@ import { say } from "../../speech/speech.js";
 import { callOutMagpie } from "./callOut.js";
 import { coreElves } from "../../warmth/warmth.js";
 import { marvel } from "../../wonder/marvel.js";
+import { sendCatcher } from "../../crew/catchFalling.js";
 
 const LOSS_WORDS = ["Our pearl!", "Not that one!", "Less light tonight…"];
 let lastLoss = 0;
@@ -85,7 +86,8 @@ function brushTheTree(magpie, seconds, radius = MAGPIE.dustRadius) {
   const column = Math.round(cell.x), row = Math.round(cell.y);
   if (column < 0 || column >= GRID.width || row < 0 || row >= GRID.height || initialTree.homeMask[row * GRID.width + column] !== 1) return;
   magpie.brushedAt = seconds;
-  knockAt(column, row, radius);
+  knockAt(column, row, radius, { shakesPearls: false });   // wings and scrambles wear the tree, only a grab takes pearls down
+  return true;
 }
 
 function moveBetween(magpie, from, to, share) {
@@ -113,6 +115,7 @@ function grab(magpie, seconds) {
     playSound("stolen");
   }
   knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
+  sendCatcher(cell.x, seconds);   // the grains rain down: the nearest free elf runs under them with its bowl
   knockLaddersNear(magpie.x, magpie.y, seconds);   // an elf up a ladder close by goes over
   if (!pearl) countTonight("magpiePecked");
   triggerGasp(seconds);
@@ -154,7 +157,7 @@ export function shooMagpie(magpie, seconds) {
   }
   if (magpie.carryingStar) { star.state = "up"; magpie.carryingStar = false; }
   magpie.brushedAt = -Infinity;
-  brushTheTree(magpie, seconds, MAGPIE.scrambleRadius);   // it scrambles off the branches
+  if (brushTheTree(magpie, seconds, MAGPIE.scrambleRadius)) sendCatcher(screenToCell(magpie.x, magpie.y).x, seconds);   // it scrambles off the branches, grains rain
   if (magpie.carrying) Object.assign(magpie.carrying, { state: "falling", carrier: null, speedX: 0, speedY: 0 });
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   magpie.carrying = null;

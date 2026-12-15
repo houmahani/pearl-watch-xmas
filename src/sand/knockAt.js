@@ -6,12 +6,13 @@ import { KNOCK_CAUSE, knockCause } from "./workLedger.js";
 import { playSound } from "../sound/sounds.js";
 
 // The world knocks the tree's grains loose round a cell, with its own radius (a bird, a gust), then gives the hand its radius back.
-export function knockAt(cellX, cellY, radius) {
+// shakesPearls: false for a light brush (a magpie's wings), which never shakes a hung pearl loose
+export function knockAt(cellX, cellY, radius, { shakesPearls = true } = {}) {
   const handRadius = hit.radius.value;
   hit.cellX.value = cellX; hit.cellY.value = cellY; hit.radius.value = radius;
   knockCause.value = KNOCK_CAUSE.world;
   renderer.compute(knockLoose);
-  loosenPearls(cellX, cellY, radius);
+  if (shakesPearls) loosenPearls(cellX, cellY, radius);
   if (radius > 0) playSound("grains", radius / 6);
   hit.radius.value = handRadius;
   knockCause.value = KNOCK_CAUSE.hand;
