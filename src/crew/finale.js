@@ -7,7 +7,7 @@ import { context } from "../draw/overlay.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { lastSuccessfulRead, sensingIsLive } from "./senseSand.js";
 import { crew } from "./crew.js";
-import { workload } from "./help.js";
+import { workload } from "./workload.js";
 import { WORKING_TASKS } from "./shareWork.js";
 import { DONE_THRESHOLD, elfScale, walkTowards, LADDER_TOP_GAP } from "./updateElf.js";
 import { placeStar } from "../star/star.js";

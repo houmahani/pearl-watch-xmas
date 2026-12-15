@@ -3,7 +3,7 @@
 A Christmas tree of luminous dust for the XmasXP 2026 advent calendar (WebGPU + agents edition), looked after by a small crew of fine-line elves.
 Made by Houmahani Kane.
 
-Drag across the tree to knock grains loose. They fall, slide and pile up on the floor like real sand. The elves gasp, read the damage from the GPU, split the gaps between them, scoop the fallen sand and climb ladders to put every grain back where it was, in its own colour. A big break and they whistle for helpers. Click the fallen sand instead and the grains fly to the elf that needs them; the elves make up their minds about you (helper or breaker) and grow more relaxed or more watchful, and each one learns from what happens to it. When the tree is whole again, one climbs to the top tip and places the last grain.
+Drag across the tree to knock grains loose. They fall, slide and pile up on the floor like real sand. The elves gasp, read the damage from the GPU, split the gaps between them, scoop the fallen sand and climb ladders to put every grain back where it was, in its own colour. Click the fallen sand instead and the grains fly to the elf that needs them; the elves make up their minds about you (helper or breaker) and grow more relaxed or more watchful, and each one learns from what happens to it. When the tree is whole again, one climbs to the top tip and places the last grain.
 
 
 ## Run
