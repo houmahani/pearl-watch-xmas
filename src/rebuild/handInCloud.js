@@ -4,6 +4,8 @@ import { handCell, handVelocity } from "./rebuildUniforms.js";
 
 const AWAY = -9999;
 const last = { x: null, y: null };
+// how fast the hand stirs the cloud, 0 (still or away) to 1 (as fast as it counts)
+export const stirStrength = () => Math.min(1, Math.hypot(handVelocity.value.x, handVelocity.value.y) / REBUILD.hand.maxSpeed);
 
 // where the hand is in the cloud (cells) and how fast it moves (cells/s, eased), so the dust can follow it
 export function stepHandInCloud(deltaSeconds) {

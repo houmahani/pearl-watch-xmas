@@ -6,7 +6,7 @@ import { REBUILD_LINES } from "../data/rebuildLines.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { REBUILD } from "../config/rebuild.js";
 import { renderer } from "../render/renderer.js";
-import { stepHandInCloud } from "./handInCloud.js";
+import { stepHandInCloud, stirStrength } from "./handInCloud.js";
 import { burstFlight, driftFlight, gatherFallen, signRebuild } from "./flightField.js";
 import { burstOrigin, rebuildActive, rebuildDelta, treeDispersed, zoneUniforms } from "./rebuildUniforms.js";
 import { crew } from "../crew/crew.js";
@@ -18,9 +18,10 @@ import { stepAskForHelp, stepHelperHands, resetAskForHelp } from "./askForHelp.j
 import { isNightPaused, pauseNight, resumeNight } from "../game/pauseNight.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { playSound } from "../sound/sounds.js";
+import { stepStirSound } from "../sound/stirSound.js";
 
 // The rebuild, one moment: burst (the cloud), plan (each elf takes a part), return (the parts fly home), landed.
-export const rebuild = { phase: "idle", since: 0, pausedNight: false };
+export const rebuild = { phase: "idle", since: 0, pausedNight: false, landedAt: null };   // landedAt: when the tree last came back (null: not tonight)
 export const isRebuilding = () => rebuild.phase !== "idle";
 export const showsMakers = () => rebuild.phase === "return" || rebuild.phase === "landed" || (rebuild.phase === "plan" && rebuild.partsShown);
 
@@ -48,6 +49,7 @@ export function stepRebuild(seconds, deltaSeconds) {
   if (!isRebuilding()) return;
   const elapsed = seconds - rebuild.since;
   stepHandInCloud(deltaSeconds);
+  stepStirSound(rebuild.phase === "landed" ? 0 : stirStrength(), deltaSeconds);
   rebuildDelta.value = deltaSeconds;
   renderer.compute(driftFlight);
   stepDispersed(deltaSeconds);
@@ -81,6 +83,7 @@ export function finish(seconds = null) {
   renderer.compute(signRebuild);
   rebuildActive.value = 0;
   treeDispersed.value = 0;
+  stepStirSound(0, 0);
   releaseConductors();
   resetAskForHelp();
   if (rebuild.pausedNight && isNightPaused()) resumeNight({ shiftThieves: false });   // the magpies flew on during the rebuild
