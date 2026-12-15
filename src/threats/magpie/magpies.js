@@ -1,3 +1,5 @@
+import { startRebuild } from "../../rebuild/rebuild.js";
+import { treeGeometry } from "../../tree/treeGeometry.js";
 import { MAGPIE } from "../../config/magpies.js";
 import { cellToScreen } from "../../world/screenMapping.js";
 import { knockAt } from "../../sand/knockAt.js";
@@ -80,6 +82,14 @@ export function stepMagpies(seconds) {
   }
 }
 
+// the crash scares every other magpie off: they flee, with whatever they carry
+export function scatterMagpies(seconds) {
+  for (const magpie of magpies) if (!magpie.king && magpie.stage !== "flee") {
+    if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
+    Object.assign(magpie, { shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
+  }
+}
+
 // another hung pearl on its side, or it gives up and leaves (not a theft, not a save)
 function changeTarget(magpie, seconds) {
   magpie.target.pearl.eyedBy = null;
@@ -114,8 +124,7 @@ function grab(magpie, seconds) {
   const { cell, pearl } = magpie.target;
   if (magpie.king) {
     if (star.state === "up") { star.state = "stolen"; magpie.carryingStar = true; }
-    knockAt(cell.x, cell.y, MAGPIE.king.knockRadius);
-    triggerGasp(seconds);
+    startRebuild(treeGeometry().centreX, treeGeometry().centreY, seconds);   // it crashes through the tree: the whole tree bursts into a cloud
     return;
   }
   if (pearl?.state === "hung") {
@@ -156,6 +165,7 @@ function finishFlight(magpie, seconds) {
 
 // Tapped: it lets go of the pearl (which falls back into the snow) and flees. The king only backs off and comes again, until its last tap.
 export function shooMagpie(magpie, seconds) {
+  if (magpie.king && MAGPIE.king.unstoppable) { playSound("flutter"); return false; }   // too big: it comes crashing through whatever we do
   magpie.tapsLeft -= 1;
   noteShoo(magpie.x);
   playSound("flutter");

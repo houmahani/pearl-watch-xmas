@@ -7,7 +7,7 @@ export const NIGHTS = [
     beats: [
       { at: 0.3, event: "magpiePair", tip: "Two at once!" },
       { at: 0.72, event: "midnightRush" },
-      { at: 0.86, event: "magpieKing", tip: "The magpie king! Three taps!" },
+      { at: 0.55, event: "magpieKing", tip: "The magpie king!!" },
     ],
   },
 ];
