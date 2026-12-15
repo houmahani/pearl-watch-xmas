@@ -214,11 +214,13 @@ renderer.setAnimationLoop(() => {
   refreshColumns(clock.elapsedTime);
   refreshBowls(clock.elapsedTime);
   refreshWork(clock.elapsedTime);
-  const sensingLabel = sensingIsLive() ? "sand sensing: live" : "sand sensing: estimated";
-  // frames per second, smoothed, so we can see if the dots cost too much
-  framesPerSecond = lerp(framesPerSecond, 1 / Math.max(deltaSeconds, 0.001), 0.05);
-  const statusText = `${baseStatus}  ·  ${sensingLabel}  ·  ${Math.round(framesPerSecond)} fps`;
-  if (statusLabel.textContent !== statusText) statusLabel.textContent = statusText;
+  if (import.meta.env.DEV) {
+    const sensingLabel = sensingIsLive() ? "sand sensing: live" : "sand sensing: estimated";
+    // frames per second, smoothed, so we can see if the dots cost too much
+    framesPerSecond = lerp(framesPerSecond, 1 / Math.max(deltaSeconds, 0.001), 0.05);
+    const statusText = `${baseStatus}  ·  ${sensingLabel}  ·  ${Math.round(framesPerSecond)} fps`;
+    if (statusLabel.textContent !== statusText) statusLabel.textContent = statusText;
+  }
   trackWorkStart(clock.elapsedTime, hasWork());
   checkForFinale(clock.elapsedTime);
   grieveIfDevastated(clock.elapsedTime);
