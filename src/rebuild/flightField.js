@@ -1,7 +1,7 @@
 import { Fn, If, instanceIndex, instancedArray, uint, float, vec2, vec4, hash, select, sin, cos, time, mix } from "three/tsl";
 import { CELL, GRID } from "../config/grid.js";
 import { REBUILD } from "../config/rebuild.js";
-import { cellCount, cells } from "../sand/grid.js";
+import { cellCount, cells, homeLooks, homeMask } from "../sand/grid.js";
 import { withMaker } from "../sand/workLedger.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { burstOrigin, handCell, handVelocity, rebuildDelta, zoneOf } from "./rebuildUniforms.js";
@@ -22,6 +22,19 @@ export const burstFlight = Fn(() => {
   const speed = hash(instanceIndex.add(uint(313))).mul(REBUILD.burstSpeed[1] - REBUILD.burstSpeed[0]).add(REBUILD.burstSpeed[0]);
   const velocity = direction.normalize().mul(speed).sub(vec2(0, REBUILD.burstLift));
   flight.element(instanceIndex).assign(select(isHeldCell(cells.element(instanceIndex)), vec4(0, 0, velocity.x, velocity.y), vec4(0)));
+})().compute(cellCount);
+
+// the fallen grains rise too: each spot of the tree still empty gets its grain back, flying up from the snow below it, and the snow is swept clean
+export const gatherFallen = Fn(() => {
+  const cell = cells.element(instanceIndex);
+  const isHome = homeMask.element(instanceIndex).equal(uint(1));
+  If(isHome.and(isHeldCell(cell).not()), () => {
+    const fromSnow = float(GRID.height - 1).sub(cellPosition().y);
+    const aside = hash(instanceIndex.add(uint(1201))).sub(0.5).mul(REBUILD.fallenSpread);
+    const rise = hash(instanceIndex.add(uint(1301))).mul(REBUILD.fallenRise[1] - REBUILD.fallenRise[0]).add(REBUILD.fallenRise[0]);
+    cell.assign(homeLooks.element(instanceIndex).bitOr(uint(CELL.held)));
+    flight.element(instanceIndex).assign(vec4(aside, fromSnow, aside.mul(0.5).negate(), rise.negate()));
+  }).ElseIf(cell.bitAnd(uint(3)).equal(uint(CELL.loose)), () => { cell.assign(uint(0)); });
 })().compute(cellCount);
 
 // the cloud: it turns slowly round the tree, never drifts too far, slows down, and swirls round the hand

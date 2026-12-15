@@ -7,6 +7,8 @@
 export const REBUILD = {
   burstSpeed: [90, 260],
   burstLift: 50,
+  fallenSpread: 160,        // cells: how far beside its spot a fallen grain lifts off the snow
+  fallenRise: [140, 320],   // cells/s: how fast it rises into the cloud
   swirl: 0.55,
   drag: 0.7,
   turbulence: 26,           // cells/s² of a slow churning, so the cloud never hangs still

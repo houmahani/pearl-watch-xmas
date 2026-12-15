@@ -7,7 +7,7 @@ import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { REBUILD } from "../config/rebuild.js";
 import { renderer } from "../render/renderer.js";
 import { stepHandInCloud } from "./handInCloud.js";
-import { burstFlight, driftFlight, signRebuild } from "./flightField.js";
+import { burstFlight, driftFlight, gatherFallen, signRebuild } from "./flightField.js";
 import { burstOrigin, rebuildActive, rebuildDelta, treeDispersed, zoneUniforms } from "./rebuildUniforms.js";
 import { crew } from "../crew/crew.js";
 import { requests } from "../crew/board.js";
@@ -29,6 +29,7 @@ export function startRebuild(cellX, cellY, seconds) {
   burstOrigin.value.set(cellX, cellY);
   zoneUniforms.forEach((part) => { part.progress.value = 0; part.secondShare.value = 0; part.secondFrom.value = 2; part.maker.value = 0; });
   renderer.compute(burstFlight);
+  renderer.compute(gatherFallen);   // and everything already fallen rises with it: the tree comes back whole
   scatterMagpies(seconds);
   rebuildActive.value = 1;
   Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight() });
