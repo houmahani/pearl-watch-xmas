@@ -6,8 +6,10 @@ import { inPixels } from "../world/view.js";
 import { crew } from "../crew/crew.js";
 import { LADDER_TOP_GAP, elfScale, walkTowards } from "../crew/updateElf.js";
 import { basketScreenX, pearls } from "./pearls.js";
+import { sendPearlToTree } from "./pearlFlight.js";
+import { clock } from "../main.js";
 
-export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlHang"]);
+export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlHang", "pearlToss"]);
 
 // With nothing to repair, a free elf takes a pearl (from the snow first, else from the basket) to hang it on the tree.
 export function startPearlJob(elf, seconds) {
@@ -36,12 +38,23 @@ export function updatePearlElf(elf, deltaSeconds) {
     const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale;
     elf.onLadder = groundScreenY() - spotScreen.y > reach;
     elf.climb = 0;
+    if (elf.onLadder && (groundScreenY() - spotScreen.y) / scale <= PEARLS.toss.maxHeight) {   // not too high: tossed up, no ladder
+      Object.assign(elf, { task: "pearlToss", onLadder: false, tossStart: clock.elapsedTime, facing: Math.sign(spotScreen.x - elf.x) || elf.facing });
+      return;
+    }
     elf.timer = PEARLS.hangSeconds;
     elf.task = elf.onLadder ? "pearlClimb" : "pearlHang";
   } else if (elf.task === "pearlClimb") {
     const ladderTop = Math.max(0, groundScreenY() - spotScreen.y - inPixels(LADDER_TOP_GAP)) / scale;
     elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * deltaSeconds / scale);
     if (elf.climb >= ladderTop) elf.task = "pearlHang";
+  } else if (elf.task === "pearlToss") {
+    const since = clock.elapsedTime - elf.tossStart;
+    if (pearl.state === "carried" && since >= PEARLS.toss.release) {
+      sendPearlToTree(pearl, elf.x + elf.facing * 4 * scale, elf.y - (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale, clock.elapsedTime);
+      elf.carrying = 0;
+    }
+    if (since >= PEARLS.toss.seconds) { elf.pearl = null; elf.task = "rest"; }
   } else if (elf.task === "pearlHang") {
     elf.timer -= deltaSeconds;
     if (elf.timer > 0) return;

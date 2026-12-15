@@ -10,6 +10,8 @@ export const PEARLS = {
   basketShare: 0.18,
   workers: 3,
   hangSeconds: 0.9,
+  // a pearl not too high is tossed up onto its spot from the ground instead of a ladder: highest spot tossed (elf units above the ground), when it leaves the hands, the whole toss (seconds)
+  toss: { maxHeight: 240, release: 0.35, seconds: 0.9 },
   spotSpread: 0.78,
   margin: [0.14, 0.1],
   emptySpot: 0.4,          // opacity of the dotted ring where a pearl is still missing
