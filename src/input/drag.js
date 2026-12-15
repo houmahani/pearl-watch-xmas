@@ -14,10 +14,12 @@ addEventListener("pointermove", (event) => {
   pointer.screen = { x: event.clientX, y: event.clientY };
   if (pointer.down && pointer.press) pointer.press.travelled = Math.max(pointer.press.travelled, Math.hypot(event.clientX - pointer.press.x, event.clientY - pointer.press.y));
 });
-addEventListener("pointerup", () => {
+// a finger lifted leaves no hand behind (a mouse stays where it is)
+const liftHand = (event) => { pointer.down = false; if (event.pointerType !== "mouse") pointer.screen = null; };
+addEventListener("pointerup", (event) => {
   const press = pointer.press;
   if (pointer.down && press && press.travelled < VISITOR.tapMove && nowSeconds() - press.time < VISITOR.tapTime) pointer.taps.push(press);
-  pointer.down = false;
+  liftHand(event);
 });
-addEventListener("pointercancel", () => { pointer.down = false; });
+addEventListener("pointercancel", liftHand);
 if (import.meta.env.DEV) window.pointer = pointer;   // debug: the hand
