@@ -18,7 +18,7 @@ const SOUNDS = {
   stolen: () => { playBell(988, level.stolen, 0.9); playBell(740, level.stolen, 1.2, 0.16); },
   // a pearl landing in the snow: a small muffled tink
   pearlLands: () => { playBell(2200 + Math.random() * 400, level.pearlLands, 0.25); playNoise({ filter: "lowpass", frequency: 900, level: level.pearlLands * 0.5, decay: 0.08 }); },
-  // grains knocked loose: a soft hiss of sand, louder for a bigger knock
+  // grains knocked loose: a few soft muffled taps, like sand pattering on snow, more for a bigger knock
   grains: (size = 1) => {
     if (now() - lastGrains < SOUND.grainsEvery) return;
     lastGrains = now();
