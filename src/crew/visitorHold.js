@@ -12,7 +12,8 @@ const HOLD = TEAMWORK.visitor;
 const ON_LADDER = new Set(["climbUp", "paint", "waitSand"]);
 const ASK_WORDS = "Hold my ladder?";
 const THANKS_WORDS = "Thank you!";
-export const visitorHold = { climber: null };
+export const visitorHold = { climber: null, lastAskAt: -Infinity };
+const someoneAsks = () => visitorHold.climber !== null || crew.some((elf) => elf.asksUs);
 const now = () => performance.now() / 1000;
 const nobodyCame = (elf) => requests.some((request) => request.kind === "holdLadder" && request.from === elf && !request.takenBy);
 const isAsking = (elf) => elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task);
@@ -20,7 +21,14 @@ const isAsking = (elf) => elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task);
 // An elf up a tall ladder that nobody came to hold asks us; a press kept on its ladder holds it (faster, and it can't fall), released, it isn't.
 export function stepVisitorHold() {
   for (const elf of crew) {
-    if (!elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task) && nobodyCame(elf) && now() - (elf.askedHoldAt ?? Infinity) > HOLD.askVisitorAfter) { elf.asksUs = true; say(elf, ASK_WORDS, 3, { urgent: true }); }
+    const mayAsk = !someoneAsks() && now() - visitorHold.lastAskAt > HOLD.askEverySeconds;   // once in a while, one at a time: we can't hold them all
+    if (mayAsk && !elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task) && nobodyCame(elf) && now() - (elf.askedHoldAt ?? Infinity) > HOLD.askVisitorAfter) {
+      elf.askedHoldAt = Infinity;   // one try per climb
+      if (Math.random() > HOLD.askChance) continue;
+      Object.assign(elf, { asksUs: true });
+      visitorHold.lastAskAt = now();
+      say(elf, ASK_WORDS, 3, { urgent: true });
+    }
     if (elf.asksUs && !(elf.onLadder && ON_LADDER.has(elf.task))) elf.asksUs = false;
   }
   const climber = visitorHold.climber;
