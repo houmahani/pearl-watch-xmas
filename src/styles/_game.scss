@@ -2,7 +2,7 @@
 
 // The game: the night, the time held, the tree gauge and the streak along the top; the chapter card and the fall card in the middle.
 #hud {
-  position: fixed; top: 16px; left: 18px; width: 230px; box-sizing: border-box;   // the top middle is the star's
+  position: fixed; top: 16px; left: 18px; width: 250px; box-sizing: border-box;   // the top middle is the star's
   pointer-events: none; color: var(--card-ink); font: 15px/1.25 var(--hand);
   background: var(--card-paper); outline: 1.5px dotted var(--card-ink); outline-offset: -11px;   // a small stamp
   padding: 18px 20px; transform: rotate(-1.5deg);
@@ -10,7 +10,7 @@
 }
 #hud[hidden] { display: none; }
 #hud p { margin: 0; }
-.hud-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hud-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }   // the time drops below the date on a narrow card
 .hud-night { font: 21px/1.1 var(--script); white-space: nowrap; }
 .hud-time { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.8; }
 #hud.rush .hud-time { opacity: 1; font-weight: bold; animation: gauge-pulse 0.5s ease-in-out infinite alternate; }
@@ -48,7 +48,7 @@
   @include perforated(10px);
 }
 .card-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.card-stamp { position: absolute; top: 40px; left: 46px; width: 340px; height: 100px; overflow: visible; transform: rotate(-5deg); transform-origin: 50px 50px; opacity: 0.95; font-family: var(--hand); }
+.card-stamp { position: absolute; top: 40px; left: 46px; width: min(340px, calc(100% - 76px)); aspect-ratio: 340 / 100; overflow: visible; transform: rotate(-5deg); transform-origin: 50px 50px; opacity: 0.95; font-family: var(--hand); }
 .card-stamp[hidden] { display: none; }
 .card-kicker { margin: 0; font: 15px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
 .card-title { margin: 0; font: normal 46px/1.15 var(--script); }
@@ -108,6 +108,11 @@
   #hud { width: 160px; padding: 9px 12px; font-size: 13px; }
   .card-title { font-size: 34px; }
   .card-line { font-size: 16px; padding: 0 20px; }
+}
+// a phone held sideways: the card and the HUD shrink so the whole card fits the short screen
+@media (max-height: 520px) {
+  .card-paper { zoom: 0.6; max-height: 160vh; }
+  #hud { zoom: 0.8; }
 }
 
 // ?try: one button per event, along the bottom
