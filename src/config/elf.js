@@ -2,7 +2,7 @@ export const PUPPET_PALETTE = { paper: "#F6E8DC", ink: "#2F2823", shadow: "rgba(
 // a slender fine-line elf, in elf units (ELF.scale turns them into pixels)
 // hatHeight: how tall the hat stands above the head; hatLean: how far its tip leans back; earLength: the pointed ear; pompomRadius, handRadius, eyeRadius: the small round bits
 export const ELF = {
-  scale: 2.0, lineWidth: 0.75, boilAmount: 0.35, boilRate: 10,
+  scale: 2.3, lineWidth: 0.75, boilAmount: 0.35, boilRate: 10,
   headRadius: 7, hatHeight: 13, hatLean: 0.35, earLength: 2.5, bodyHeight: 16, bodyWidth: 11, legLength: 13, armLength: 12,
   pompomRadius: 1.7, handRadius: 0.9, eyeRadius: 0.55, facing: 1,
 };
