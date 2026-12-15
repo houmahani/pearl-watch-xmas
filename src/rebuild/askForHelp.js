@@ -8,6 +8,7 @@ import { noteHelpEvidence } from "../visitor/visitorBelief.js";
 import { showTip } from "../game/tip.js";
 import { conductors, handsOf } from "./conductors.js";
 import { playSound } from "../sound/sounds.js";
+import { hasKeyboard } from "../helpers/device.js";
 
 const pick = (lines) => lines[Math.floor(Math.random() * lines.length)];
 export const helpState = { asked: null, startedAt: null, keyPresses: 0 };
@@ -53,7 +54,7 @@ function ask() {
   if (!asker) return;
   say(asker, pick(REBUILD_LINES.ask), 3, { urgent: true });
   asker.rebuildAsking = true;
-  showTip(REBUILD_LINES.askTip.replace("{name}", nameOf(asker)));
+  showTip((hasKeyboard() ? REBUILD_LINES.askTipKeyboard : REBUILD_LINES.askTip).replace("{name}", nameOf(asker)));
 }
 
 function helpWith(part, helper, seconds) {

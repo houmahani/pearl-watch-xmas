@@ -3,10 +3,12 @@ export const REBUILD_LINES = {
   parts: ["The top!", "Left side!", "The middle!", "Right side!"],
   crash: "The king!!",
   ask: ["Help me?", "A hand?"],
-  askTip: "Tap, tap, tap (or space) to help {name}!",
+  askTip: "Tap, tap, tap to help {name}!",
+  askTipKeyboard: "Tap, tap, tap (or the space bar) to help {name}!",
   stirTip: "The tree burst! Stir the dust with your hand…",
   stirWord: "stir me",
   tapWord: "tap!",
+  spaceWord: "or space",   // under "tap!" on a computer
   thanks: ["Thank you!", "Together!"],
   friend: "I'll help {name}!",
   friendNobody: "I'll do {part}!",

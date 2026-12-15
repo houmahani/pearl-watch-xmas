@@ -41,6 +41,8 @@ export const REBUILD = {
   ringPixels: 60,           // the ring pulsing over the part that needs help
   stirRingPixels: 34,       // and round the hand while the dust can be stirred
   wordPixels: 22,
+  // the "tap!" over the part that needs help: a paper disc (px, opacity) with an inked edge, its words (px: "tap!", "or space"), the ring's line (px) and strength, and its heartbeat (share, radians a second)
+  tapCue: { discPixels: 34, discOpacity: 0.6, edgePixels: 1.2, wordPixels: 22, spacePixels: 13, ringPixels: 1.4, ringStrength: 0.6, beat: 0.04, beatSpeed: 6 },
   helpPace: 1.2,            // pace added by whoever helps
   secondShare: 0.6,
   flightGrow: 1.4,          // × a grain's size, at the middle of its flight home
