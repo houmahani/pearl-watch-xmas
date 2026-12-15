@@ -19,7 +19,12 @@ export const REBUILD = {
   zones: { topShare: 0.4, sideShare: 0.17 },
   pace: { eager: 1.25, sleepy: 0.45, perfectionist: 1, clumsy: 0.8, nobody: 0 },
   askAfter: 1.2,            // into the return, the slowest asks the visitor for help
-  askReachPixels: 220,      // a tap this close to the slow part, or to the elf asking, answers it
+  tapBoost: 0.5,            // pace added to the slow part by each tap (or space), fading over boostSeconds
+  tapBoostMax: 3,
+  boostSeconds: 0.9,
+  ringPixels: 60,           // the ring pulsing over the part that needs help
+  stirRingPixels: 34,       // and round the hand while the dust can be stirred
+  wordPixels: 22,
   helpPace: 1.2,            // pace added by whoever helps
   secondShare: 0.6,
   flightGrow: 1.4,          // × a grain's size, at the middle of its flight home

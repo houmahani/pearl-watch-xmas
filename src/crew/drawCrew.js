@@ -1,3 +1,4 @@
+import { drawRebuild } from "../rebuild/drawRebuild.js";
 import { drawChoices } from "./drawChoice.js";
 import { drawDefence } from "./drawDefence.js";
 import { context } from "../draw/overlay.js";
@@ -51,6 +52,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTossedSand(seconds);
   drawDefence(seconds);
   drawChoices();
+  drawRebuild(seconds);
   drawTwinkle(seconds);
   drawStarInHand(seconds);
   drawFallingLadders(seconds);

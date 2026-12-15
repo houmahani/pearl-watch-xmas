@@ -1,3 +1,6 @@
+import { game } from "../game/gameState.js";
+import { showTip } from "../game/tip.js";
+import { REBUILD_LINES } from "../data/rebuildLines.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { REBUILD } from "../config/rebuild.js";
 import { renderer } from "../render/renderer.js";
@@ -9,7 +12,7 @@ import { ladders } from "../crew/ladders.js";
 import { toppleLadder } from "../crew/toppleLadder.js";
 import { assignParts, conductors, releaseConductors, stepConductors } from "./conductors.js";
 import { stepAskForHelp, stepHelperHands, resetAskForHelp } from "./askForHelp.js";
-import { pauseNight, resumeNight } from "../game/pauseNight.js";
+import { isNightPaused, pauseNight, resumeNight } from "../game/pauseNight.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { playSound } from "../sound/sounds.js";
 
@@ -19,7 +22,7 @@ export const isRebuilding = () => rebuild.phase !== "idle";
 export const showsMakers = () => rebuild.phase === "return" || rebuild.phase === "landed" || (rebuild.phase === "plan" && rebuild.partsShown);
 
 export function startRebuild(cellX, cellY, seconds) {
-  if (isRebuilding()) return;
+  if (isRebuilding() || (game.phase !== "playing" && game.phase !== "try")) return;   // never once the night is over
   burstOrigin.value.set(cellX, cellY);
   zoneUniforms.forEach((part) => { part.progress.value = 0; part.secondShare.value = 0; part.secondFrom.value = 2; part.maker.value = 0; });
   renderer.compute(burstFlight);
@@ -31,6 +34,7 @@ export function startRebuild(cellX, cellY, seconds) {
   for (const elf of crew) if (elf.climb > 0) Object.assign(elf, { climb: 0, onLadder: false, perched: false, task: "rest", tripStart: seconds, tripUntil: seconds + REBUILD.dropSeconds });   // the perch too: everyone down
   triggerGasp(seconds);
   playSound("collapse");
+  showTip(REBUILD_LINES.stirTip);
 }
 
 export function stepRebuild(seconds, deltaSeconds) {
@@ -44,7 +48,10 @@ export function stepRebuild(seconds, deltaSeconds) {
   if (rebuild.phase === "burst" && elapsed > REBUILD.burstSeconds) { assignParts(seconds); nextPhase("plan", seconds); }
   else if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds) nextPhase("return", seconds);
   else if (rebuild.phase === "return") {
-    for (const part of conductors.parts) part.uniforms.progress.value += deltaSeconds * part.pace / REBUILD.zoneSeconds;
+    for (const part of conductors.parts) {
+      part.uniforms.progress.value += deltaSeconds * (part.pace + (part.boost ?? 0)) / REBUILD.zoneSeconds;
+      part.boost = (part.boost ?? 0) * Math.exp(-deltaSeconds / REBUILD.boostSeconds);   // each tap's pull fades
+    }
     stepAskForHelp(seconds);
     if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); playSound("cheer"); }
   } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish();
@@ -63,13 +70,13 @@ function stepDispersed(deltaSeconds) {
 }
 function nextPhase(phase, seconds) { Object.assign(rebuild, { phase, since: seconds }); }
 
-// every grain home and signed by whoever brought it back
-function finish() {
+// every grain home and signed by whoever brought it back (also to cut it short when the run starts again)
+export function finish() {
   renderer.compute(signRebuild);
   rebuildActive.value = 0;
   treeDispersed.value = 0;
   releaseConductors();
   resetAskForHelp();
-  if (rebuild.pausedNight) resumeNight();
+  if (rebuild.pausedNight && isNightPaused()) resumeNight();
   Object.assign(rebuild, { phase: "idle", pausedNight: false });
 }
