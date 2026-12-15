@@ -20,7 +20,7 @@ const mugSpot = () => ({ x: cellToScreen(treeGeometry().centreX + COCOA.basketSi
 export function offerCocoa(seconds) {
   Object.assign(cocoa, { state: "waiting", since: seconds });
   const nearest = crew.filter((elf) => !elf.helper).sort((one, other) => Math.abs(one.x - mugSpot().x) - Math.abs(other.x - mugSpot().x))[0];
-  say(nearest, "Cocoa! Bring one to someone?", 4);
+  say(nearest, "Cocoa! For one of us?", 4);
 }
 export function stepCocoa(seconds) {
   if (cocoa.state === "waiting" && seconds - cocoa.since > COCOA.waitSeconds) cocoa.state = "none";
@@ -40,7 +40,7 @@ export function answerCocoa(found, seconds) {
   thankElf(found.elf, seconds);
   marvel(found.elf, seconds, { pose: "blowKiss", duration: 2.6, facingUs: true });
   playSound("chime", 4);
-  say(found.elf, "Mmm… warm all night!");
+  say(found.elf, "Mmm… warm!");
 }
 
 // a little mug with its steam, in the snow or following the hand

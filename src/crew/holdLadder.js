@@ -5,13 +5,14 @@ import { closeRequestsFrom, openRequests, postRequest, requests } from "./board.
 import { traitsOf } from "./personalities.js";
 import { learnFromHelp, learnFromSilence } from "./learning/lessons.js";
 import { speak } from "../speech/voice.js";
+import { nearestFriend } from "./nearestFriend.js";
 
 const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown", "waitSand", "waitLadder"]);
 const ladderHeightOf = (elf, scale) => (groundScreenY() - cellToScreen(elf.hole.x, elf.hole.y).y) / scale;
 
 // On its way to a high gap, the elf asks for someone to hold its ladder.
 export function askForHolderIfHigh(elf, scale) {
-  if (elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight && Math.random() < traitsOf(elf).asks) { postRequest("holdLadder", elf); speak(elf, "askHold", { group: "ask" }); }
+  if (elf.hole && ladderHeightOf(elf, scale) > TEAMWORK.holdHeight && Math.random() < traitsOf(elf).asks) { postRequest("holdLadder", elf); speak(elf, "askHold", { group: "ask", other: nearestFriend(elf) }); }
 }
 export function stopAskingForHolder(elf) {
   if (requests.some((request) => request.kind === "holdLadder" && request.from === elf && !request.takenBy)) { learnFromSilence(elf); speak(elf, "nobodyCame"); }

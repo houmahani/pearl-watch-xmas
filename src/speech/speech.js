@@ -28,12 +28,14 @@ export function drawSpeech() {
     const scale = elfScale(elf);
     const footY = elf.climb > 0 ? groundScreenY() - elf.climb * scale : elf.y;
     const topY = footY - (ELF.legLength + ELF.bodyHeight + ELF.headRadius * 2 + ELF.hatHeight) * scale - SPEECH.liftPixels;
+    speech.anchor ??= { x: elf.x, y: topY };   // the bubble stays where it was said, so it can be read while the elf walks on
     const fade = Math.min(1, (time - speech.from) / SPEECH.fadeSeconds, (speech.until - time) / SPEECH.fadeSeconds);
-    drawOneBubble(elf.x, topY, speech.text, fade);
+    const near = Math.hypot(elf.x - speech.anchor.x, topY - speech.anchor.y) < SPEECH.tailReachPixels;
+    drawOneBubble(speech.anchor.x, speech.anchor.y, speech.text, fade, near);
   }
 }
 
-function drawOneBubble(x, tipY, text, alpha) {
+function drawOneBubble(x, tipY, text, alpha, withTail) {
   const style = getComputedStyle(document.body);
   context.save();
   context.globalAlpha = alpha;
@@ -45,9 +47,11 @@ function drawOneBubble(x, tipY, text, alpha) {
   context.lineWidth = 1.2;
   context.beginPath();
   context.roundRect(left, top, width, height, height / 2);
-  context.moveTo(x - 4, top + height);
-  context.lineTo(x, tipY);
-  context.lineTo(x + 3, top + height);
+  if (withTail) {
+    context.moveTo(x - 4, top + height);
+    context.lineTo(x, tipY);
+    context.lineTo(x + 3, top + height);
+  }
   context.fill();
   context.stroke();
   context.fillStyle = style.getPropertyValue("--card-ink");

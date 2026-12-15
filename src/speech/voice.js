@@ -18,7 +18,7 @@ export function speak(elf, linesName, { group = linesName, urgent = false, ...va
   if (time - (state.lastByGroup[group] ?? -Infinity) < (VOICE.cooldowns[group] ?? 0)) return false;
   if (Math.random() > (VOICE.chances[group] ?? 1)) return false;
   const lines = VOICES[linesName];
-  if (!lines) return false;
+  if (!lines || (!values.other && lines.some((line) => line.includes("{name}")))) return false;   // a line naming someone needs someone
   if (!say(elf, fill(lines[Math.floor(Math.random() * lines.length)], values), undefined, { urgent })) return false;
   state.lastAt = state.lastByGroup[group] = time;
   return true;

@@ -19,7 +19,7 @@ import { callOutMagpie } from "./callOut.js";
 import { coreElves } from "../../warmth/warmth.js";
 import { marvel } from "../../wonder/marvel.js";
 
-const LOSS_WORDS = ["Our pearl!", "Not that one!", "Brr… less light tonight."];
+const LOSS_WORDS = ["Our pearl!", "Not that one!", "Less light tonight…"];
 let lastLoss = 0;
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
