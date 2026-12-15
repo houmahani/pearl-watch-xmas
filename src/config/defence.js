@@ -1,0 +1,21 @@
+// The elves defend the pearls too (crew/defendPearls.js): when a magpie comes, a free elf on the ground decides to take it on, the one the visitor's hand is not covering,
+// runs under it and throws a snowball. Each elf has its own aim (chance a throw hits).
+// handCovers: px, a magpie this close to the hand is left to the visitor; atOnce: elves defending at the same time; runPace: × its walk;
+// throwFrom: px, how close under the magpie it gets before throwing; giveUpSeconds: it throws anyway after running this long; releaseSeconds / flySeconds: the throw;
+// hitPixels: how close the snowball must pass; restSeconds: before it may defend again
+export const DEFENCE = {
+  handCovers: 260,
+  atOnce: 1,
+  runPace: 1.8,
+  throwFrom: 140,
+  thinkSeconds: 0.45,       // it looks up at the magpie and says so before it runs
+  giveUpSeconds: 1.1,
+  releaseSeconds: 0.3,
+  flySeconds: 0.45,
+  hitPixels: 46,
+  restSeconds: 3,
+  aim: { eager: 0.55, sleepy: 0.4, perfectionist: 0.75, clumsy: 0.3 },
+  ballRadius: 3.2,          // px
+  thoughtDash: [2, 6],      // the dotted line from the elf to the magpie it has chosen
+  thoughtAlpha: 0.7,
+};

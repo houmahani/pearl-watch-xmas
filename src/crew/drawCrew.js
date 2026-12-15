@@ -1,3 +1,4 @@
+import { drawDefence } from "./drawDefence.js";
 import { context } from "../draw/overlay.js";
 import { setBoilFrame } from "../draw/ink.js";
 import { crew, updateCalmTime } from "./crew.js";
@@ -47,6 +48,7 @@ export function drawCrew(seconds, deltaSeconds) {
   }
   drawTossedGrain(seconds);
   drawTossedSand(seconds);
+  drawDefence(seconds);
   drawTwinkle(seconds);
   drawStarInHand(seconds);
   drawFallingLadders(seconds);

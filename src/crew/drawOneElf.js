@@ -1,3 +1,4 @@
+import { DEFENCE } from "../config/defence.js";
 import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
@@ -48,6 +49,13 @@ export function drawOneElf(elf, seconds) {
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
     drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null, bowl: catchBowlOf(elf, seconds) });
+    ELF.scale = baseScale;
+    return;
+  }
+  if (elf.task === "defend") {   // running under the magpie, then the throw
+    const throwing = elf.defence.throwAt !== null, since = seconds - (elf.defence.throwAt ?? seconds);
+    const thinking = !throwing && seconds - elf.defence.since < DEFENCE.thinkSeconds;
+    drawElf(elf.x, elf.y, throwing ? "tossUp" : thinking ? "point" : "run", throwing ? since : elfSeconds, { ...react, surprise: 0, emotion: null, release: DEFENCE.releaseSeconds, prop: throwing && since < DEFENCE.releaseSeconds ? "grain" : null });
     ELF.scale = baseScale;
     return;
   }

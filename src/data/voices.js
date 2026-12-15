@@ -41,6 +41,11 @@ export const VOICES = {
   catching: ["Got it!", "Catch!", "Mine!"],
   caught: ["Got them!", "Phew!", "Saved!"],
   scold: ["Really?!", "Hey!", "Why?!", "Our tree!"],
+  // defending the pearls: taking a magpie on (split: the hand has the other one), and how the throw went
+  defend: ["Mine!", "I've got it!", "Leave it to me!"],
+  defendSplit: ["You take that one!", "That one's yours!"],
+  defendHit: ["Got it!", "Bullseye!", "Shoo!"],
+  defendMiss: ["Missed!", "Oops…", "Argh!"],
   // the patchwork shows for the first time
   patchwork: ["Each colour is one of us!", "All our work!"],
   // what the crew made of the visitor

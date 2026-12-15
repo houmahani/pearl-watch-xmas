@@ -111,6 +111,7 @@ import { listenForAudio } from "./sound/audio.js";
 import { startAmbience } from "./sound/ambience.js";
 import { startMusic } from "./sound/music.js";
 import { stepSuspense } from "./sound/suspense.js";
+import { landSnowballs, stepDefence } from "./crew/defendPearls.js";
 import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
@@ -167,6 +168,8 @@ renderer.setAnimationLoop(() => {
   if (!isNightPaused()) {   // a choice in the middle of the night holds the thieves still
     stepMagpies(clock.elapsedTime);
     stepSuspense();
+    stepDefence(clock.elapsedTime);
+    landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
     if (EXPERIENCE.bonding) stepBonding(clock.elapsedTime, deltaSeconds);
