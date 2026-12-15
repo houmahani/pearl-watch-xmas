@@ -1,3 +1,4 @@
+import { drawChoices } from "./drawChoice.js";
 import { drawDefence } from "./drawDefence.js";
 import { context } from "../draw/overlay.js";
 import { setBoilFrame } from "../draw/ink.js";
@@ -49,6 +50,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawTossedGrain(seconds);
   drawTossedSand(seconds);
   drawDefence(seconds);
+  drawChoices();
   drawTwinkle(seconds);
   drawStarInHand(seconds);
   drawFallingLadders(seconds);

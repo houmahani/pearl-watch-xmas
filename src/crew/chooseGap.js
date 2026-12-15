@@ -52,6 +52,7 @@ export function chooseGap(elf) {
     if (!bestFearless || fearless > bestFearless.score) bestFearless = { tile, feelings, score: fearless };
   }
   elf.choice = best;
+  elf.choseAt = performance.now() / 1000;
   if (best) sayWhy(elf, best, bestFearless?.tile !== best.tile && bestFearless.feelings.danger > HAND_MATTERS ? bestFearless : null);
   return best ? { x: best.tile.cellX, y: best.tile.cellY } : null;
 }
