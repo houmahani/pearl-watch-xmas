@@ -1,0 +1,61 @@
+import { SOUND } from "../config/sound.js";
+import { SILENT_NIGHT } from "../data/silentNight.js";
+import { audio, whenAudioStarts } from "./audio.js";
+
+const MUSIC = SOUND.music;
+const MIDDLE_C = 261.63;
+const LOOKAHEAD_SECONDS = 0.6;   // notes are booked this far ahead on the audio clock
+const BOOK_EVERY_MS = 200;
+const MUSIC_BOX = [[1, 1], [3.01, 0.22], [5.98, 0.06]];   // a music box's comb: a pure tone and two thin overtones
+const hertzOf = (semitones) => MIDDLE_C * 2 ** (semitones / 12);
+const state = { bus: null, nextNoteAt: 0, noteIndex: 0, beat: 0 };
+
+// Soft music under everything: "Silent Night" on a music box with a quiet pad, a rest, and again.
+export function startMusic() {
+  whenAudioStarts(() => {
+    state.bus = audio.context.createGain();
+    state.bus.gain.value = 1;
+    state.bus.connect(audio.master);
+    state.nextNoteAt = audio.context.currentTime + 1;
+    setInterval(bookNotes, BOOK_EVERY_MS);
+  });
+}
+
+// lower the music (a magpie is here) or bring it back
+export function duckMusic(ducked) {
+  if (!state.bus) return;
+  state.bus.gain.setTargetAtTime(ducked ? MUSIC.duck : 1, audio.context.currentTime, MUSIC.duckSeconds / 3);
+}
+
+function bookNotes() {
+  const beatSeconds = 60 / MUSIC.beatsPerMinute;
+  while (state.nextNoteAt < audio.context.currentTime + LOOKAHEAD_SECONDS) {
+    const [semitones, beats] = SILENT_NIGHT.melody[state.noteIndex];
+    if (state.beat % SILENT_NIGHT.beatsPerBar === 0) playChord(SILENT_NIGHT.chords[state.beat / SILENT_NIGHT.beatsPerBar], state.nextNoteAt, beatSeconds * SILENT_NIGHT.beatsPerBar);
+    playMusicBox(hertzOf(semitones) * MUSIC.octave, state.nextNoteAt, beats * beatSeconds);
+    state.nextNoteAt += beats * beatSeconds;
+    state.beat += beats;
+    state.noteIndex += 1;
+    if (state.noteIndex === SILENT_NIGHT.melody.length) { state.noteIndex = 0; state.beat = 0; state.nextNoteAt += MUSIC.restSeconds; }
+  }
+}
+
+function playMusicBox(frequency, start, length) {
+  for (const [ratio, share] of MUSIC_BOX) voice(frequency * ratio, "sine", SOUND.levels.music * share, start, 0.004, Math.max(1.2, length * 1.4) / ratio ** 0.5);
+}
+
+function playChord(name, start, length) {
+  for (const semitones of SILENT_NIGHT.chordNotes[name]) voice(hertzOf(semitones), "triangle", SOUND.levels.pad, start, length * 0.35, length * 0.9);
+}
+
+function voice(frequency, type, level, start, attack, decay) {
+  const gain = audio.context.createGain(), oscillator = audio.context.createOscillator();
+  oscillator.type = type;
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(level, start + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+  oscillator.connect(gain).connect(state.bus);
+  oscillator.start(start);
+  oscillator.stop(start + attack + decay + 0.05);
+}

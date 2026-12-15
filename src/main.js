@@ -108,6 +108,8 @@ import { hideDebugBehindKey } from "./helpers/debugToggle.js";
 import { showTryButtons } from "./game/tryEvents.js";
 import { listenForAudio } from "./sound/audio.js";
 import { startAmbience } from "./sound/ambience.js";
+import { startMusic } from "./sound/music.js";
+import { stepSuspense } from "./sound/suspense.js";
 import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
@@ -139,6 +141,7 @@ statusLabel.textContent = baseStatus;
 hideDebugBehindKey();
 listenForAudio();
 startAmbience();
+startMusic();
 showSoundToggle();
 export const clock = new THREE.Clock();
 if (ADDRESS_OPTIONS.try) showTryButtons(clock);
@@ -162,6 +165,7 @@ renderer.setAnimationLoop(() => {
   stepGame(clock.elapsedTime, deltaSeconds);
   if (!isNightPaused()) {   // a choice in the middle of the night holds the thieves still
     stepMagpies(clock.elapsedTime);
+    stepSuspense();
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
     stepBonding(clock.elapsedTime, deltaSeconds);
