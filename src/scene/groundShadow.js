@@ -1,3 +1,4 @@
+import { treeDispersed } from "../rebuild/rebuildUniforms.js";
 import * as THREE from "three/webgpu";
 import { uniform, float, uv, exp, mix, color, select } from "three/tsl";
 import { GRID, WORLD } from "../config/grid.js";
@@ -27,7 +28,7 @@ const cast = exp(alongCast.pow(2).negate()).mul(exp(up.div(GROUND_SHADOW.castThi
 const shadowColour = mix(color(GROUND_SHADOW.contactColour), color(GROUND_SHADOW.castColour), cast.div(contact.add(cast).max(0.0001)));
 // by day a shadow, at night the tree's light pooled on the ground
 const pooledLight = mix(shadowColour, color(GROUND_SHADOW.nightLight), eveningLight.shadowLight);
-useGlowBlend(shadowMaterial, pooledLight, contact.add(cast).min(1).mul(shadowStrength), eveningLight.shadowLight);
+useGlowBlend(shadowMaterial, pooledLight, contact.add(cast).min(1).mul(shadowStrength).mul(treeDispersed.oneMinus()), eveningLight.shadowLight);
 export const groundShadow = new THREE.Mesh(new THREE.PlaneGeometry(CARD_HALF_WIDTH * 2, CARD_HEIGHT), shadowMaterial);
 groundShadow.position.set(TRUNK_X, WORLD.bottom - BELOW_GROUND + CARD_HEIGHT / 2, 0);
 groundShadow.frustumCulled = false;

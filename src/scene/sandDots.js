@@ -1,7 +1,9 @@
 import * as THREE from "three/webgpu";
 import { view } from "../world/view.js";
 import { instanceIndex, instancedArray, uniform, uint, float, vec2, vec3, vec4, hash, uv, positionLocal, varying, clamp, pow, mix, smoothstep, color, select, sin, cos } from "three/tsl";
-import { CELL, GRID, WORLD } from "../config/grid.js";
+import { CELL, GRID, MAKER, WORLD } from "../config/grid.js";
+import { flight } from "../rebuild/flightField.js";
+import { computeRebuildMaker, computeRebuildOffset } from "../rebuild/flightPath.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 import { COOL_EDGE, DOTS, HAZE, HOVER, MAGIC, VOLUME } from "../config/look.js";
 import { buildGrainVariety } from "./grainVariety.js";
@@ -85,8 +87,13 @@ export const hoverLight = computeHoverLight(dotCellX, dotCellY, hoverRoll);
 const handLight = select(isHeld, hoverLight.light, float(0));
 export const driftingLight = computeDriftingLight(hash(dotCellIndex.add(uint(2323))));
 export const exhale = computeExhale(hash(dotCellIndex.add(uint(6161))), dotCellX, thicknessHere.oneMinus());
-export const aliveOffset = computeFloat(hash(instanceIndex.add(uint(7777)))).add(computeBreeze(dotCellX, dotCellY))
-  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(hoverLight.ripplePush).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset).add(computeTremor(hoverRoll));
+// the rebuild: the tree burst into a cloud, each grain flying home (cells)
+const homeCellX = float(dotCellIndex.mod(uint(GRID.width))), homeCellY = float(dotCellIndex.div(uint(GRID.width)));
+const rebuildFlight = computeRebuildOffset(homeCellX, homeCellY, dotCellIndex, flight.element(dotCellIndex).xy);
+const rebuildOffset = rebuildFlight.offset;
+const rebuildMaker = computeRebuildMaker(homeCellX, homeCellY, dotCellIndex, dotCell.shiftRight(uint(MAKER.shift)).bitAnd(uint(MAKER.mask)));
+export const aliveOffset = rebuildOffset.add(computeFloat(hash(instanceIndex.add(uint(7777)))).add(computeBreeze(dotCellX, dotCellY))
+  .add(vec2(volumeOffset.x, driftingLight.rise.negate())).add(hoverStir.xy).add(hoverLight.ripplePush).add(computeLaceCurrent(dotCellX, dotCellY)).add(exhale.offset).add(computeTremor(hoverRoll)));
 export const floatOffset = select(isHeld, aliveOffset, vec2(0, 0));
 export const flatX = dotCellX.add(floatOffset.x).div(GRID.width).mul(WORLD.width).sub(WORLD.width / 2);
 export const flatY = float(WORLD.bottom + WORLD.height).sub(dotCellY.add(floatOffset.y).div(GRID.height).mul(WORLD.height));
@@ -109,7 +116,7 @@ export const turnedDepth = worldDepth.mul(cos(turnAngle)).sub(fromTrunk.mul(sin(
 // lit at night: when the lighting-up reaches this dot (0 → 1); a lit dot grows a little
 export const dotLitUpHere = computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))));
 const starLight = select(isHeld, computeStarWave(dotCellX, dotCellY), float(0));   // the star's wave of light passing
-export const placedSize = dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(starLight.mul(STAR.waveGrow).add(1)).mul(handLight.mul(HOVER.grow).add(1)).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1)));   // front dots read a little bigger, back ones smaller
+export const placedSize = select(isHeld, rebuildFlight.grow.add(1), float(1)).mul(dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(starLight.mul(STAR.waveGrow).add(1)).mul(handLight.mul(HOVER.grow).add(1)).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1))));   // front dots read a little bigger, back ones smaller
 dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), turnedDepth);
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there
@@ -140,7 +147,7 @@ const fairyLight = mix(pickNightDotColour(hash(dotCellIndex.add(uint(2718)))), n
 const dotNight = varying(vec4(fairyLight.mul(nightHere.brightness.mul(0.5).add(0.6)).mul(NIGHT_TREE.dotHeat).mul(handLight.mul(HOVER.nightFlare).add(1)).mul(starLight.mul(STAR.waveLight).add(1)), dotLitUpHere));   // at night the hand makes them flare
 const dotLitUp = dotNight.w;
 // the patchwork: whose work is where, each elf's grains in its colour
-const patchwork = revealMakers(mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp, buildMakerReveal(dotCell));
+const patchwork = revealMakers(mix(dotDayColour, dotNight.xyz, dotLitUp), dotOpacity, dotLitUp, buildMakerReveal(rebuildMaker));
 useGlowBlend(dotMaterial, frostOver(patchwork.colour), patchwork.opacity, dotLitUp);   // and the frost, on its night
 export const sandDots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dotMaterial, cellCount * VOLUME.dotsPerGrain);
 sandDots.frustumCulled = false;

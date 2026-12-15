@@ -13,4 +13,4 @@ export const WORLD = { width: 2.56 * WORLD_ZOOM, height: 1.6 * WORLD_ZOOM, botto
 // A cell is one number: bits 0–1 = type, bits 2–5 = maker, bits 8–15 = shade, bits 16–23 = hue (where the grain was in the tree), bits 24–31 = a measured dot's spot inside its cell.
 export const CELL = { empty: 0, held: 1, loose: 2, wall: 3 };
 // maker: 0 = the tree's own grain, else 1 + the index of the elf that placed it; it travels with the grain
-export const MAKER = { shift: 2, mask: 15, slots: 16 };
+export const MAKER = { shift: 2, mask: 15, slots: 16, visitor: 15 };   // visitor: the grains the visitor's hand pulled back in the rebuild

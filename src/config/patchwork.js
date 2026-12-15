@@ -4,6 +4,7 @@
 export const PATCHWORK = {
   day: ["#C28A1A", "#6A50D6", "#2A98B6", "#A44AC6"],
   night: ["#FFD88E", "#B4A2FF", "#8FE0F2", "#D3A4F6"],
+  visitor: { day: "#6F7FA8", night: "#F4F6FF" },   // the visitor's own part: slate ink by day, moon white at night
   nightHeat: 1.1,
   restSeconds: 2.2,
   stillPixels: 10,

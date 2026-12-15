@@ -1,3 +1,4 @@
+import { treeDispersed } from "../rebuild/rebuildUniforms.js";
 import * as THREE from "three/webgpu";
 import { Fn, If, instanceIndex, uniform, uint, int, float, vec2, vec3, vec4, uvec2, uv, pow, texture, textureStore, mix, color, select, Loop, smoothstep, positionWorld } from "three/tsl";
 import { CELL, GRID, WORLD } from "../config/grid.js";
@@ -66,7 +67,7 @@ export const coolMist = computeCoolEdge(hazeCell.x, hazeCell.y).mul(COOL_EDGE.mi
 export const hazeOpacity = pow(hazeSample.a, float(HAZE.edgeTightness)).mul(hazeAmount).max(coolMist).mul(presenceHere).mul(aboveFloor);
 // by day the glow is a wash of colour on the paper, at night the tree's light
 // the glow sheet only suits the afternoon: it fades out as the evening comes, and the dots carry the light from then on
-useGlowBlend(hazeMaterial, hazeColour, hazeOpacity.mul(eveningLight.wash), float(0));
+useGlowBlend(hazeMaterial, hazeColour, hazeOpacity.mul(eveningLight.wash).mul(treeDispersed.oneMinus()), float(0));   // gone with the tree in the rebuild's cloud
 export const hazeGeometry = new THREE.PlaneGeometry(WORLD.width, WORLD.height);
 hazeGeometry.translate(-TRUNK_WORLD_X, WORLD.bottom + WORLD.height / 2 - treePivotY, 0);   // so it turns around the trunk
 export const hazeSheet = new THREE.Mesh(hazeGeometry, hazeMaterial);

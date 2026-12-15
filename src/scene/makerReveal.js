@@ -6,15 +6,15 @@ import { PATCHWORK } from "../config/patchwork.js";
 export const makerReveal = uniform(0);
 const CORE_ELVES = PATCHWORK.day.length;
 
-// Each grain's maker (bits 2–5: 0 the tree's own, 1 + elf index): its colour by day and at night, and whether one of the four made it.
-export function buildMakerReveal(dotCell) {
-  const maker = dotCell.shiftRight(uint(MAKER.shift)).bitAnd(uint(MAKER.mask));
-  let dayInk = vec3(0), nightLight = vec3(0);
+// Each grain's maker (bits 2–5: 0 the tree's own, 1 + elf index, MAKER.visitor the visitor's): its colour by day and at night, and whether one of the four made it.
+export function buildMakerReveal(maker) {
+  let dayInk = select(maker.equal(uint(MAKER.visitor)), color(PATCHWORK.visitor.day), vec3(0));
+  let nightLight = select(maker.equal(uint(MAKER.visitor)), color(PATCHWORK.visitor.night).mul(PATCHWORK.nightHeat), vec3(0));
   PATCHWORK.day.forEach((ink, index) => {
     dayInk = select(maker.equal(uint(index + 1)), color(ink), dayInk);
     nightLight = select(maker.equal(uint(index + 1)), color(PATCHWORK.night[index]).mul(PATCHWORK.nightHeat), nightLight);
   });
-  const byAnElf = select(maker.greaterThan(uint(0)).and(maker.lessThanEqual(uint(CORE_ELVES))), float(1), float(0));
+  const byAnElf = select(maker.greaterThan(uint(0)).and(maker.lessThanEqual(uint(CORE_ELVES)).or(maker.equal(uint(MAKER.visitor)))), float(1), float(0));
   return { day: varying(vec4(dayInk, byAnElf)), night: varying(nightLight) };
 }
 
