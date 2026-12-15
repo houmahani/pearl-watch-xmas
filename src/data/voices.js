@@ -42,7 +42,7 @@ export const VOICES = {
   caught: ["Got them!", "Phew!", "Saved!"],
   scold: ["Really?!", "Hey!", "Why?!", "Our tree!"],
   // defending the pearls: a snowball at the magpie, and how the throw went
-  defend: ["Snowball!", "Take that!", "Shoo, magpie!"],
+  defend: ["Take that!", "Shoo, magpie!", "Not our pearl!", "Leave it!"],
   defendHit: ["Got it!", "Bullseye!", "Shoo!"],
   defendMiss: ["Missed!", "Oops…", "Argh!"],
   // the patchwork shows for the first time
