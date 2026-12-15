@@ -5,7 +5,7 @@ export const NIGHTS = [
   {
     date: 24, title: "Christmas Eve", threats: ["magpie"], tip: "Tap the magpie before it takes a pearl.", seconds: 90,
     beats: [
-      { at: 0.4, event: "magpiePair", tip: "Two at once!" },
+      { at: 0.3, event: "magpiePair", tip: "Two at once!" },
       { at: 0.72, event: "midnightRush" },
       { at: 0.86, event: "magpieKing", tip: "The magpie king! Three taps!" },
     ],

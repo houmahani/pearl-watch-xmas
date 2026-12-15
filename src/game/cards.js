@@ -4,6 +4,10 @@ import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
 import { buildPhoto, photoTonight } from "../bonding/photo.js";
 import { buildMeetTheFour } from "../warmth/meetTheFour.js";
+import { VERDICTS } from "../data/verdicts.js";
+import { belief } from "../visitor/visitorBelief.js";
+
+const elvesWord = () => VERDICTS[belief.label]?.[0] ?? "";   // what the elves made of you tonight
 
 const card = document.getElementById("card");
 const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
@@ -97,7 +101,7 @@ export function showRecapCard(tally, score, nextDate, then) {
 
 // The tree fell: on which night, the pearls saved, the best so far, and again from the first.
 export function showFallCard(score, isBest, then) {
-  showCard({ kicker: "The magpies tore the tree apart", title: `${score.kept} of ${score.brought} pearls saved`, line: "The elves will build it again.", button: "Try again" }, then);
+  showCard({ kicker: "The tree fell apart", title: `${score.kept} of ${score.brought} pearls saved`, line: `The elves will build it again. ${elvesWord()}`, button: "Try again" }, then);
 }
 
 // Christmas Eve held: the star is up; the score is the pearls the thieves left, and the elves' word on it.
@@ -105,5 +109,5 @@ export function showWinCard(score, then) {
   const line = score.kept === score.brought ? "Every pearl saved. The elves thank you."
     : score.kept === 0 ? "The magpies took every pearl. The star shines all the same."
     : `The star is up, and ${score.kept} ${score.kept === 1 ? "pearl shines" : "pearls shine"} with it.`;
-  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
+  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line: `${line} ${elvesWord()}`, button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
 }

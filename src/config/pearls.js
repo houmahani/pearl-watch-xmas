@@ -3,6 +3,7 @@
 // workers: elves hanging pearls at once; hangSeconds: how long hanging one takes; spotSpread: how far across a tier the pearls may sit (0–1); margin: rows kept clear at the top and bottom (share of the tree's height)
 export const PEARLS = {
   count: 6,
+  hungAtStart: 3,      // already on the tree when we arrive, so a magpie always has something to steal
   perNight: 6,         // pearls the elves bring tonight, the lowest spots first: the decoration climbs towards the star
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
   radius: 3,

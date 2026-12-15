@@ -7,6 +7,9 @@ import { beatWaiting } from "./nightBeats.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 import { showTip } from "./tip.js";
+import { pearls } from "../pearls/pearls.js";
+
+const somethingToSteal = () => pearls.some((pearl) => pearl.state === "hung");
 
 const state = { taughtNight: -1, calmUntil: 0, nextAt: {}, breathed: false };
 
@@ -50,7 +53,7 @@ export function stepDirector(seconds) {
     const slower = currentNight().bonding ? DIRECTOR.bondingSlowdown : 1;
     state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * slower * Math.random();
     if (seconds < state.nextAt[kind] || threat.underWay(seconds) >= Math.round(along(pace.max, pressure, true))) continue;
-    if (kind.startsWith("magpie") && !roomForMagpies(kind)) continue;   // never more magpies than tonight allows
+    if (kind.startsWith("magpie") && (!roomForMagpies(kind) || !somethingToSteal())) continue;   // never more magpies than tonight allows, never with no pearl up
     threat.start(seconds, false);
     state.nextAt[kind] = seconds + along(pace.every, pressure, false) * slower * (0.6 + Math.random() * 0.8);
   }

@@ -14,7 +14,7 @@ export const DIRECTOR = {
   magpiesPerStart: { magpiePair: 2, magpieFeint: 2, magpieSwarm: 2 },
   bondingSlowdown: 5,     // on a bonding night (the first ones) the threats come this many times less often
   kinds: {
-    magpie: { every: [8, 5.5, 4], max: [1, 1, 2] },
+    magpie: { every: [5, 3.5, 2.5], max: [1, 2, 2] },
     magpiePair: { every: [6, 4, 2.5], max: [1, 1, 2] },
     magpieFast: { every: [6, 4, 2.6], max: [1, 1, 2] },
     magpieBig: { every: [9, 6, 4], max: [1, 1, 2] },

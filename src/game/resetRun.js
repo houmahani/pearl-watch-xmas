@@ -1,5 +1,5 @@
 import { rebuildTree } from "../tree/rebuildTree.js";
-import { pearls } from "../pearls/pearls.js";
+import { pearls, startingState } from "../pearls/pearls.js";
 import { star } from "../star/star.js";
 import { finale } from "../crew/finale.js";
 import { createElf, crew } from "../crew/crew.js";
@@ -25,7 +25,7 @@ import { resetBubble } from "../wish/bubble.js";
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
   rebuildTree();
-  for (const pearl of pearls) Object.assign(pearl, { state: "later", carrier: null, flight: null, offer: null });
+  pearls.forEach((pearl, pearlIndex) => Object.assign(pearl, { state: startingState(pearlIndex), carrier: null, flight: null, offer: null }));
   Object.assign(star, { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null });
   Object.assign(finale, { elf: null, star: false, episodePeak: 0, quietSince: null });
   requests.length = 0;

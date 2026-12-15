@@ -9,11 +9,13 @@ import { stepPearlFlight } from "./pearlFlight.js";
 import { stepOfferedPearl } from "../play/invitePearl.js";
 import { playSound } from "../sound/sounds.js";
 
+// the lowest few already hang when we arrive (the elves have begun), the rest wait to be brought
+export const startingState = (pearlIndex) => (ADDRESS_OPTIONS.pearlsUp || pearlIndex < PEARLS.hungAtStart ? "hung" : "later");
 // Every pearl: its spot on the tree (cells), its colour, and where it is: in the basket, carried (by an elf), offered (tossed up to the visitor), flying (caught), hung, falling or fallen (screen x, y).
 // night: which night the elves bring it (the lowest spots first); "later" until then. A pearl a thief takes is lost for good.
 export const pearls = buildPearlSpots().sort((first, second) => second.y - first.y).map((spot, pearlIndex) => ({
   spot, colour: PEARLS.colours[pearlIndex % PEARLS.colours.length], night: Math.floor(pearlIndex / PEARLS.perNight),
-  state: ADDRESS_OPTIONS.pearlsUp ? "hung" : "later", carrier: null, x: 0, y: 0, speedX: 0, speedY: 0, hungAt: -Infinity,
+  state: startingState(pearlIndex), carrier: null, x: 0, y: 0, speedX: 0, speedY: 0, hungAt: -Infinity,
 }));
 // the elves bring tonight's pearls (and any earlier ones not yet out) to the basket
 export function bringPearlsFor(nightIndex) {
