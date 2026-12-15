@@ -25,7 +25,7 @@ export function stepDefence(seconds) {
     const free = crew.filter((elf) => !elf.helper && !elf.ill && elf.climb <= 0 && FREE_TASKS.has(elf.task) && grainsInBowl(elf) === 0 && seconds > (elf.defendRestUntil ?? 0));
     const elf = free.sort((one, other) => Math.abs(one.x - magpie.x) - Math.abs(other.x - magpie.x))[0];
     if (!elf) return;
-    Object.assign(elf, { task: "defend", defence: { magpie, since: seconds, throwAt: null }, hole: null, marvel: null });
+    Object.assign(elf, { task: "defend", defence: { magpie, since: seconds, throwAt: null }, hole: null, marvel: null, frozenUntil: 0 });   // it stops pointing and runs at once (frozen, it would run on the spot)
     magpie.defender = elf;
     speak(elf, "defend", { group: "defend", urgent: true });
     return;
