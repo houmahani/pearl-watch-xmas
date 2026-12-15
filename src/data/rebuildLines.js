@@ -1,0 +1,11 @@
+// What the elves say in the rebuild (rebuild/): the part each one takes, the slow one asking us, a friend stepping in, thanks.
+export const REBUILD_LINES = {
+  parts: ["The top!", "Left side!", "The middle!", "Right side!"],
+  crash: "The king!!",
+  ask: ["Help me?", "A hand?"],
+  thanks: ["Thank you!", "Together!"],
+  friend: "I'll help {name}!",
+  friendNobody: "I'll do {part}!",
+  partNames: ["the top", "the left", "the middle", "the right"],
+  done: ["Done!", "Mine's back!"],
+};

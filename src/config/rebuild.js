@@ -1,0 +1,32 @@
+// The rebuild (src/rebuild/): the magpie king crashes through the tree, it bursts into a cloud of every grain, and the elves pull it back together, a part each.
+// Distances in cells, times in seconds.
+// burstSpeed: [min, max] cells/s outwards; burstLift: cells/s upwards; swirl: how fast the cloud turns round the tree; drag: speed lost per second;
+// cloudReach: × the tree's half height, a grain further out is pulled back; hand: the hand stirs the cloud (radius, swirl, push)
+// zones: where the tree is cut in four (topShare: the top part, down from the tip; sideShare: × width, the middle part's half width)
+// pace: how fast each one pulls its part back (× 1 / zoneSeconds), and with whom the work is shared (secondShare of the grains still to come)
+export const REBUILD = {
+  burstSpeed: [90, 260],
+  burstLift: 50,
+  swirl: 0.55,
+  drag: 1.1,
+  cloudReach: 1.5,
+  cloudPull: 1.6,
+  hand: { radius: 70, swirl: 900, push: 260 },
+  burstSeconds: 2.6,
+  planSeconds: 2.4,
+  zoneSeconds: 7,
+  spread: 0.55,             // share of a part's time over which its grains leave, one after the other: a stream, not a jump
+  zones: { topShare: 0.4, sideShare: 0.17 },
+  pace: { eager: 1.25, sleepy: 0.45, perfectionist: 1, clumsy: 0.8, nobody: 0 },
+  askAfter: 1.2,            // into the return, the slowest asks the visitor for help
+  askReachPixels: 220,      // a tap this close to the slow part, or to the elf asking, answers it
+  helpPace: 1.2,            // pace added by whoever helps
+  secondShare: 0.6,
+  flightGrow: 1.4,          // × a grain's size, at the middle of its flight home
+  cloudGrow: 0.6,           // × its size, in the cloud
+  dispersedSeconds: 0.8,    // the glow fading out as the tree bursts
+  revealSeconds: 0.6,       // the four parts light up in their colours
+  endSeconds: 1.2,
+  dropSeconds: 0.8,         // an elf up a ladder or the perch drops to the snow
+  standApart: 0.13,         // × the tree's width: the top's elf and the middle's stand this far either side of the trunk
+};

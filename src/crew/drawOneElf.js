@@ -1,3 +1,5 @@
+import { partOf, zoneScreen } from "../rebuild/conductors.js";
+import { rebuild } from "../rebuild/rebuild.js";
 import { DEFENCE } from "../config/defence.js";
 import { ELF } from "../config/elf.js";
 import { drawElf } from "../elf/drawElf.js";
@@ -30,6 +32,7 @@ import { catchBowlOf } from "./catchFalling.js";
 
 const HAND_FEELINGS = new Set(["laugh", "shoo"]);   // tickled or cross: not a hello
 
+const CONDUCT_ARMS_UP = 1;   // seconds into the toss pose: both arms up
 export function drawOneElf(elf, seconds) {
   // ease the feet onto the sand surface, so it walks up and down the piles
   const surface = surfaceScreenY(elf.x);
@@ -49,6 +52,14 @@ export function drawOneElf(elf, seconds) {
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
     drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null, bowl: catchBowlOf(elf, seconds) });
+    ELF.scale = baseScale;
+    return;
+  }
+  if (elf.task === "conduct") {   // the rebuild: pointing at its part, then hands up pulling it home, or turned to us asking
+    const part = partOf(elf), lookingUp = rebuild.phase === "return" || rebuild.phase === "landed";
+    if (part && !elf.rebuildAsking) ELF.facing = Math.sign(zoneScreen(part.zone).x - elf.x) || ELF.facing;
+    const pose = elf.rebuildAsking ? "wave" : part?.done ? "cheer" : lookingUp ? "tossUp" : "point";
+    drawElf(elf.x, elf.y, pose, pose === "tossUp" ? CONDUCT_ARMS_UP : elfSeconds, { ...react, facingUs: elf.rebuildAsking, release: 0, prop: null });
     ELF.scale = baseScale;
     return;
   }

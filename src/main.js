@@ -113,6 +113,7 @@ import { startMusic } from "./sound/music.js";
 import { stepSuspense } from "./sound/suspense.js";
 import { landSnowballs, stepDefence } from "./crew/defendPearls.js";
 import { stepSentry } from "./crew/sentry.js";
+import { isRebuilding, stepRebuild } from "./rebuild/rebuild.js";
 import { showSoundToggle } from "./sound/soundToggle.js";
 import { ADDRESS_OPTIONS } from "./helpers/addressOptions.js";
 import { drawHud } from "./game/hud.js";
@@ -154,7 +155,7 @@ renderer.setAnimationLoop(() => {
   applyEveningLight(stepEveningClock(deltaSeconds));
   runArmedJobs();
   updateHand();
-  if (EXPERIENCE.handBreaks) breakUnderHand(clock.elapsedTime, deltaSeconds);
+  if (EXPERIENCE.handBreaks && !isRebuilding()) breakUnderHand(clock.elapsedTime, deltaSeconds);
   answerBirdShoo(clock.elapsedTime);
   stepBirds(clock.elapsedTime, true);
   stepGust(clock.elapsedTime, true);
@@ -166,6 +167,7 @@ renderer.setAnimationLoop(() => {
   answerCatch(clock.elapsedTime);
   if (EXPERIENCE.handBreaks) stepSnowball(clock.elapsedTime, deltaSeconds);   // the naughty visitor's snowball
   stepGame(clock.elapsedTime, deltaSeconds);
+  stepRebuild(clock.elapsedTime, deltaSeconds);
   if (!isNightPaused()) {   // a choice in the middle of the night holds the thieves still
     stepMagpies(clock.elapsedTime);
     stepSuspense();
@@ -175,7 +177,7 @@ renderer.setAnimationLoop(() => {
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
     if (EXPERIENCE.bonding) stepBonding(clock.elapsedTime, deltaSeconds);
-  }
+  } else if (isRebuilding()) stepMagpies(clock.elapsedTime);   // the night holds still in the rebuild, but the king and the scared ones fly off
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
   stepGeese(clock.elapsedTime);

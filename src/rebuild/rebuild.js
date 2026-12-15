@@ -1,0 +1,75 @@
+import { scatterMagpies } from "../threats/magpie/magpies.js";
+import { REBUILD } from "../config/rebuild.js";
+import { renderer } from "../render/renderer.js";
+import { pointer, screenToCell } from "../input/drag.js";
+import { burstFlight, driftFlight, signRebuild } from "./flightField.js";
+import { burstOrigin, handCell, rebuildActive, rebuildDelta, treeDispersed, zoneUniforms } from "./rebuildUniforms.js";
+import { crew } from "../crew/crew.js";
+import { ladders } from "../crew/ladders.js";
+import { toppleLadder } from "../crew/toppleLadder.js";
+import { assignParts, conductors, releaseConductors, stepConductors } from "./conductors.js";
+import { stepAskForHelp, stepHelperHands, resetAskForHelp } from "./askForHelp.js";
+import { pauseNight, resumeNight } from "../game/pauseNight.js";
+import { triggerGasp } from "../crew/gasp.js";
+import { playSound } from "../sound/sounds.js";
+
+// The rebuild, one moment: burst (the cloud), plan (each elf takes a part), return (the parts fly home), landed.
+export const rebuild = { phase: "idle", since: 0, pausedNight: false };
+export const isRebuilding = () => rebuild.phase !== "idle";
+export const showsMakers = () => rebuild.phase === "return" || rebuild.phase === "landed" || (rebuild.phase === "plan" && rebuild.partsShown);
+
+export function startRebuild(cellX, cellY, seconds) {
+  if (isRebuilding()) return;
+  burstOrigin.value.set(cellX, cellY);
+  zoneUniforms.forEach((part) => { part.progress.value = 0; part.secondShare.value = 0; part.secondFrom.value = 2; part.maker.value = 0; });
+  renderer.compute(burstFlight);
+  scatterMagpies(seconds);
+  rebuildActive.value = 1;
+  Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight() });
+  for (const elf of crew) toppleLadder(elf, seconds, Math.sign(elf.x - innerWidth / 2) || 1);   // the crash knocks every ladder over
+  ladders.length = 0;
+  for (const elf of crew) if (elf.climb > 0) Object.assign(elf, { climb: 0, onLadder: false, perched: false, task: "rest", tripStart: seconds, tripUntil: seconds + REBUILD.dropSeconds });   // the perch too: everyone down
+  triggerGasp(seconds);
+  playSound("collapse");
+}
+
+export function stepRebuild(seconds, deltaSeconds) {
+  if (!isRebuilding()) return;
+  const elapsed = seconds - rebuild.since;
+  if (pointer.screen) { const cell = screenToCell(pointer.screen.x, pointer.screen.y); handCell.value.set(cell.x, cell.y); }
+  else handCell.value.set(-9999, -9999);
+  rebuildDelta.value = deltaSeconds;
+  renderer.compute(driftFlight);
+  stepDispersed(deltaSeconds);
+  if (rebuild.phase === "burst" && elapsed > REBUILD.burstSeconds) { assignParts(seconds); nextPhase("plan", seconds); }
+  else if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds) nextPhase("return", seconds);
+  else if (rebuild.phase === "return") {
+    for (const part of conductors.parts) part.uniforms.progress.value += deltaSeconds * part.pace / REBUILD.zoneSeconds;
+    stepAskForHelp(seconds);
+    if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); playSound("cheer"); }
+  } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish();
+  if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds * 0.3) rebuild.partsShown = true;
+  stepConductors(seconds, deltaSeconds);
+  stepHelperHands();
+}
+
+// the glow fades out as the tree bursts, and comes back as its parts fly home
+function stepDispersed(deltaSeconds) {
+  const parts = conductors.parts;
+  const back = rebuild.phase === "return" || rebuild.phase === "landed" ? parts.reduce((sum, part) => sum + Math.min(1, part.uniforms.progress.value), 0) / Math.max(1, parts.length) : 0;
+  const target = 1 - back;
+  const step = deltaSeconds / REBUILD.dispersedSeconds;
+  treeDispersed.value += Math.max(-step, Math.min(step, target - treeDispersed.value));
+}
+function nextPhase(phase, seconds) { Object.assign(rebuild, { phase, since: seconds }); }
+
+// every grain home and signed by whoever brought it back
+function finish() {
+  renderer.compute(signRebuild);
+  rebuildActive.value = 0;
+  treeDispersed.value = 0;
+  releaseConductors();
+  resetAskForHelp();
+  if (rebuild.pausedNight) resumeNight();
+  Object.assign(rebuild, { phase: "idle", pausedNight: false });
+}

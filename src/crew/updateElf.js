@@ -1,3 +1,4 @@
+import { isRebuilding } from "../rebuild/rebuild.js";
 import { updateSentry } from "./sentry.js";
 import { updateDefender } from "./defendPearls.js";
 import { GRID, inGrains } from "../config/grid.js";
@@ -71,6 +72,7 @@ export function updateElf(elf, deltaSeconds) {
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
   if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
+  if (elf.task === "conduct" || isRebuilding()) return;   // the rebuild moves them (rebuild/conductors.js); nobody wanders off meanwhile
   if (elf.task === "sentry") { updateSentry(elf, walkTowards, deltaSeconds); return; }
   if (elf.task === "defend") { updateDefender(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "catchFalling") { updateCatcher(elf, walkTowards, deltaSeconds, clock.elapsedTime, elfScale(elf)); return; }
