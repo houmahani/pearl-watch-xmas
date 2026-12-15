@@ -6,6 +6,7 @@ export const SPEECH = {
   paddingPixels: 7,
   liftPixels: 10,
   tailPixels: 7,
+  followShare: 0.04,     // how much of the way to its elf the bubble drifts each frame (slow, so the words stay still enough to read)
   tailReachPixels: 40,   // the tail still points to the elf while it stays this close to where it spoke
   fadeSeconds: 0.3,
 };

@@ -6,7 +6,7 @@ export const MAGPIE = {
   // an elf calls out to the visitor only when it helps: the magpie hard to see (from nightFrom in the evening, or a faint or quiet one) or far from the hand (farPixels);
   // never with the hand within nearPixels, never again before cooldownSeconds; its chance is the elf's own helpful trait
   callOut: { nightFrom: 0.55, farPixels: 420, nearPixels: 200, cooldownSeconds: 9 },
-  arriveSeconds: 1.8, eyeSeconds: 1.4, diveSeconds: 0.5, fleeSeconds: 1.8,
+  arriveSeconds: 2.2, eyeSeconds: 2.0, diveSeconds: 0.5, fleeSeconds: 1.8,
   teachSlower: 2,           // × every stage's time the first time
   quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
   minShare: 0.45,
@@ -14,7 +14,7 @@ export const MAGPIE = {
   lookoutDistance: [80, 170],   // px from its target
   fromTopChance: 0.3,           // the chance it drops in from the top rather than a side
   peckChance: 0.3,              // the chance it goes for the tree itself rather than a pearl (more when few pearls hang)
-  size: 3.2,                // ink scale
+  size: 4.4,                // ink scale
   tapRadius: 80,            // px round it where a tap shoos it
   knockRadius: inCells(6),  // cells knocked loose where it grabs
   peckRadius: inCells(9),   // with no pearl left to steal, it tears at the tree instead
@@ -35,6 +35,10 @@ export const MAGPIE = {
   // the flock's memory of where you guard (magpieMind.js): cunning, the chance a magpie picks the less guarded side; learnAfter taps before they adapt; an elf warns past learnedAbove
   mind: { cunning: 0.7, learnAfter: 4, learnedAbove: 0.7, keepPerNight: 0.6, pearlBonus: 1.5 },
   chatterEvery: 0.9,        // seconds between a decoy's calls
+  // cues so it reads at a glance: a soft light round it at night (from: share of the evening), a dotted line to what it eyes, a ring where a tap only just missed (within missReach × tapRadius)
+  nightHalo: { colour: "#E6E9FF", blurPixels: 14, from: 0.55 },
+  aim: { dashPixels: [2, 7], alpha: 0.55, ringPixels: 16, pulsePerSecond: 2.5 },
+  miss: { seconds: 0.45, ringPixels: 30, missReach: 3 },
   feathers: 10,             // feathers burst when it is shooed
   featherSeconds: 0.9,
 };

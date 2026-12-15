@@ -3,6 +3,7 @@ import { PUPPET_PALETTE } from "../../config/elf.js";
 import { context } from "../../draw/overlay.js";
 import { drawDot, drawTaperedCurve } from "../../draw/ink.js";
 import { magpies } from "./magpies.js";
+import { drawAim, drawMisses, lightMagpieAtNight } from "./drawMagpieCues.js";
 
 const FLAP_RATE = 7;          // wingbeats per second (faster as it dives or flees)
 const EYE_GLINT = "#FFD88E";  // the glint in its eye while it eyes its pearl
@@ -10,17 +11,20 @@ const bursts = [];            // feathers flying where a magpie was shooed
 
 // The magpies: fine-line, a long tail, a white belly; a glint in the eye while it picks its pearl.
 export function drawMagpies(seconds) {
+  drawAim(seconds);
   for (const magpie of magpies) {
     const towards = magpie.stage === "flee" ? (magpie.side < 0 ? 1 : -1) : magpie.side;
     const hurry = magpie.stage === "dive" || magpie.stage === "flee" ? 1.8 : 1;
     const lift = magpie.stage === "dive" ? -0.4 : Math.sin(seconds * FLAP_RATE * hurry * Math.PI * 2 + magpie.side);
     context.save();
+    lightMagpieAtNight(magpie);
     if (magpie.variant.faint && (magpie.stage === "arrive" || magpie.stage === "eye")) context.globalAlpha = magpie.variant.faint;   // half hidden in the dark, only the glint of its eye
     drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye", magpie.king ? MAGPIE.king.size : magpie.variant.size ?? 1);
     context.restore();
     if (magpie.carryingStar) drawStolenStar(magpie.x + towards * 18 * MAGPIE.king.size, magpie.y + 4, seconds);
   }
   drawFeathers(seconds);
+  drawMisses();
 }
 
 function drawOneMagpie(x, y, facing, lift, eyeing, sizeTimes) {

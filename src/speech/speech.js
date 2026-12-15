@@ -28,7 +28,9 @@ export function drawSpeech() {
     const scale = elfScale(elf);
     const footY = elf.climb > 0 ? groundScreenY() - elf.climb * scale : elf.y;
     const topY = footY - (ELF.legLength + ELF.bodyHeight + ELF.headRadius * 2 + ELF.hatHeight) * scale - SPEECH.liftPixels;
-    speech.anchor ??= { x: elf.x, y: topY };   // the bubble stays where it was said, so it can be read while the elf walks on
+    speech.anchor ??= { x: elf.x, y: topY };   // the bubble drifts slowly after its elf, so it can be read while the elf walks on
+    speech.anchor.x += (elf.x - speech.anchor.x) * SPEECH.followShare;
+    speech.anchor.y += (topY - speech.anchor.y) * SPEECH.followShare;
     const fade = Math.min(1, (time - speech.from) / SPEECH.fadeSeconds, (speech.until - time) / SPEECH.fadeSeconds);
     const near = Math.hypot(elf.x - speech.anchor.x, topY - speech.anchor.y) < SPEECH.tailReachPixels;
     drawOneBubble(speech.anchor.x, speech.anchor.y, speech.text, fade, near);
