@@ -1,3 +1,4 @@
+import { game } from "../../game/gameState.js";
 import { startRebuild } from "../../rebuild/rebuild.js";
 import { treeGeometry } from "../../tree/treeGeometry.js";
 import { MAGPIE } from "../../config/magpies.js";
@@ -34,7 +35,7 @@ const STAGES = ["arrive", "eye", "dive", "flee"];
 export const magpies = [];
 
 const stageSeconds = (magpie, stage) => {
-  const quick = stage === "eye" || stage === "dive" ? Math.max(MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
+  const quick = stage === "eye" || stage === "dive" ? Math.max(game.rush ? MAGPIE.rushMinShare : MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
 };
 

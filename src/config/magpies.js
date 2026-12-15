@@ -10,6 +10,7 @@ export const MAGPIE = {
   teachSlower: 2,           // × every stage's time the first time
   quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
   minShare: 0.45,
+  rushMinShare: 0.8,        // in the midnight rush they eye their pearl at least this share of eyeSeconds: many at once, but each readable
   lookoutAngle: [0.25, 1.4],    // radians from straight above its target, towards the side it came from, where it hovers (random between)
   lookoutDistance: [80, 170],   // px from its target
   fromTopChance: 0.3,           // the chance it drops in from the top rather than a side

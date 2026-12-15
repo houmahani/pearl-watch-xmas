@@ -2,6 +2,7 @@ import { TEAMWORK } from "../config/teamwork.js";
 import { pointer } from "../input/drag.js";
 import { requests } from "./board.js";
 import { crew } from "./crew.js";
+import { game } from "../game/gameState.js";
 import { say } from "../speech/speech.js";
 import { noteHelpEvidence } from "../visitor/visitorBelief.js";
 import { groundScreenY } from "../world/screenMapping.js";
@@ -21,7 +22,7 @@ const isAsking = (elf) => elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task);
 // An elf up a tall ladder that nobody came to hold asks us; a press kept on its ladder holds it (faster, and it can't fall), released, it isn't.
 export function stepVisitorHold() {
   for (const elf of crew) {
-    const mayAsk = !someoneAsks() && now() - visitorHold.lastAskAt > HOLD.askEverySeconds;   // once in a while, one at a time: we can't hold them all
+    const mayAsk = !game.rush && !someoneAsks() && now() - visitorHold.lastAskAt > HOLD.askEverySeconds;   // once in a while, one at a time: we can't hold them all
     if (mayAsk && !elf.asksUs && elf.onLadder && ON_LADDER.has(elf.task) && nobodyCame(elf) && now() - (elf.askedHoldAt ?? Infinity) > HOLD.askVisitorAfter) {
       elf.askedHoldAt = Infinity;   // one try per climb
       if (Math.random() > HOLD.askChance) continue;

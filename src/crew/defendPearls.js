@@ -1,3 +1,4 @@
+import { game } from "../game/gameState.js";
 import { DEFENCE } from "../config/defence.js";
 import { ELF } from "../config/elf.js";
 import { crew } from "./crew.js";
@@ -17,7 +18,7 @@ const isComing = (magpie) => magpie.shooedAt === null && (magpie.stage === "eye"
 
 // Each frame: a magpie nobody has taken on and the hand isn't covering gets the free elf who can be under it soonest.
 export function stepDefence(seconds) {
-  if (crew.filter((elf) => elf.task === "defend").length >= DEFENCE.atOnce) return;
+  if (crew.filter((elf) => elf.task === "defend").length >= (game.rush ? DEFENCE.atOnceInRush : DEFENCE.atOnce)) return;
   const open = magpies.filter((magpie) => magpie.stage === "eye" && isComing(magpie) && !magpie.defender && !handNear(magpie));
   for (const magpie of open) {
     const free = crew.filter((elf) => !elf.helper && !elf.ill && elf.climb <= 0 && FREE_TASKS.has(elf.task) && grainsInBowl(elf) === 0 && seconds > (elf.defendRestUntil ?? 0));
