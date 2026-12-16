@@ -35,6 +35,7 @@ const STAGES = ["arrive", "eye", "dive", "flee"];
 export const magpies = [];
 
 const stageSeconds = (magpie, stage) => {
+  if (stage === "flee" && magpie.shooedAt !== null) return MAGPIE.shooedFleeSeconds;   // chased: gone at once, the first one too
   const quick = stage === "eye" || stage === "dive" ? Math.max(game.rush ? MAGPIE.rushMinShare : MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
 };
@@ -70,7 +71,7 @@ export function stepMagpies(seconds) {
     if (magpie.stage === "arrive") moveBetween(magpie, magpie.from, lookout(magpie), ease(share));
     if (magpie.stage === "eye") { const spot = lookout(magpie); magpie.x = spot.x + Math.sin(seconds * 3) * 6; magpie.y = spot.y + Math.sin(seconds * 5) * 4; }
     if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
-    if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, share * share);
+    if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, magpie.shooedAt === null ? share * share : ease(share));   // chased: off like a shot
     if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
     if (magpie.target.pearl && magpie.target.pearl.state !== "hung" && (magpie.stage === "arrive" || magpie.stage === "eye")) changeTarget(magpie, seconds);   // its pearl fell or was taken
     brushTheTree(magpie, seconds);

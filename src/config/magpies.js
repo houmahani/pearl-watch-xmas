@@ -7,6 +7,7 @@ export const MAGPIE = {
   // never with the hand within nearPixels, never again before cooldownSeconds; its chance is the elf's own helpful trait
   callOut: { nightFrom: 0.55, farPixels: 420, nearPixels: 200, cooldownSeconds: 9 },
   arriveSeconds: 1.8, eyeSeconds: 1.6, diveSeconds: 0.5, fleeSeconds: 1.8,
+  shooedFleeSeconds: 0.55, // tapped, it darts off at once (fast first, then gone), whatever its kind: the tap must feel like it did something
   teachSlower: 2,           // × every stage's time the first time
   quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
   minShare: 0.45,
