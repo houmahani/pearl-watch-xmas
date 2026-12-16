@@ -11,6 +11,10 @@ import { clock } from "../main.js";
 import { climbPace } from "../crew/holdLadder.js";
 import { askForPearlTeam, fetchIfNobodyPasses, highJobTaken, isHighSpot, isReserved, waitForPearl } from "./pearlTeam.js";
 
+const basket = { nextAt: 0 };   // when the next pearl may leave the basket (open outside the game: try mode)
+// the night starts: the first pearl leaves the basket a moment later, then one every so often
+export function paceBasketFrom(seconds) { basket.nextAt = seconds + PEARLS.basketPace.firstAfter; }
+
 export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlWait", "pearlHang", "pearlToss"]);
 
 // With nothing to repair, a free elf takes a pearl (from the snow first, else from the basket) to hang it on the tree.
@@ -19,9 +23,11 @@ export function startPearlJob(elf, seconds) {
   if (elf.helper || seconds < elf.frozenUntil) return false;
   if (crew.filter((other) => PEARL_TASKS.has(other.task)).length >= PEARLS.workers) return false;
   const scale = elfScale(elf), highTaken = highJobTaken();
-  const free = pearls.filter((pearl) => !isReserved(pearl) && (pearl.state === "fallen" || pearl.state === "basket") && !(highTaken && isHighSpot(pearl, scale)));
+  const basketOpen = seconds >= basket.nextAt;
+  const free = pearls.filter((pearl) => !isReserved(pearl) && (pearl.state === "fallen" || (pearl.state === "basket" && basketOpen)) && !(highTaken && isHighSpot(pearl, scale)));
   const pearl = free.find((candidate) => candidate.state === "fallen") ?? free.sort((first, second) => second.spot.y - first.spot.y)[0];   // from the bottom up, so the star crowns it
   if (!pearl) return false;
+  if (pearl.state === "basket") basket.nextAt = seconds + PEARLS.basketPace.everySeconds;
   pearl.carrier = elf;
   Object.assign(elf, { pearl, hole: { x: pearl.spot.x, y: pearl.spot.y }, pearlHigh: false, awaitingPearl: false, task: "pearlFetch" });
   if (isHighSpot(pearl, scale)) askForPearlTeam(elf);   // straight to the tree, empty-handed: a friend brings the pearl

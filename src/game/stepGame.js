@@ -9,6 +9,8 @@ import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { bringPearlsFor, pearlScore } from "../pearls/pearls.js";
+import { paceBasketFrom } from "../pearls/pearlJob.js";
+import { clock } from "../main.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
 import { showOpeningCard, showFallCard, showRecapCard, showWinCard, showLostCard } from "./cards.js";
@@ -33,7 +35,7 @@ import { startCelebration, stepCelebration, celebrationOver } from "./celebrateT
 import { midnightIsDue } from "./midnight.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); saveCheckpoint(); playSound("bell"); };
+const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); paceBasketFrom(clock.elapsedTime); saveCheckpoint(); playSound("bell"); };
 if (ADDRESS_OPTIONS.try || ADDRESS_OPTIONS.sound) game.phase = "try";   // otherwise the arrival: no card until the visitor has met the elves (arrival/arrival.js)
 
 // The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;
@@ -74,10 +76,10 @@ function showEndCard() {
 function endTheNight(seconds) {
   game.rush = false;
   scatterMagpies(seconds, { king: true });   // midnight: the thieves leave, all of them
-  if (isLastNight()) {
-    game.phase = "won";
   sendBirdsAway(seconds);   // and nothing else flies over the end
   sendGeeseAway(seconds);
+  if (isLastNight()) {
+    game.phase = "won";
     game.wonAt = seconds;
     game.failed = pearlScore().kept < GAME.starNeeds;
     if (game.failed) { grieveTheNight(seconds); return; }   // not enough light: no star, no northern lights
