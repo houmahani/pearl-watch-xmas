@@ -11,7 +11,8 @@ import { playSound } from "../sound/sounds.js";
 import { hasKeyboard } from "../helpers/device.js";
 
 const pick = (lines) => lines[Math.floor(Math.random() * lines.length)];
-export const helpState = { asked: null, startedAt: null, keyPresses: 0 };
+const UNTIL_ANSWERED_SECONDS = 600;   // the ask stays over its head until we or a friend answer (cleared then)
+export const helpState = { asked: null, startedAt: null, keyPresses: 0, words: null };
 const isRebuildingNow = () => conductors.parts.length > 0;
 
 // the space bar helps too (a tap anywhere does the same)
@@ -36,7 +37,8 @@ export function stepAskForHelp(seconds) {
     return;
   }
   const part = helpState.asked;
-  if (part.uniforms.progress.value >= 1) { if (askerFor(part)) askerFor(part).rebuildAsking = false; return; }
+  if (part.uniforms.progress.value >= 1) { stopAsking(askerFor(part)); return; }
+  keepAsking(askerFor(part));
   if (presses > 0 && part.helper !== null && part.helper !== "visitor") return;   // a friend has it now
   if (presses > 0) {
     if (part.helper === null) helpWith(part, "visitor", seconds);
@@ -52,7 +54,8 @@ function ask() {
   helpState.asked = slowestPart();
   const asker = askerFor(helpState.asked);
   if (!asker) return;
-  say(asker, pick(REBUILD_LINES.ask), 3, { urgent: true });
+  helpState.words = pick(REBUILD_LINES.ask);
+  say(asker, helpState.words, UNTIL_ANSWERED_SECONDS, { urgent: true });
   asker.rebuildAsking = true;
   showTip((hasKeyboard() ? REBUILD_LINES.askTipKeyboard : REBUILD_LINES.askTip).replace("{name}", nameOf(asker)));
 }
@@ -64,7 +67,7 @@ function helpWith(part, helper, seconds) {
   uniforms.secondShare.value = REBUILD.secondShare;
   uniforms.secondMaker.value = helper === "visitor" ? MAKER.visitor : helper.index + 1;
   const asker = askerFor(part);
-  if (asker) asker.rebuildAsking = false;
+  stopAsking(asker);
   if (helper === "visitor") { noteHelpEvidence(seconds); if (asker) say(asker, pick(REBUILD_LINES.thanks), 2.5, { urgent: true }); return; }
   part.pace += REBUILD.helpPace;
   say(helper, part.elf ? REBUILD_LINES.friend.replace("{name}", nameOf(part.elf)) : REBUILD_LINES.friendNobody.replace("{part}", REBUILD_LINES.partNames[part.zone]), 2.5, { urgent: true });
@@ -80,4 +83,18 @@ export function stepHelperHands() {
     part.uniforms.secondControl.value.set(cell.x, cell.y);
   }
 }
-export function resetAskForHelp() { Object.assign(helpState, { asked: null, startedAt: null, keyPresses: 0 }); }
+// its ask stays up until it is answered: said again if another bubble cut in
+function keepAsking(asker) {
+  if (!asker?.rebuildAsking || asker.speech?.text === helpState.words) return;
+  say(asker, helpState.words, UNTIL_ANSWERED_SECONDS, { urgent: true });
+}
+function stopAsking(asker) {
+  if (!asker) return;
+  if (asker.speech?.text === helpState.words) asker.speech = null;
+  asker.rebuildAsking = false;
+}
+
+export function resetAskForHelp() {
+  if (helpState.asked) stopAsking(askerFor(helpState.asked));
+  Object.assign(helpState, { asked: null, startedAt: null, keyPresses: 0, words: null });
+}
