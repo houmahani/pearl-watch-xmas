@@ -96,8 +96,15 @@ function moveMagpie(magpie, share, seconds) {
 
 // the crash scares every other magpie off: they flee, with whatever they carry
 // king: midnight sends even the king away (in the rebuild it is the one that crashed)
-export function scatterMagpies(seconds, { king = false } = {}) {
-  for (const magpie of magpies) if ((king || !magpie.king) && magpie.stage !== "flee") {
+// A storm: every magpie about is blown away downwind (direction: 1 to the right), pearl and all; none flies against it.
+export function blowMagpiesAway(seconds, direction) {
+  for (const magpie of magpies) magpie.side = -direction;   // it flees to the side it did not come from: downwind
+  scatterMagpies(seconds);
+}
+
+// emptyHandedOnly: only those not carrying a pearl leave (the director's mercy)
+export function scatterMagpies(seconds, { king = false, emptyHandedOnly = false } = {}) {
+  for (const magpie of magpies) if ((king || !magpie.king) && magpie.stage !== "flee" && !(emptyHandedOnly && magpie.carrying)) {
     if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
     Object.assign(magpie, { shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y } });
   }

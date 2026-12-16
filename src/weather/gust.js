@@ -5,6 +5,7 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { playSound } from "../sound/sounds.js";
 import { lerp } from "../helpers/math.js";
 import { blowGrainsOff } from "./blowGrainsOff.js";
+import { blowMagpiesAway } from "../threats/magpie/magpies.js";
 
 const testing = () => ADDRESS_OPTIONS.gust || ADDRESS_OPTIONS.storm;
 const firstAfter = () => (testing() ? 1 : GUST.firstAfter);
@@ -22,6 +23,7 @@ export function startGust(seconds, storm = isStormNext()) {
   Object.assign(gust, { startedAt: seconds, direction: Math.random() < 0.5 ? 1 : -1, knocksDone: 0, storm, duration: kind.duration, knocks: kind.knocks, flakes: kind.flakes });
   gust.nextAt = seconds + gust.duration + nextWait();
   playSound("wind", gust.duration);
+  if (storm) blowMagpiesAway(seconds, gust.direction);   // no magpie flies against a storm
 }
 export const isBlowing = (seconds) => seconds - gust.startedAt < gust.duration;
 
