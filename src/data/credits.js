@@ -3,7 +3,7 @@ export const CREDITS = {
   madeBy: "Made by",
   name: "Houmahani Kane",
   links: [
-    { label: "Website", url: "" },
+    { label: "Portfolio", url: "https://houmahani.com" },
     { label: "X", url: "" },
     { label: "Instagram", url: "https://www.instagram.com/houma.hani/" },
     { label: "LinkedIn", url: "" },
