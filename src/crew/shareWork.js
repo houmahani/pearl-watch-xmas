@@ -19,7 +19,7 @@ export const sandLeft = () => senseTotal("loose") >= 1 || crew.some((elf) => gra
 
 // Gets up only if the damage needs one more pair of hands, and once its reaction time has passed.
 export function mayStartWork(elf, seconds) {
-  if (workStart.since === null || seconds - workStart.since < traitsOf(elf).reaction) return false;
+  if (workStart.since === null || seconds - workStart.since < traitsOf(elf).reaction * TEAMWORK.reactionScale) return false;
   const needed = Math.max(1, Math.ceil(totalMissing() / TEAMWORK.grainsPerWorker));
   const working = crew.filter((other) => other !== elf && WORKING_TASKS.has(other.task)).length;
   return working < needed;

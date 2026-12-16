@@ -1,3 +1,4 @@
+import { EXPERIENCE } from "../config/experience.js";
 import { PEARLS } from "../config/pearls.js";
 import { ELF } from "../config/elf.js";
 import { SETTINGS } from "../config/settings.js";
@@ -30,7 +31,7 @@ export function startPearlJob(elf, seconds) {
   if (pearl.state === "basket") basket.nextAt = seconds + PEARLS.basketPace.everySeconds;
   pearl.carrier = elf;
   Object.assign(elf, { pearl, hole: { x: pearl.spot.x, y: pearl.spot.y }, pearlHigh: false, awaitingPearl: false, task: "pearlFetch" });
-  if (isHighSpot(pearl, scale)) askForPearlTeam(elf);   // straight to the tree, empty-handed: a friend brings the pearl
+  if (EXPERIENCE.pearlTeam && isHighSpot(pearl, scale)) askForPearlTeam(elf);   // straight to the tree, empty-handed: a friend brings the pearl
   return true;
 }
 

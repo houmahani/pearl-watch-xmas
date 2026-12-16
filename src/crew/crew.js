@@ -9,7 +9,7 @@ import { TREE } from "../config/tree.js";
 
 const HOME_SPOTS = TREE.homeSpots;   // where the crew lives (see config/tree.js)
 
-export const PILE_WAIT = 2.5;   // seconds an elf waits for falling grains before climbing for the ones stuck in the branches
+export const PILE_WAIT = 1.2;   // seconds an elf waits for falling grains before climbing for the ones stuck in the branches
 export function createElf(elfIndex, extra = {}) { return {
   index: elfIndex,
   x: 0, y: 0, home: 0,

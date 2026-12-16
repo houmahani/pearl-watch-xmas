@@ -92,6 +92,7 @@ import { thankIfNowHelper } from "./visitor/thank.js";
 import { drawGifts } from "./visitor/drawGifts.js";
 import { drawBelief } from "./visitor/drawBelief.js";
 import { stepBirds } from "./bird/bird.js";
+import { stepBirdTalk } from "./bird/birdTalk.js";
 import { drawBirds } from "./bird/drawBird.js";
 import { answerBirdShoo } from "./visitor/shooBirds.js";
 import { stepGust } from "./weather/gust.js";
@@ -164,6 +165,7 @@ renderer.setAnimationLoop(() => {
   if (EXPERIENCE.handBreaks && !isRebuilding()) breakUnderHand(clock.elapsedTime, deltaSeconds);
   answerBirdShoo(clock.elapsedTime);
   stepBirds(clock.elapsedTime, true);
+  stepBirdTalk(clock.elapsedTime);
   stepGust(clock.elapsedTime, true);
   if (EXPERIENCE.shake) feelShake(clock.elapsedTime, deltaSeconds);
   stepTremor(clock.elapsedTime);
@@ -179,7 +181,7 @@ renderer.setAnimationLoop(() => {
     stepSuspense();
     stepDefence(clock.elapsedTime);
     stepSentry();
-    stepVisitorHold();
+    if (EXPERIENCE.ladderHolding) stepVisitorHold();
     landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
@@ -188,7 +190,7 @@ renderer.setAnimationLoop(() => {
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
   stepGeese(clock.elapsedTime);
-  stepPassingGeese(clock.elapsedTime);
+  if (EXPERIENCE.passingGeese) stepPassingGeese(clock.elapsedTime);
   stepEndFireworks(clock.elapsedTime);
   strollHomes(clock.elapsedTime);
   stepFrost(clock.elapsedTime);

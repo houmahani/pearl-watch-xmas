@@ -5,6 +5,7 @@ import { pseudoRandom } from "../helpers/math.js";
 import { cellToScreen, groundScreenY } from "../world/screenMapping.js";
 import { crew } from "../crew/crew.js";
 import { closeRequest, openRequests, postRequest, requests } from "../crew/board.js";
+import { EXPERIENCE } from "../config/experience.js";
 import { traitsOf } from "../crew/personalities.js";
 import { learnFromHelp, learnFromSilence } from "../crew/learning/lessons.js";
 import { say } from "../speech/speech.js";
@@ -27,7 +28,7 @@ const isWaitingForPearl = (climber) => climber?.awaitingPearl && CLIMBER_TASKS.h
 // the climber sets off: a holder for the tall ladder, and the pearl brought up by a friend
 export function askForPearlTeam(elf) {
   Object.assign(elf, { pearlHigh: true, awaitingPearl: true, waited: 0, task: "pearlWalk" });
-  postRequest("holdLadder", elf);
+  if (EXPERIENCE.ladderHolding) postRequest("holdLadder", elf);
   postRequest("passPearl", elf);
 }
 
