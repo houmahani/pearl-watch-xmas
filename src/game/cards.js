@@ -1,13 +1,14 @@
 import { currentNight } from "./chapter.js";
+import { GAME } from "../config/game.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
 import { buildPhoto, photoTonight } from "../bonding/photo.js";
-import { buildMeetTheFour } from "../warmth/meetTheFour.js";
 import { buildMagpieLesson } from "../intro/magpieLesson.js";
 import { VERDICTS } from "../data/verdicts.js";
 import { verdictLabel } from "../visitor/visitorBelief.js";
 
+const OPENING_RULE = `Keep <strong>at least ${GAME.starNeeds} pearls</strong> on the tree\ntill <strong>midnight</strong> to light the star.`;   // the magpie above already shows the tap and the theft; bold leads the eye
 const elvesWord = () => VERDICTS[verdictLabel()]?.[0] ?? "";   // what the elves made of you tonight
 
 const card = document.getElementById("card");
@@ -65,13 +66,12 @@ function buildChoices(choices) {
 // A card that asks: one of a few ways out (a wish, a deal).
 export const showChoiceCard = (content) => showCard(content);
 
-// Before the run: the goal, what to do, and the four you'll do it with (their warmth comes later, at the first midnight).
+// Before the run, read at a glance: the goal, a magpie to try a tap on (left alone it steals the pearl), then the goal in two short lines.
 export function showOpeningCard(then) {
   showCard({
     kicker: "Christmas Eve",
-    title: "Dress the tree for Christmas",
-    line: "Help the elves hang every pearl.\nTap the magpies before they steal them.",   // \n: a line of its own (white-space: pre-line)
-    extra: (container) => { buildMeetTheFour(container); container.prepend(buildMagpieLesson()); },   // try a tap on a magpie, then meet the four
+    title: "Dress the tree\nfor Christmas",   // \n: a line of its own (white-space: pre-line)
+    extra: (container) => container.append(buildMagpieLesson(), Object.assign(document.createElement("p"), { className: "card-line card-goal", innerHTML: OPENING_RULE })),
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },
   }, then);

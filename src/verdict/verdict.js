@@ -1,5 +1,6 @@
 import { VERDICTS } from "../data/verdicts.js";
 import { VERDICT } from "../config/verdict.js";
+import { EXPERIENCE } from "../config/experience.js";
 
 const verdictElement = document.getElementById("verdict");
 const state = { shownAt: -Infinity, waiting: null, lastLines: {}, lines: [], lineShownAt: -Infinity };
@@ -25,6 +26,7 @@ function placeUnderHud() {
 }
 
 export function stepVerdict(seconds) {
+  if (!EXPERIENCE.lines) { state.lines.length = 0; state.waiting = null; return; }   // switched off
   placeUnderHud();
   if (state.lines.length && seconds - state.lineShownAt > VERDICT.lineSeconds) {
     verdictElement.textContent = state.lines.shift();

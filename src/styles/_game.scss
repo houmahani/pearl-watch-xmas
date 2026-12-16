@@ -52,8 +52,10 @@
 .card-stamp { position: absolute; top: 40px; left: 46px; width: min(340px, calc(100% - 76px)); aspect-ratio: 340 / 100; overflow: visible; transform: rotate(-5deg); transform-origin: 50px 50px; opacity: 0.95; font-family: var(--hand); }
 .card-stamp[hidden] { display: none; }
 .card-kicker { margin: 0; font: 15px/1.4 var(--hand); letter-spacing: 0.14em; text-transform: uppercase; }
-.card-title { margin: 0; font: normal 46px/1.15 var(--script); }
+.card-title { margin: 0; font: normal 46px/1.05 var(--script); white-space: pre-line; }   // a \n in the title starts a new line
 .card-line { margin: 4px 0 18px; max-width: 26em; font: 17px/1.5 var(--hand); white-space: pre-line; text-wrap: balance; }   // a \n in the text starts a new line
+.card-goal { margin: 18px 0 0; }   // as far from the lesson's words above as from the button below
+.card-line strong { font-size: 1.15em; -webkit-text-stroke: 0.7px currentColor; }   // the handwriting font has one weight only: a thicker stroke stands for bold
 .card-line[hidden], .card-rules[hidden], .card-extra[hidden] { display: none; }
 // the midnight choice: who sleeps warm
 .card-extra { width: 100%; margin: 4px 0 14px; }

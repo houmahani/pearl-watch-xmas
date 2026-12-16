@@ -2,13 +2,16 @@
 export const INTRO = {
   lesson: {
     width: 240, height: 124,
-    magpie: { x: 92, y: 50, size: 1, bob: 4, bobSpeed: 4 },   // where it hovers, × its size in the game, how it bobs
-    pearl: { x: 176, y: 58, radius: 7, colour: "#D3A4F6", branchTop: 6 },
+    magpie: { x: 78, y: 50, size: 1, bob: 4, bobSpeed: 4 },   // where it hovers, × its size in the game, how it bobs
+    pearl: { x: 162, y: 58, radius: 7, colour: "#D3A4F6", branchTop: 6 },
     ringPixels: 34,
     wordPixels: 19, wordY: 114,
+    eyeSeconds: 2.2,       // it eyes the pearl this long, then dives for it if not shooed
+    diveSeconds: 0.45,
+    stealSeconds: 1.1,     // flying off with the pearl
     tapReach: 70,          // px round the magpie a tap counts (generous: a finger is not a mouse)
     fleeSeconds: 0.5,      // it darts off
-    awaySeconds: 1.4,      // then comes back, so it can be tapped again
+    awaySeconds: 1.4,      // then comes back (with a new pearl on the branch after a theft), so it can be tapped again
     returnSeconds: 0.9,
     away: { x: -50, y: -40 }, // where it flies off to (off the canvas, top left)
   },
