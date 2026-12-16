@@ -1,3 +1,5 @@
+import { sendBirdsAway } from "../bird/bird.js";
+import { sendGeeseAway } from "../wonders/geese.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { GAME } from "../config/game.js";
 import { GRID } from "../config/grid.js";
@@ -74,6 +76,8 @@ function endTheNight(seconds) {
   scatterMagpies(seconds, { king: true });   // midnight: the thieves leave, all of them
   if (isLastNight()) {
     game.phase = "won";
+  sendBirdsAway(seconds);   // and nothing else flies over the end
+  sendGeeseAway(seconds);
     game.wonAt = seconds;
     game.failed = pearlScore().kept < GAME.starNeeds;
     if (game.failed) { grieveTheNight(seconds); return; }   // not enough light: no star, no northern lights

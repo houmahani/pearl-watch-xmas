@@ -34,6 +34,9 @@ export function stepBirds(seconds, directed = false) {
   }
 }
 
+// midnight: a flight still crossing climbs away, as if shooed
+export function sendBirdsAway(seconds) { if (flight.flying && flight.fledAt === null) flight.fledAt = seconds; }
+
 export function launchFlight(seconds) {
   const top = cellToScreen(treeGeometry().topTip.x, treeGeometry().topTip.y).y;
   const isFlock = Math.random() < BIRD.flockChance;
