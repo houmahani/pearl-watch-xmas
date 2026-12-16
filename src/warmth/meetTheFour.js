@@ -4,6 +4,7 @@ import { ELF_LOOKS } from "../config/elfLooks.js";
 import { drawElf } from "../elf/drawElf.js";
 import { createElfCanvas, drawElvesOn } from "../draw/elfCanvas.js";
 import { coreElves, nameOf, traitOf } from "./warmth.js";
+import { homeOf } from "../crew/crew.js";
 
 const SIZE = WARMTH.portrait;
 const GREETING_SECONDS = 2.6;   // each greets in its own way, over and over, a little out of step
@@ -11,7 +12,7 @@ const GREETING_SECONDS = 2.6;   // each greets in its own way, over and over, a 
 // The opening card's heart: the four, live, each on its own colour, saying hello.
 export function buildMeetTheFour(container) {
   const row = Object.assign(document.createElement("div"), { className: "warmth-row meet-the-four" });
-  const portraits = coreElves().map((elf) => {
+  const portraits = coreElves().sort((one, other) => homeOf(one) - homeOf(other)).map((elf) => {   // left to right, as they stand round the tree
     const tile = Object.assign(document.createElement("div"), { className: "warmth-elf warm" });
     tile.style.setProperty("--elf-colour", ELF_LOOKS[elf.personality]?.colour ?? "var(--warm-glow)");
     const canvas = createElfCanvas(SIZE.width, SIZE.height);
