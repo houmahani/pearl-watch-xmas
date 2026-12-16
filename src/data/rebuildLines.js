@@ -4,10 +4,10 @@ export const REBUILD_LINES = {
   crash: "The king!!",
   kingComing: ["The magpie king!!", "Too big to shoo!", "Hold on to the tree!"],   // an elf, as it comes
   kingWords: ["the magpie king!", "too big to shoo…"],                              // under it, as it comes
+  crashCaption: ["The king burst the tree!", "Stir the dust: the elves will bring it home"],   // big, over the cloud
   ask: ["Help me?", "A hand?"],
   askTip: "Tap, tap, tap to help {name}!",
   askTipKeyboard: "Tap, tap, tap (or the space bar) to help {name}!",
-  stirTip: "The tree burst! Stir the dust with your hand…",
   stirWord: "stir me",
   tapWord: "tap!",
   spaceWord: "or space",   // under "tap!" on a computer
