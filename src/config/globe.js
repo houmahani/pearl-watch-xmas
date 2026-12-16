@@ -12,6 +12,9 @@ export const GLOBE = {
   snowSwirl: 0.6,          // falling snow it adds at full strength (0–1)
   fallAbove: 0.5,          // strength above which every elf on the ground falls; below, each one may only lose its balance
   hardAbove: 0.7,          // strength above which it counts as breaking
+  // shaken hard for a good while (a few seconds, not one shake): the whole tree comes down. Each shake stronger than countsAbove, at most one every
+  // countEverySeconds (one shake of the hand is several back-and-forths), adds its strength to a fury that halves every furyHalfLife seconds; past fallAt, it falls
+  collapse: { countsAbove: 0.4, countEverySeconds: 0.25, fallAt: 3.5, furyHalfLife: 3 },
   breakingWorth: 1,      // seconds of breaking a full hard shake weighs
   resize: 0.3,             // strength of the tremble a resize gives
   resizeQuiet: 0.6,        // seconds without resizing before it counts as one resize

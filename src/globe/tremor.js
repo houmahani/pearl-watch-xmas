@@ -9,6 +9,7 @@ import { hand } from "../visitor/handIntent.js";
 import { noteBreakEvidence } from "../visitor/visitorBelief.js";
 import { overlay } from "../draw/overlay.js";
 import { fallDown } from "./fallDown.js";
+import { feelFury } from "./shakeFury.js";
 
 const ATTEMPTS = 20;
 
@@ -17,6 +18,7 @@ export const tremor = { startedAt: -Infinity, strength: 0, knocksDone: 0, knocks
 export const tremorShake = uniform(0);
 
 export function startTremor(seconds, strength) {
+  if (feelFury(seconds, strength)) strength = 1;   // shaken too hard: the whole tree has come down, and everyone falls
   const running = seconds - tremor.startedAt < GLOBE.duration;
   if (running && strength <= tremor.strength) return;
   Object.assign(tremor, { startedAt: seconds, strength, knocksDone: 0, knocks: Math.round(GLOBE.knocks * strength) });
