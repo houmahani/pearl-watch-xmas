@@ -63,9 +63,9 @@ export const COOL_EDGE = { strength: 1, dots: "#6E7DA3", mist: "#F4F7FB", mistLi
 // swirlCells: how far a dot turns round the hand at most (cells); lightRadiusCells: how far its light reaches; light: how much the dots light up at night (0–1; by day they are only carried along; parting, rings and light are for the night);
 // nightFlare: at night how far above white a dot under the hand goes (so it blooms); grow: how much bigger a lit dot gets;
 // ripple…: rings per second, how fast they travel (cells per second), how wide (cells), how far they go (cells), how much they push dots outward (cells) and light them
-export const HOVER = { wakeCells: 11, reachSpread: [0.35, 2.2], jostleCells: 7, jostleSpin: 0.9, swirlCells: 7, lightRadiusCells: 30, light: 1.3, nightFlare: 3, grow: 1.1, dayGrow: 0.8,   // dayGrow: by day the dots near the hand swell (no light: whitening read as a hole)
+export const HOVER = { wakeCells: 11, reachSpread: [0.35, 2.2], jostleCells: 7, jostleSpin: 0.9, swirlCells: 7, lightRadiusCells: 20, light: 0.8, nightFlare: 0.7, grow: 0.5, dayGrow: 0.8,   // dayGrow: by day the dots near the hand swell (no light: whitening read as a hole)
  
-  ripplesPerSecond: 0.9, rippleSpeedCells: 70, rippleWidthCells: 6, rippleReachCells: 90, ripplePushCells: 3, rippleLight: 0.9 };
+  ripplesPerSecond: 0.9, rippleSpeedCells: 70, rippleWidthCells: 6, rippleReachCells: 90, ripplePushCells: 3, rippleLight: 0.35 };
 // The tree alive (scene/heartbeat.js, scene/tierFlow.js): it never loses its shape, each dot only swells, glows and drifts round its own place.
 // HEARTBEAT: the tree breathes from its heart, barely: it swells and settles round its centre (breathCells at its edge, one breath every breathSeconds), and every periodSeconds a faint ring
 // passes out from the heart to the edge (width: share of the radius), the dots it passes swelling a little (grow), nudged outwards (pushCells), a touch brighter at night (nightLight)
