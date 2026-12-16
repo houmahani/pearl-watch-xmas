@@ -44,7 +44,7 @@ export function drawElf(groundX, groundY, poseName, seconds, scene = {}) {
   const onLadder = pose.prop === "ladder" || (scene.ladderHeight !== undefined && pose.climbHeight > 0);
   const climbOffset = onLadder ? -pose.climbHeight - 4 : 0;
 
-  if (pose.pebbleX !== undefined) drawPebble(pose.pebbleX);
+  if (pose.pebbleX !== undefined && !scene.noPebble) drawPebble(pose.pebbleX);
   // shadow on the ground
   if (!onLadder) {
     const shadowLength = pose.lying ? 24 : 8;

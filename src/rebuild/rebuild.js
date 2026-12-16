@@ -1,10 +1,11 @@
+import { POSE_TIMES } from "../config/elf.js";
 import { calmDirector } from "../game/director.js";
 import { marvel } from "../wonder/marvel.js";
 import { game } from "../game/gameState.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { REBUILD } from "../config/rebuild.js";
-import { renderer } from "../render/renderer.js";
 import { blowPearlsOff, bringPearlsHome } from "./blowPearls.js";
+import { renderer } from "../render/renderer.js";
 import { stepHandInCloud, stirStrength } from "./handInCloud.js";
 import { burstFlight, driftFlight, gatherFallen, signRebuild } from "./flightField.js";
 import { burstOrigin, rebuildActive, rebuildDelta, treeDispersed, zoneUniforms } from "./rebuildUniforms.js";
@@ -31,15 +32,20 @@ export function startRebuild(cellX, cellY, seconds) {
   renderer.compute(burstFlight);
   renderer.compute(gatherFallen);   // and everything already fallen rises with it: the tree comes back whole
   scatterMagpies(seconds);
-  rebuildActive.value = 1;
   blowPearlsOff(cellX, cellY);
+  rebuildActive.value = 1;
   Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight() });
   for (const elf of crew) toppleLadder(elf, seconds, Math.sign(elf.x - innerWidth / 2) || 1);   // the crash knocks every ladder over
   ladders.length = 0;
   requests.length = 0;   // nobody up a ladder any more: every call for help is void
   for (const elf of crew) Object.assign(elf, { request: null, helpedBy: null });
-  for (const elf of crew) if (elf.climb > 0) Object.assign(elf, { climb: 0, onLadder: false, perched: false, task: "rest", tripStart: seconds, tripUntil: seconds + REBUILD.dropSeconds });   // the perch too: everyone down
-  for (const elf of crew) if (!elf.helper) marvel(elf, seconds, { pose: REBUILD.burstPose, duration: REBUILD.burstSeconds + REBUILD.planSeconds * 0.3, delay: Math.random() * 0.3, lookX: innerWidth / 2 });   // they stop and stare up at it, mouths open
+  for (const elf of crew) if (elf.climb > 0) Object.assign(elf, { climb: 0, onLadder: false, perched: false, task: "rest" });   // everyone down from the ladders
+  for (const elf of crew) {
+    if (elf.helper) continue;
+    const fallFor = POSE_TIMES.tripSeconds;   // the blast knocks all four off their feet
+    Object.assign(elf, { tripStart: seconds, tripUntil: seconds + fallFor, blownDownAt: seconds });
+    marvel(elf, seconds, { pose: REBUILD.burstPose, duration: REBUILD.burstSeconds + REBUILD.planSeconds * 0.3, delay: fallFor, lookX: innerWidth / 2 });   // back up, they stare at the cloud, mouths open
+  }
   triggerGasp(seconds);
   playSound("collapse");
 }
