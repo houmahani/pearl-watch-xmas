@@ -51,7 +51,8 @@ export function drawOneElf(elf, seconds) {
   const grieving = griefPose(elf, seconds);
   const handPose = reactToHand(elf.tickle, elf.personality, { x: elf.x, y: footY }, ELF.scale, pointer.down ? null : pointer.screen, seconds);
   if (handPose && !elf.introduced && !elf.helper && !HAND_FEELINGS.has(handPose.name)) elf.introduced = say(elf, `Hi, I'm ${nameOf(elf)}!`, undefined, { urgent: true });   // the first hello says its name (tried again if the bubble could not show)
-  const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null);
+  const shivering = elf.task !== "rest" && isShivering(seconds) ? "cold" : null;   // at rest it hugs itself (below); busy, it shivers as it works
+  const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null) ?? shivering;
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
   if (elf.task === "catchFalling") {   // running under the falling grains, then the bowl held up: nothing else shows meanwhile
     drawElf(elf.x, elf.y, elf.catchUntil === null ? "run" : "catchSand", elfSeconds, { ...react, surprise: 0, emotion: null, bowl: catchBowlOf(elf, seconds) });
