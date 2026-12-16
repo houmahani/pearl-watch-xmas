@@ -9,14 +9,14 @@ export const ELF_LOOKS = {
     manner: { pace: 1.25, lean: 6, headTilt: 4, bounce: 1.4, stride: 1.3, arms: "swing", wobble: 0 },
   },
   sleepy: {
-    colour: "#B4A2FF",
+    colour: "#A8E6A0",   // moss green: it stands out from the others in the burst
     face: "drowsy", hatLength: 1.1, hatLift: -0.8, touch: "scarf", greetings: ["peekaboo", "wave"], grief: "cry",
     manner: { pace: 0.7, lean: -3, headTilt: -16, bounce: 0, stride: 0.55, arms: "dangle", wobble: 0 },
   },
   perfectionist: {
     colour: "#8FE0F2",
-    face: "focused", hatLength: 0.9, hatLift: 0.2, touch: "glasses", greetings: ["salute", "bow"], grief: "angry",
-    manner: { pace: 0.9, lean: -2, headTilt: -6, bounce: 0.2, stride: 0.75, arms: "checklist", wobble: 0 },
+    face: "focused", hatLength: 0.9, hatLift: 0.2, touch: "glasses", greetings: ["wave", "bow"], grief: "angry",   // no salute: it could read the wrong way
+    manner: { pace: 0.9, lean: -2, headTilt: -6, bounce: 0.2, stride: 0.75, arms: null, wobble: 0 },   // no checklist in hand any more
   },
   clumsy: {
     colour: "#D3A4F6",
