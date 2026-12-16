@@ -20,7 +20,7 @@ import { answerBonding, bondingAt } from "../bonding/bonding.js";
 const BASKET_REACH = 2;
 const BONDING_KINDS = new Set(["throwBack", "dropped", "cocoa", "giveCocoa", "dozer", "playBack"]);   // time with the elves (bonding/)   // × catchRadius round the basket
 
-// What the visitor's hand can take here: a magpie to shoo, a pearl tossed up to it, one lying in the snow, the next one in the basket, or the star held out to it.
+// What the visitor's hand can take here: a magpie to shoo, a pearl falling, tossed up to it or lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
   const magpie = magpieAt(x, y);
   if (magpie) return { kind: "magpie", magpie };
@@ -31,8 +31,8 @@ export function catchableAt(x, y) {
   const bonding = bondingAt(x, y);
   if (bonding) return bonding;
   if (offeredStarAt(x, y)) return { kind: "star" };
-  const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius;
-  const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen") && near(pearl));
+  const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius * (pearl.state === "falling" ? PLAY.fallingReach : 1);   // a falling pearl moves: a little more reach
+  const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen" || pearl.state === "falling") && near(pearl));
   if (loose) return { kind: "pearl", pearl: loose };
   const fromBasket = nextBasketPearl();
   if (fromBasket && Math.hypot(basketScreenX() - x, groundScreenY() - y) < PLAY.catchRadius * BASKET_REACH) return { kind: "pearl", pearl: fromBasket, fromBasket: true };
@@ -61,7 +61,8 @@ export function answerCatch(seconds) {
   else {
     thanker = found.pearl.offer?.by ?? null;
     const from = found.fromBasket ? { x: basketScreenX(), y: groundScreenY() } : { x: found.pearl.x, y: found.pearl.y };
-    found.pearl.offer = null;
+    if (found.pearl.state === "falling") cheerTheSave(found.pearl.x, seconds);   // caught in mid-air: a save, with its chime
+    Object.assign(found.pearl, { offer: null, dropped: false, gravity: null });   // the elves racing for it stop (pearlCatch/updateChaser)
     sendPearlToTree(found.pearl, from.x, from.y, seconds);
   }
   noteHelpEvidence(seconds);

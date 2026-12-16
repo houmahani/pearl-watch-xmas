@@ -1,6 +1,7 @@
 // The visitor's part in the evening (src/play/): catching the pearls the elves toss up, hanging pearls from the basket or the snow, receiving the star; and the snowball a naughty visitor gets.
 export const PLAY = {
   catchRadius: 34,          // px round a pearl or the star where a press catches it
+  fallingReach: 1.6,        // × catchRadius round a falling pearl (it moves: a finger needs room)
   flySeconds: 0.9,          // a caught pearl's flight to its spot
   flyArc: 0.25,             // how high it arcs, × the distance
   invite: {
