@@ -18,8 +18,8 @@ export const BIRD = {
   nightFrom: 0.72,         // share of the evening from which it is night: the birds knock less (the tree is the night's light)
   nightKnock: 0.3,         // × knockRadius at night: they are there for their beauty
   // the night's flocks (bird/birdMoments.js): each window (share of the night) waits for a clear stage (no magpie, no wind, the tree whole within wholeBelow grains,
-  // no elf repairing), so the elves counting the grains is all we watch; at the window's end it goes anyway. One by day, one at night (gentler, nightKnock).
-  moments: { windows: [{ from: 0.08, until: 0.4 }, { from: 0.72, until: 0.93 }], wholeBelow: 60 },
+  // no elf repairing), so the elves counting the grains is all we watch; at the window's end it goes anyway. One, by day; at night the glowing geese pass instead (EXPERIENCE.passingGeese).
+  moments: { windows: [{ from: 0.08, until: 0.4 }], wholeBelow: 60 },
   // what the elves say (bird/birdTalk.js): the spotter waits spotAfter s once the flock is on screen; the fixer speaks readDelay s after the flock has gone
   // (the GPU count has been read), when an elf sets off to repair, or after fixerWait s whoever is nearest the tree
   talk: { spotAfter: 0.6, readDelay: 0.6, fixerWait: 5, sayingSeconds: 3 },
