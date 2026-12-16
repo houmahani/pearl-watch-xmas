@@ -52,6 +52,7 @@ import "./crew/play.js";
 import "./crew/drawCrew.js";
 import "./gui/copySettings.js";
 import "./tree/rebuildTree.js";
+import "./credits/credits.js";
 
 import * as THREE from "three/webgpu";
 import { SETTINGS } from "./config/settings.js";

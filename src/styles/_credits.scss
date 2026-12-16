@@ -1,0 +1,23 @@
+// Who made it: small in the bottom right corner, in the evening's ink (it follows the sky), and under the end cards' buttons.
+#credits {
+  position: fixed; right: 18px; bottom: 12px;
+  font: 13px/1.3 var(--hand); color: var(--verdict-ink, #3A2E34); opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+#credits:hover { opacity: 1; }
+#credits a, .card-credits a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.card-credits { margin: 14px 0 0; font: 13px/1.3 var(--hand); color: var(--card-ink); opacity: 0.75; text-align: center; }
+.card-credits[hidden] { display: none; }
+
+// "best experienced on a computer": along the top while the opening card is up, on touch screens only (the card itself has no room left on a phone)
+.card-device-note {
+  display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); margin: 0;
+  font: 13px/1.3 var(--hand); color: var(--verdict-ink, #3A2E34); opacity: 0.8; white-space: nowrap;
+}
+@media (hover: none) and (pointer: coarse) {
+  .card-device-note:not([hidden]) { display: block; }
+}
+
+@media (max-width: 600px) {
+  #credits { right: 10px; bottom: 6px; font-size: 11px; }
+}

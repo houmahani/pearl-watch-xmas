@@ -13,8 +13,8 @@ const OPENING_RULE = `Keep <strong>at least ${GAME.starNeeds} pearls</strong> on
 const elvesWord = () => VERDICTS[verdictLabel()]?.[0] ?? "";   // what the elves made of you tonight
 
 const card = document.getElementById("card");
-const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp"].map((name) => [name, card.querySelector(`.card-${name}`)]));
-const buttonLabel = card.querySelector(".button-label"), buttonFrame = card.querySelector(".button-frame");
+const parts = Object.fromEntries(["kicker", "title", "line", "rules", "extra", "button", "frame", "stamp", "credits"].map((name) => [name, card.querySelector(`.card-${name}`)]));
+const buttonLabel = card.querySelector(".button-label"), buttonFrame = card.querySelector(".button-frame"), deviceNote = card.querySelector(".card-device-note");
 const IGNORE_SECONDS = 1;   // a card ignores presses this long after it shows: a tap meant for a magpie at midnight must not skip the recap
 let onPress = null, shownAt = 0, frameSeed = 1;
 parts.button.addEventListener("click", () => {
@@ -26,7 +26,8 @@ parts.button.addEventListener("click", () => {
 // A paper card, its border drawn by hand (dotted, with a postmark, for the midnight recap: the back of a postcard).
 // postcard: the postmark's words, round its top and its bottom
 // choices: [{ label, pick }] in place of the one button, each a way out of the card
-function showCard({ kicker, title, line = "", rules = [], button = "", postcard = null, extra = null, choices = null }, then = () => {}) {
+// credits: who made it, under the button (the end cards); deviceNote: "best on a computer", shown on touch screens only (the opening card)
+function showCard({ kicker, title, line = "", rules = [], button = "", postcard = null, extra = null, choices = null, credits = false, deviceNote: showDeviceNote = false }, then = () => {}) {
   parts.kicker.textContent = kicker;
   parts.title.textContent = title;
   parts.line.textContent = line;
@@ -38,6 +39,8 @@ function showCard({ kicker, title, line = "", rules = [], button = "", postcard 
   parts.button.hidden = Boolean(choices);
   buttonLabel.textContent = button;
   parts.stamp.hidden = !postcard;
+  parts.credits.hidden = !credits;
+  deviceNote.hidden = !showDeviceNote;
   if (postcard) drawPostmark(parts.stamp, postcard.top, postcard.bottom);
   const answer = extra?.(parts.extra);
   if (choices) parts.extra.append(buildChoices(choices));
@@ -74,6 +77,7 @@ export function showOpeningCard(then) {
     title: "Dress the tree\nfor Christmas",   // \n: a line of its own (white-space: pre-line)
     extra: (container) => container.append(buildMagpieLesson(), Object.assign(document.createElement("p"), { className: "card-line card-goal", innerHTML: OPENING_RULE })),
     button: "Begin",
+    deviceNote: true,
     postcard: { top: "CHRISTMAS", bottom: "2026" },
   }, then);
 }
@@ -108,8 +112,8 @@ export function showFallCard(score, isBest, then) {
 
 // Midnight with too few pearls: the star sputtered out; the way to the finale
 export function showLostCard(score, then) {
-  if (score.kept === 0 && score.lost > 0) { showCard({ kicker: "Christmas Eve", title: "Every pearl stolen", line: "The magpies took them all. No light for the star tonight.", button: "Try again" }, then); return; }
-  showCard({ kicker: "Christmas Eve · midnight", title: `Only ${score.kept} ${score.kept === 1 ? "pearl" : "pearls"}`, line: `The star needs at least ${GAME.starNeeds} to light up.`, button: "Try again to see the finale" }, then);
+  if (score.kept === 0 && score.lost > 0) { showCard({ kicker: "Christmas Eve", title: "Every pearl stolen", line: "The magpies took them all. No light for the star tonight.", button: "Try again", credits: true }, then); return; }
+  showCard({ kicker: "Christmas Eve · midnight", title: `Only ${score.kept} ${score.kept === 1 ? "pearl" : "pearls"}`, line: `The star needs at least ${GAME.starNeeds} to light up.`, button: "Try again to see the finale", credits: true }, then);
 }
 
 // Christmas Eve held: the star is up; the score is the pearls the thieves left, and the elves' word on it.
@@ -117,5 +121,5 @@ export function showWinCard(score, then) {
   const line = score.kept === score.brought ? "Every pearl saved. The elves thank you."
     : `The star is up, and ${score.kept} ${score.kept === 1 ? "pearl shines" : "pearls shine"} with it.`;
   const choices = [{ label: "Play again", pick: then }, { label: "Play with the particles", pick: () => playWithParticles(then) }];   // the second: the burst cloud is ours to stir first
-  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, postcard: { top: "MERRY", bottom: "CHRISTMAS" }, choices });
+  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, postcard: { top: "MERRY", bottom: "CHRISTMAS" }, choices, credits: true });
 }
