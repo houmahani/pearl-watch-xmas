@@ -8,6 +8,8 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepPearlFlight } from "./pearlFlight.js";
 import { stepOfferedPearl } from "../play/invitePearl.js";
 import { playSound } from "../sound/sounds.js";
+import { decideWhoChases } from "../pearlCatch/decideToChase.js";
+import { clock } from "../main.js";
 
 // the lowest few already hang when we arrive (the elves have begun), the rest wait to be brought
 // which pearls hang when the night starts: hungAtStart of them, at random among the startFromLowest lowest spots (drawn again each run)
@@ -50,6 +52,7 @@ export function loosenPearls(cellX, cellY, radius) {
     const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
     Object.assign(pearl, { state: "falling", x: screen.x, y: screen.y, speedX: (Math.random() - 0.5) * inPixels(160), speedY: -inPixels(80), gravity: PEARLS.gravity,
       dropped: true, dropHeight: groundScreenY() - screen.y });   // shaken from high it shatters on the snow (pearlCatch/pearlCatch.js)
+    decideWhoChases(pearl, clock.elapsedTime);   // the free elves who can get under it in time run for it
   }
 }
 
