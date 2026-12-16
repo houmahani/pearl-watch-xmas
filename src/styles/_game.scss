@@ -110,7 +110,7 @@
 @keyframes card-drop { from { opacity: 0; transform: translateY(24px) rotate(2deg); } }
 
 @media (max-width: 600px) {
-  #hud { width: 160px; padding: 9px 12px; font-size: 13px; }
+  #hud { width: 170px; padding: 16px 18px; font-size: 13px; }   // inside the dotted border, which sits 11px in
   .card-title { font-size: 34px; }
   .card-line { font-size: 16px; padding: 0 20px; }
 }

@@ -13,10 +13,13 @@ find("tree").hidden = !EXPERIENCE.treeBreaks;   // no gauge when nothing breaks 
 const shown = {};
 const setText = (element, key, text) => { if (shown[key] !== text) element.textContent = shown[key] = text; };
 
-// one small mark per pearl brought tonight: filled on the tree, crossed out if stolen, an empty ring while it waits
+// one small mark per pearl brought tonight, filled from the left: those on the tree, then empty rings for those waiting, then the stolen ones crossed out
 const PEARL_MARKS = { hung: "●", lost: "✕" };
+const MARK_ORDER = { hung: 0, lost: 2 };
+const markOrder = (state) => MARK_ORDER[state] ?? 1;
 function drawPearlRow() {
-  const marks = pearls.filter((pearl) => pearl.night === run.nightIndex && pearl.state !== "later").map((pearl) => PEARL_MARKS[pearl.state] ?? "○").join(" ");
+  const states = pearls.filter((pearl) => pearl.night === run.nightIndex && pearl.state !== "later").map((pearl) => pearl.state);
+  const marks = states.sort((first, second) => markOrder(first) - markOrder(second)).map((state) => PEARL_MARKS[state] ?? "○").join(" ");
   setText(pearlRow, "pearls", marks);
 }
 
