@@ -95,6 +95,7 @@ These only work with `npm run dev`.
 | `src/senses/` | What the elves sense, computed on the graphics card. |
 | `src/visitor/`, `src/input/` | The visitor's hand, and what the elves think of it. |
 | `src/game/` | The night: clock, cards, score card, midnight, the director that sends the threats. |
+| `src/intro/` | The opening card's little lesson: a magpie to tap once before the game. |
 | `src/threats/` | The magpies and the things flying at the tree. |
 | `src/pearls/`, `src/star/` | The pearls, the star and the finale. |
 | `src/rebuild/` | The magpie king's crash and the elves pulling the tree back together. |

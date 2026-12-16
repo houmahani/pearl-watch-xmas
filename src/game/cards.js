@@ -4,6 +4,7 @@ import { buildWarmthChoice } from "../warmth/warmthChoice.js";
 import { letterTonight } from "../warmth/letters.js";
 import { buildPhoto, photoTonight } from "../bonding/photo.js";
 import { buildMeetTheFour } from "../warmth/meetTheFour.js";
+import { buildMagpieLesson } from "../intro/magpieLesson.js";
 import { VERDICTS } from "../data/verdicts.js";
 import { verdictLabel } from "../visitor/visitorBelief.js";
 
@@ -70,7 +71,7 @@ export function showOpeningCard(then) {
     kicker: "Christmas Eve",
     title: "Dress the tree for Christmas",
     line: "Help the elves hang every pearl. Tap the magpies before they steal them.",
-    extra: buildMeetTheFour,
+    extra: (container) => { buildMeetTheFour(container); container.prepend(buildMagpieLesson()); },   // try a tap on a magpie, then meet the four
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },
   }, then);

@@ -1,0 +1,5 @@
+// the opening card: the magpie lesson, and the four in a square on a phone
+.magpie-lesson { position: static; inset: auto; margin: 0 auto 4px; cursor: pointer; touch-action: manipulation; }   // not the scene's full-screen canvas
+@media (max-width: 600px) {
+  .meet-the-four { display: grid; grid-template-columns: repeat(2, 80px); justify-content: center; gap: 6px 10px; }
+}

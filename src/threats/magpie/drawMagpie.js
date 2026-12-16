@@ -31,7 +31,7 @@ export function drawMagpies(seconds) {
   drawKingHint(seconds);
 }
 
-function drawOneMagpie(x, y, facing, lift, eyeing, sizeTimes) {
+export function drawOneMagpie(x, y, facing, lift, eyeing, sizeTimes) {
   context.save();
   context.translate(x, y);
   context.scale(MAGPIE.size * sizeTimes * facing, MAGPIE.size * sizeTimes);
@@ -82,18 +82,18 @@ function drawStolenStar(x, y, seconds) {
   context.restore();
 }
 
-// a puff of feathers where it was shooed
-export function burstFeathers(x, y, seconds) {
+// a puff of feathers where it was shooed (into: a list of its own, for a drawing outside the scene)
+export function burstFeathers(x, y, seconds, into = bursts) {
   for (let feather = 0; feather < MAGPIE.feathers; feather++) {
     const angle = Math.random() * Math.PI * 2, speed = 60 + Math.random() * 90;
-    bursts.push({ x, y, speedX: Math.cos(angle) * speed, speedY: Math.sin(angle) * speed - 40, at: seconds, spin: Math.random() * 6 });
+    into.push({ x, y, speedX: Math.cos(angle) * speed, speedY: Math.sin(angle) * speed - 40, at: seconds, spin: Math.random() * 6 });
   }
 }
 
-function drawFeathers(seconds) {
-  for (let index = bursts.length - 1; index >= 0; index--) {
-    const feather = bursts[index], age = seconds - feather.at;
-    if (age > MAGPIE.featherSeconds) { bursts.splice(index, 1); continue; }
+export function drawFeathers(seconds, from = bursts) {
+  for (let index = from.length - 1; index >= 0; index--) {
+    const feather = from[index], age = seconds - feather.at;
+    if (age > MAGPIE.featherSeconds) { from.splice(index, 1); continue; }
     const x = feather.x + feather.speedX * age, y = feather.y + feather.speedY * age + 60 * age * age;
     context.save();
     context.globalAlpha = 1 - age / MAGPIE.featherSeconds;

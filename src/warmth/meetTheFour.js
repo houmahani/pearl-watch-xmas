@@ -10,7 +10,7 @@ const GREETING_SECONDS = 2.6;   // each greets in its own way, over and over, a 
 
 // The opening card's heart: the four, live, each on its own colour, saying hello.
 export function buildMeetTheFour(container) {
-  const row = Object.assign(document.createElement("div"), { className: "warmth-row" });
+  const row = Object.assign(document.createElement("div"), { className: "warmth-row meet-the-four" });
   const portraits = coreElves().map((elf) => {
     const tile = Object.assign(document.createElement("div"), { className: "warmth-elf warm" });
     tile.style.setProperty("--elf-colour", ELF_LOOKS[elf.personality]?.colour ?? "var(--warm-glow)");

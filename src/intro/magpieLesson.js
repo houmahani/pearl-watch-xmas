@@ -1,0 +1,51 @@
+import { INTRO } from "../config/intro.js";
+import { createElfCanvas } from "../draw/elfCanvas.js";
+import { burstFeathers } from "../threats/magpie/drawMagpie.js";
+import { playSound } from "../sound/sounds.js";
+import { drawMagpieLesson } from "./drawMagpieLesson.js";
+
+const LESSON = INTRO.lesson;
+const now = () => performance.now() / 1000;
+
+// The opening card's lesson: a magpie eyeing a pearl, a ring and "tap it to shoo!"; a tap sends it off in feathers, then it comes back to be tapped again.
+export function buildMagpieLesson() {
+  const canvas = createElfCanvas(LESSON.width, LESSON.height, "magpie-lesson");
+  const lesson = { stage: "hover", since: now(), shoos: 0, feathers: [], at: { ...LESSON.magpie } };
+  canvas.addEventListener("pointerdown", (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    const scale = bounds.width / LESSON.width;   // the card may be zoomed on a phone
+    const x = (event.clientX - bounds.left) / scale, y = (event.clientY - bounds.top) / scale;
+    if (lesson.stage !== "hover" || Math.hypot(x - lesson.at.x, y - lesson.at.y) > LESSON.tapReach) return;
+    shoo(lesson);
+  });
+  const animate = () => {
+    if (!canvas.isConnected || canvas.closest("[hidden]")) return;
+    stepLesson(lesson);
+    drawMagpieLesson(canvas, lesson, now());
+    requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
+  return canvas;
+}
+
+function shoo(lesson) {
+  burstFeathers(lesson.at.x, lesson.at.y, now(), lesson.feathers);
+  playSound("flutter");
+  Object.assign(lesson, { stage: "flee", since: now(), from: { ...lesson.at }, shoos: lesson.shoos + 1 });
+}
+
+const easeOut = (share) => 1 - (1 - share) ** 2;
+const between = (from, to, share) => ({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share });
+
+function stepLesson(lesson) {
+  const elapsed = now() - lesson.since, home = LESSON.magpie;
+  if (lesson.stage === "hover") lesson.at = { x: home.x, y: home.y + Math.sin(now() * home.bobSpeed) * home.bob };
+  if (lesson.stage === "flee") {
+    lesson.at = between(lesson.from, LESSON.away, easeOut(Math.min(1, elapsed / LESSON.fleeSeconds)));
+    if (elapsed > LESSON.fleeSeconds + LESSON.awaySeconds) Object.assign(lesson, { stage: "return", since: now() });
+  }
+  if (lesson.stage === "return") {
+    lesson.at = between(LESSON.away, home, easeOut(Math.min(1, elapsed / LESSON.returnSeconds)));
+    if (elapsed > LESSON.returnSeconds) Object.assign(lesson, { stage: "hover", since: now() });
+  }
+}
