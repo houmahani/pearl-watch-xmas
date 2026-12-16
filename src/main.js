@@ -28,8 +28,6 @@ import "./dust/dust.js";
 import "./snow/fallingSnow.js";
 import "./snow/snowGround.js";
 import "./input/drag.js";
-import "./gui/gui.js";
-import "./gui/eveningGui.js";
 import "./config/elf.js";
 import "./helpers/math.js";
 import "./draw/overlay.js";
@@ -50,9 +48,9 @@ import "./crew/drawOneElf.js";
 import "./crew/idles.js";
 import "./crew/play.js";
 import "./crew/drawCrew.js";
-import "./gui/copySettings.js";
 import "./tree/rebuildTree.js";
 import "./credits/credits.js";
+if (import.meta.env.DEV) import("./gui/devTools.js");   // the settings panel: dev only, left out of the build (not awaited: it imports main.js back)
 
 import * as THREE from "three/webgpu";
 import { SETTINGS } from "./config/settings.js";
