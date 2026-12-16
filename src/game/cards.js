@@ -70,7 +70,7 @@ export function showOpeningCard(then) {
   showCard({
     kicker: "Christmas Eve",
     title: "Dress the tree for Christmas",
-    line: "Help the elves hang every pearl. Tap the magpies before they steal them.",
+    line: "Help the elves hang every pearl.\nTap the magpies before they steal them.",   // \n: a line of its own (white-space: pre-line)
     extra: (container) => { buildMeetTheFour(container); container.prepend(buildMagpieLesson()); },   // try a tap on a magpie, then meet the four
     button: "Begin",
     postcard: { top: "CHRISTMAS", bottom: "2026" },
