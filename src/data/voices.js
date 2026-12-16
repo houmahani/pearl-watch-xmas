@@ -29,7 +29,7 @@ export const VOICES = {
   frost: ["Frost! My night!", "It sparkles!"],
   frostAnswer: ["So sparkly…", "Prettier than ever."],
   aurora: ["Northern lights!", "The sky's dancing!"],
-  auroraAnswer: ["Dance with us!", "Let's dance!"],
+  auroraAnswer: ["So pretty…", "Look at the colours!"],
   geese: ["Take me along!", "Geese!"],
   geeseAnswer: ["Back in spring!", "Wave goodbye!"],
   lightingUp: ["Ooh…", "Look at it."],

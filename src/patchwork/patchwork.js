@@ -7,7 +7,10 @@ import { game } from "../game/gameState.js";
 import { coreElves } from "../warmth/warmth.js";
 import { speak } from "../speech/voice.js";
 import { threatsOn } from "../game/oneAtATime.js";
-import { showsMakers } from "../rebuild/rebuild.js";
+import { rebuild, showsMakers } from "../rebuild/rebuild.js";
+import { CLOUD_PLAY } from "../config/rebuild.js";
+
+const rebuildFinale = () => rebuild.finale && rebuild.phase !== "idle";
 
 const REACH_CELLS = 6;   // the hand counts as on the tree this close to one of its grains' places
 const rest = { x: 0, y: 0, since: null };
@@ -29,7 +32,7 @@ export function stepPatchwork(seconds, deltaSeconds) {
   if (!hand || pointer.down || Math.hypot(hand.x - rest.x, hand.y - rest.y) > PATCHWORK.stillPixels) Object.assign(rest, { x: hand?.x ?? 0, y: hand?.y ?? 0, since: seconds });
   const resting = game.phase === "try" && hand && !pointer.down && seconds - rest.since >= PATCHWORK.restSeconds && overTheTree(hand) && !threatsOn();   // under a resting hand only in try mode: in the game it would pull the eye
   const target = resting || game.phase === "won" || showsMakers() ? 1 : 0;   // the rebuild shows whose part is whose
-  const step = deltaSeconds / PATCHWORK.fadeSeconds;
+  const step = deltaSeconds / (rebuildFinale() ? CLOUD_PLAY.colourSeconds : PATCHWORK.fadeSeconds);   // the end's cloud turns to the elves' colours slowly
   makerReveal.value += Math.max(-step, Math.min(step, target - makerReveal.value));
   if (target === 1 && !shownOnce) { shownOnce = true; showedFirst(); }
 }

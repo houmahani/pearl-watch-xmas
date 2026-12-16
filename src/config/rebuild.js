@@ -31,6 +31,7 @@ export const REBUILD = {
   burstSeconds: 2.6,
   planSeconds: 2.4,
   zoneSeconds: 7,
+  finaleFaster: 3.5,   // Play again after the end's burst: the parts fly home this many times faster, the plan is this much shorter
   spread: 0.55,             // share of a part's time over which its grains leave, one after the other: a stream, not a jump
   zones: { topShare: 0.4, sideShare: 0.17 },
   pace: { eager: 1.25, sleepy: 0.45, perfectionist: 1, clumsy: 0.8, nobody: 0.8 },   // nobody: a part with no elf (three elves, four parts) flies home by itself
@@ -54,4 +55,13 @@ export const REBUILD = {
   calmAfter: 4,             // seconds with no new magpie once the tree is back
   burstPose: "admire",      // how they watch the cloud
   standApart: 0.13,         // × the tree's width: the top's elf and the middle's stand this far either side of the trunk
+};
+
+// The end's burst cloud, ours to play with (game/delightInTheCloud.js): it slowly takes each elf's colour (colourSeconds),
+// and the elves on the ground enjoy it, each its own ways, a pose every so often (poseSeconds, gapSeconds: rest between two)
+export const CLOUD_PLAY = {
+  colourSeconds: 4,
+  poseSeconds: 2.4,
+  gapSeconds: [0.6, 1.8],
+  poses: { eager: ["cheer", "dance", "clap"], sleepy: ["admire", "slowClap", "blowKiss"], perfectionist: ["admire", "clap", "point"], clumsy: ["dance", "laugh", "cheer"] },
 };

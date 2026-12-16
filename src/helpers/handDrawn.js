@@ -5,7 +5,8 @@ const STEP_PIXELS = 18;   // a point every this many px along the line
 const WOBBLE_PIXELS = 1.6;
 
 // A rounded rectangle drawn by hand: points along it, each nudged a little, joined by smooth curves; the end overshoots the start, like a pen.
-export function drawWobblyFrame(svg, { inset = 10, radius = 18, dotted = false, seed = 1, width: lineWidth = 2 } = {}) {
+// filled: the shape is filled with the line's colour (a button), not only outlined
+export function drawWobblyFrame(svg, { inset = 10, radius = 18, dotted = false, seed = 1, width: lineWidth = 2, filled = false } = {}) {
   const { width, height } = svg.getBoundingClientRect();
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.replaceChildren();
@@ -14,7 +15,7 @@ export function drawWobblyFrame(svg, { inset = 10, radius = 18, dotted = false, 
   nudged.push({ x: nudged[0].x + 6, y: nudged[0].y + 1.5 }, { x: nudged[1].x + 4, y: nudged[1].y + 2.5 });   // the pen goes a little past where it began
   const path = document.createElementNS(SVG, "path");
   path.setAttribute("d", smoothPath(nudged));
-  path.setAttribute("fill", "none");
+  path.setAttribute("fill", filled ? "currentColor" : "none");
   path.setAttribute("stroke", "currentColor");
   path.setAttribute("stroke-width", lineWidth);
   path.setAttribute("stroke-linecap", "round");

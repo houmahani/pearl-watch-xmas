@@ -13,7 +13,7 @@ import { crew } from "../crew/crew.js";
 import { requests } from "../crew/board.js";
 import { ladders } from "../crew/ladders.js";
 import { toppleLadder } from "../crew/toppleLadder.js";
-import { assignParts, conductors, releaseConductors, stepConductors } from "./conductors.js";
+import { assignParts, colourZones, conductors, releaseConductors, stepConductors } from "./conductors.js";
 import { stepAskForHelp, stepHelperHands, resetAskForHelp } from "./askForHelp.js";
 import { isNightPaused, pauseNight, resumeNight } from "../game/pauseNight.js";
 import { triggerGasp } from "../crew/gasp.js";
@@ -25,7 +25,7 @@ import { rebuildTree } from "../tree/rebuildTree.js";
 // The midnight finale's cloud stays a cloud (phase cloud) until the next run starts (releaseCloud): then the elves pull it home as the day comes back.
 export const rebuild = { phase: "idle", since: 0, pausedNight: false, landedAt: null };   // landedAt: when the tree last came back (null: not tonight)
 export const isRebuilding = () => rebuild.phase !== "idle";
-export const showsMakers = () => rebuild.phase === "return" || rebuild.phase === "landed" || (rebuild.phase === "plan" && rebuild.partsShown);
+export const showsMakers = () => rebuild.phase === "cloud" || rebuild.phase === "return" || rebuild.phase === "landed" || ((rebuild.phase === "plan" || rebuild.phase === "burst") && (rebuild.partsShown || rebuild.finale));
 
 // finale: the midnight burst once the star is up (game/celebrateTheNight.js): allowed after the night is over, and nobody asks the visitor for help
 export function startRebuild(cellX, cellY, seconds, { finale = false } = {}) {
@@ -38,6 +38,7 @@ export function startRebuild(cellX, cellY, seconds, { finale = false } = {}) {
   blowPearlsOff(cellX, cellY);
   rebuildActive.value = 1;
   Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight(), finale });
+  if (finale) colourZones();   // the end's cloud turns, slowly, to each elf's colour
   for (const elf of crew) toppleLadder(elf, seconds, Math.sign(elf.x - innerWidth / 2) || 1);   // the crash knocks every ladder over
   ladders.length = 0;
   requests.length = 0;   // nobody up a ladder any more: every call for help is void
@@ -70,14 +71,14 @@ export function stepRebuild(seconds, deltaSeconds) {
   renderer.compute(driftFlight);
   stepDispersed(deltaSeconds);
   if (rebuild.phase === "burst" && elapsed > REBUILD.burstSeconds) { if (rebuild.finale) nextPhase("cloud", seconds); else { assignParts(seconds); nextPhase("plan", seconds); } }
-  else if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds) nextPhase("return", seconds);
+  else if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds / (rebuild.finale ? REBUILD.finaleFaster : 1)) nextPhase("return", seconds);
   else if (rebuild.phase === "return") {
     for (const part of conductors.parts) {
-      part.uniforms.progress.value += deltaSeconds * (part.pace + (part.boost ?? 0)) / REBUILD.zoneSeconds;
+      part.uniforms.progress.value += deltaSeconds * (part.pace + (part.boost ?? 0)) * (rebuild.finale ? REBUILD.finaleFaster : 1) / REBUILD.zoneSeconds;
       part.boost = (part.boost ?? 0) * Math.exp(-deltaSeconds / REBUILD.boostSeconds);   // each tap's pull fades
     }
     if (!rebuild.finale) stepAskForHelp(seconds);
-    if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); bringPearlsHome(seconds); playSound("cheer"); }
+    if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); if (!rebuild.finale) bringPearlsHome(seconds); playSound("cheer"); }   // a fresh run: the pearls start again from the basket
   } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish(seconds);
   if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds * 0.3) rebuild.partsShown = true;
   stepConductors(seconds, deltaSeconds);

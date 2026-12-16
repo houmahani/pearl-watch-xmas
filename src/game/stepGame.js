@@ -15,13 +15,16 @@ import { clock } from "../main.js";
 import { game, keepBest } from "./gameState.js";
 import { health, stepTreeHealth } from "./treeHealth.js";
 import { showOpeningCard, showFallCard, showRecapCard, showWinCard, showLostCard } from "./cards.js";
-import { grieveTheNight } from "./grieveTheNight.js";
+import { grieveTheNight, keepGrieving } from "./grieveTheNight.js";
 import { clearTally, tally } from "./nightTally.js";
 import { NIGHTS } from "../data/chapters.js";
 import { resetMagpies } from "../threats/magpie/magpies.js";
 import { resetProjectiles } from "../threats/projectiles/projectiles.js";
 import { isLastNight, run, nightLength } from "./chapter.js";
 import { resetRun } from "./resetRun.js";
+import { renewTheTree, stepRenewal } from "./renewTheTree.js";
+import { delightInTheCloud } from "./delightInTheCloud.js";
+import { stepAllPearlsHung } from "../pearls/allPearlsHung.js";
 import { stepDirector } from "./director.js";
 import { forgetCheckpoint, restoreCheckpoint, saveCheckpoint } from "./checkpoint.js";
 import { resetNightBeats, stepNightBeats } from "./nightBeats.js";
@@ -49,12 +52,16 @@ export function stepGame(seconds, deltaSeconds) {
   evening.paused = game.phase !== "playing";
   const startOfNight = run.nightIndex === 0 ? GAME.firstDusk : GAME.dusk;
   evening.speed = EVENING.seconds * (1 - startOfNight) / nightLength();   // dusk to midnight in one night
+  stepRenewal(seconds);
+  if (game.phase === "card" && game.failed) keepGrieving(seconds);   // a lost night: they stay heartbroken under the card
+  else if (game.phase === "card") delightInTheCloud(seconds);   // the end's cloud: the elves enjoy it while we play with it
   if (game.phase === "arrival" && stepArrival(seconds)) { game.phase = "card"; showOpeningCard(startPlaying); }
   if (game.phase === "playing") {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
     stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
     stepBirdMoments(seconds);
+    stepAllPearlsHung(seconds);
     stepDirector(seconds);
     if (EXPERIENCE.treeBreaks && health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (midnightIsDue(seconds)) endTheNight(seconds);
@@ -73,7 +80,7 @@ export function stepGame(seconds, deltaSeconds) {
 function showEndCard() {
   game.phase = "card";
   keepBest(run.nightIndex + 1);
-  (game.failed ? showLostCard : showWinCard)(game.finalScore ?? pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });
+  (game.failed ? showLostCard : showWinCard)(game.finalScore ?? pearlScore(), () => { forgetCheckpoint(); renewTheTree(clock.elapsedTime, () => { resetRun(); startPlaying(); }); });   // the tree rebuilt at night, then the day, then the new night
 }
 
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.

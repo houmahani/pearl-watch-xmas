@@ -13,8 +13,6 @@
 #hud p { margin: 0; }
 .hud-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }   // the time drops below the date on a narrow card
 .hud-night { font: 21px/1.1 var(--script); white-space: nowrap; }
-.hud-time { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.8; }
-#hud.rush .hud-time { opacity: 1; font-weight: bold; animation: gauge-pulse 0.5s ease-in-out infinite alternate; }
 .hud-goal { margin-top: 6px !important; display: flex; justify-content: space-between; }
 .hud-count { font-weight: bold; }
 .hud-pearls { font-size: 12px; letter-spacing: 0.08em; min-height: 1.2em; }
@@ -38,6 +36,9 @@
   background: var(--veil); animation: card-in 0.7s ease;
 }
 #card[hidden] { display: none; }
+// "Play again" waiting top left while the visitor plays with the burst cloud
+.card-choice.particle-exit { position: fixed; left: 24px; top: 24px; transform: none; min-width: 0; color: var(--night-words); border-color: currentColor; z-index: 5; }
+.card-choice.particle-exit:hover { transform: rotate(-1.5deg) scale(1.03); }
 // the card itself: paper with a fine grain, a little tilted, like one held in the hand
 .card-paper {
   position: relative; width: min(480px, 92vw); padding: 132px 50px 50px; box-sizing: border-box;
@@ -99,11 +100,12 @@
 .card-rules li { position: relative; padding-left: 22px; }
 .card-rules li::before { content: ""; position: absolute; left: 2px; top: 0.45em; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; }
 .card-button {
-  position: relative; font: 19px/1 var(--hand); color: var(--card-ink); background: none; border: 0;
+  position: relative; font: 19px/1 var(--hand); color: var(--card-paper); background: none; border: 0;
   padding: 14px 30px; cursor: pointer; transition: transform 0.2s ease;
 }
 .card-button:hover { transform: rotate(-2deg) scale(1.05); }
-.button-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.button-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; color: var(--card-ink); }   // the hand-drawn shape, filled with ink
+.button-label { position: relative; }   // white words over the ink
 @keyframes card-in { from { opacity: 0; } }
 @keyframes card-drop { from { opacity: 0; transform: translateY(24px) rotate(2deg); } }
 

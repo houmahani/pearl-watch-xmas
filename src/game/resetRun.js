@@ -1,9 +1,10 @@
 import { clock } from "../main.js";
 import { resetBirdMoments } from "../bird/birdMoments.js";
+import { resetAllPearlsHung } from "../pearls/allPearlsHung.js";
 import { finish as finishRebuild, holdsCloud, isRebuilding, rebuild, releaseCloud } from "../rebuild/rebuild.js";
 import { forgetTonightsBreaking } from "../visitor/visitorBelief.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
-import { pearls, startingState } from "../pearls/pearls.js";
+import { chooseFirstPearls, pearls, startingState } from "../pearls/pearls.js";
 import { star } from "../star/star.js";
 import { finale } from "../crew/finale.js";
 import { createElf, crew } from "../crew/crew.js";
@@ -31,8 +32,10 @@ import { resetCelebration } from "./celebrateTheNight.js";
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
   resetBirdMoments();
+  resetAllPearlsHung();
   const cloud = holdsCloud();   // after the finale: the tree comes home as the day comes back, not in a blink
   if (!cloud) rebuildTree();
+  chooseFirstPearls();
   pearls.forEach((pearl, pearlIndex) => Object.assign(pearl, { state: startingState(pearlIndex), carrier: null, flight: null, offer: null, blownOff: false }));
   Object.assign(star, { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null });
   Object.assign(finale, { elf: null, star: false, episodePeak: 0, quietSince: null });

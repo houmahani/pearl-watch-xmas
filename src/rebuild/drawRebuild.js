@@ -15,7 +15,7 @@ const drawWord = (text, x, y) => drawHandWord(text, x, y, REBUILD.wordPixels);
 
 // What we can do, said where we do it: "stir" round the hand in the cloud, "tap!" in a ring over the part that needs help.
 export function drawRebuild(seconds) {
-  if ((rebuild.phase === "burst" || rebuild.phase === "plan") && pointer.screen) {
+  if ((rebuild.phase === "burst" || rebuild.phase === "plan" || rebuild.phase === "cloud") && pointer.screen) {   // cloud: the end's burst, free to play with
     drawCatchRing(pointer.screen.x, pointer.screen.y, seconds, REBUILD.stirRingPixels);
     drawWord(REBUILD_LINES.stirWord, pointer.screen.x, pointer.screen.y + REBUILD.stirRingPixels + REBUILD.wordPixels);
   }

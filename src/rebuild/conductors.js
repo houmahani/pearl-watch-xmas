@@ -30,7 +30,8 @@ const standX = (zone) => cellToScreen(ZONE_CENTRES[zone].x + STAND_SHIFT[zone] *
 export const handsOf = (elf) => ({ x: elf.x, y: elf.y - (ELF.legLength + ELF.bodyHeight + ELF.armLength * 1.6) * elfScale(elf) });
 
 // Each elf on the ground takes a part: the eager one the top, the others the side they stand nearest; a part with nobody waits.
-export function assignParts(seconds) {
+// who takes which part of the tree (zone → elf): the eager one the top, the others the side they stand by
+function chooseOwners() {
   const able = coreElves().filter((elf) => !elf.ill).sort((one, other) => one.x - other.x);
   const eager = able.find((elf) => elf.personality === "eager");
   const others = able.filter((elf) => elf !== eager);
@@ -38,6 +39,15 @@ export function assignParts(seconds) {
   const owners = new Map();
   if (eager) owners.set(0, eager);
   zonesLeft.slice(0, others.length).forEach((zone, order) => owners.set(zone, others[order]));
+  return owners;
+}
+// the end's cloud takes each elf's colour where its part will be, before anyone pulls it home
+export function colourZones() {
+  const owners = chooseOwners();
+  zoneUniforms.forEach((uniforms, zone) => { uniforms.maker.value = owners.has(zone) ? owners.get(zone).index + 1 : 0; });
+}
+export function assignParts(seconds) {
+  const owners = chooseOwners();
   conductors.parts = zoneUniforms.map((uniforms, zone) => {
     const elf = owners.get(zone) ?? null;
     uniforms.maker.value = elf ? elf.index + 1 : 0;

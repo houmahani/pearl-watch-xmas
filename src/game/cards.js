@@ -1,4 +1,5 @@
 import { currentNight } from "./chapter.js";
+import { playWithParticles } from "./playWithParticles.js";
 import { GAME } from "../config/game.js";
 import { drawPostmark, drawWobblyFrame } from "../helpers/handDrawn.js";
 import { buildWarmthChoice } from "../warmth/warmthChoice.js";
@@ -46,7 +47,7 @@ function showCard({ kicker, title, line = "", rules = [], button = "", postcard 
   frameSeed += 1;
   requestAnimationFrame(() => {
     drawWobblyFrame(parts.frame, { inset: 30, radius: 6, dotted: true, seed: frameSeed * 31 });
-    drawWobblyFrame(buttonFrame, { inset: 3, radius: 20, seed: frameSeed * 57, width: 1.6 });
+    drawWobblyFrame(buttonFrame, { inset: 3, radius: 20, seed: frameSeed * 57, width: 1.6, filled: true });
   });
 }
 
@@ -114,5 +115,6 @@ export function showLostCard(score, then) {
 export function showWinCard(score, then) {
   const line = score.kept === score.brought ? "Every pearl saved. The elves thank you."
     : `The star is up, and ${score.kept} ${score.kept === 1 ? "pearl shines" : "pearls shine"} with it.`;
-  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, button: "Play again", postcard: { top: "MERRY", bottom: "CHRISTMAS" } }, then);
+  const choices = [{ label: "Play again", pick: then }, { label: "Play with the particles", pick: () => playWithParticles(then) }];   // the second: the burst cloud is ours to stir first
+  showCard({ kicker: "Christmas Eve · midnight", title: `${score.kept} of ${score.brought} pearls saved`, line, postcard: { top: "MERRY", bottom: "CHRISTMAS" }, choices });
 }
