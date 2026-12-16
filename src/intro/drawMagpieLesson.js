@@ -15,7 +15,7 @@ const CARRY_BELOW = 10;   // px under the magpie where the stolen pearl hangs, a
 export function drawMagpieLesson(canvas, lesson, seconds) {
   drawElvesOn(canvas, 1, () => {
     if (lesson.stolen) drawPearl(lesson.at.x, lesson.at.y + CARRY_BELOW);
-    else drawHangingPearl();
+    else if (!lesson.branchEmpty) drawHangingPearl();
     const hovering = lesson.stage === "hover";
     const facing = lesson.stage === "flee" || lesson.stage === "steal" ? -1 : 1;
     drawOneMagpie(lesson.at.x, lesson.at.y, facing, Math.sin(seconds * FLAP_RATE * Math.PI * 2), hovering, LESSON.magpie.size);

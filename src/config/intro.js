@@ -10,12 +10,12 @@ export const INTRO = {
     shooWordSeconds: 1.8,     // "Like that!" stays this long after a tap
     eyeSeconds: 2.2,       // it eyes the pearl this long, then dives for it if not shooed
     diveSeconds: 0.45,
-    stealSeconds: 1.1,     // flying off with the pearl
+    stealSeconds: 0.6,     // flying off with the pearl
     tapReach: 70,          // px round the magpie a tap counts (generous: a finger is not a mouse)
     fleeSeconds: 0.5,      // it darts off
-    awaySeconds: 0.5,      // then comes back, so it can be tapped again
-    stolenAwaySeconds: 0.1, // after a theft it is back almost at once, a new pearl on the branch, so the lesson never goes blank
-    returnSeconds: 0.6,
+    awaySeconds: 0.15,     // then comes back, so it can be tapped again
+    stolenAwaySeconds: 0.1, // after a theft it is back at once, the branch bare only a moment before a new pearl hangs
+    returnSeconds: 0.35,
     away: { x: -50, y: -40 }, // where it flies off to (off the canvas, top left)
   },
 };
