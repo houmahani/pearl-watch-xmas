@@ -4,7 +4,7 @@
 export const EXPERIENCE = {
   handBreaks: true,
   helpClicks: false,
-  shake: false,
+  shake: true,
   worldBirds: false,
   worldGusts: false,
   bonding: false,
