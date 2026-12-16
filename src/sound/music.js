@@ -58,7 +58,7 @@ function playChordsUnder(fromBeat, beats, start, beatSeconds) {
 }
 
 function playMusicBox(frequency, start, length) {
-  for (const [ratio, share] of MUSIC_BOX) voice(frequency * ratio, "sine", SOUND.levels.music * share, start, 0.012, Math.max(1.2, length * 1.4) / ratio ** 0.5);
+  for (const [ratio, share] of MUSIC_BOX) voice(frequency * ratio, "sine", SOUND.levels.music * share, start, 0.012, Math.min(MUSIC.ringSeconds, length * 1.2) / ratio ** 0.5);
 }
 
 function playChord(name, start, length) {
