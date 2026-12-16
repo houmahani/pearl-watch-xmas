@@ -28,6 +28,7 @@ let lastLoss = 0;
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
 import { chooseSide, noteShoo } from "./magpieMind.js";
+import { announceKing } from "./kingHint.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -55,6 +56,7 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
   if (!variant.quiet) playSound("magpieCall");
+  if (king) announceKing(seconds);
 }
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
