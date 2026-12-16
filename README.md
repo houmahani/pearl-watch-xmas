@@ -4,6 +4,29 @@ A Christmas tree of luminous dust, looked after by three little line-drawn elves
 
 Made by Houmahani Kane for XmasXP 2026 (the WebGPU + agents edition). Every grain of the tree is simulated on the graphics card with WebGPU, and every elf is a small agent that senses what happens, chooses what to do and helps the others.
 
+## Made with
+
+In the site:
+
+- **WebGPU**: the browser's graphics API it runs on.
+- **Three.js** (r180) and its `WebGPURenderer`.
+- **TSL** (Three.js Shading Language): all the GPU code, meaning the shaders, the sand simulation and the bloom.
+- **WebGPU compute shaders**: the falling-sand simulation.
+- **Canvas 2D**: the elves, magpies and speech bubbles, drawn over the scene.
+- **Web Audio API**: all the sound, made live, nothing loaded.
+
+To build it:
+
+- **Vite** 8.
+- **Sass**.
+- **Plain JavaScript** (ES modules), no framework.
+- **Node.js** 20.19 or newer.
+
+Dev only, not in the build:
+
+- **lil-gui**: the debug panel.
+- **Python**: the scripts in `tools/` that measure the tree from the reference image.
+
 ## Play it on your computer
 
 You need:
