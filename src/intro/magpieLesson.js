@@ -49,12 +49,12 @@ function stepLesson(lesson) {
     if (elapsed > LESSON.diveSeconds) { playSound("stolen"); Object.assign(lesson, { stage: "steal", since: now(), from: { ...lesson.at }, stolen: true, branchEmpty: true, said: "stolen" }); }
   } else if (lesson.stage === "steal") {
     lesson.at = between(lesson.from, LESSON.away, easeOut(Math.min(1, elapsed / LESSON.stealSeconds)));
-    if (elapsed > LESSON.stealSeconds + LESSON.stolenAwaySeconds) Object.assign(lesson, { stage: "return", since: now(), stolen: false });   // the branch stays bare until it is back
+    if (elapsed > LESSON.stealSeconds + LESSON.stolenAwaySeconds) Object.assign(lesson, { stage: "return", since: now(), stolen: false, said: null });   // coming back: "tap it to shoo!" again; the branch stays bare until it is back
   } else if (lesson.stage === "flee") {
     lesson.at = between(lesson.from, LESSON.away, easeOut(Math.min(1, elapsed / LESSON.fleeSeconds)));
-    if (elapsed > LESSON.fleeSeconds + LESSON.awaySeconds) Object.assign(lesson, { stage: "return", since: now() });
+    if (elapsed > LESSON.fleeSeconds + LESSON.awaySeconds) Object.assign(lesson, { stage: "return", since: now(), said: null });
   } else if (lesson.stage === "return") {
     lesson.at = between(LESSON.away, home, easeOut(Math.min(1, elapsed / LESSON.returnSeconds)));
-    if (elapsed > LESSON.returnSeconds) Object.assign(lesson, { stage: "hover", since: now(), branchEmpty: false, said: null });   // a new pearl on the branch, and "tap it to shoo!" again
+    if (elapsed > LESSON.returnSeconds) Object.assign(lesson, { stage: "hover", since: now(), branchEmpty: false });   // a new pearl on the branch
   }
 }
