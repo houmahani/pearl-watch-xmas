@@ -1,10 +1,11 @@
 import * as THREE from "three/webgpu";
-import { instancedArray, instanceIndex, positionLocal, uv, vec3, float, sin, fract, smoothstep, time, PI, mix, color } from "three/tsl";
+import { instancedArray, instanceIndex, positionLocal, uv, vec3, float, sin, fract, smoothstep, step, time, PI, mix, color } from "three/tsl";
 import { scene } from "../render/renderer.js";
 import { buildDustLayout } from "./buildDustLayout.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { liftForNight } from "../evening/nightLift.js";
 import { NIGHT_LIGHT } from "../config/evening.js";
+import { DUST } from "../config/look.js";
 import { useGlowBlend } from "../evening/glowBlend.js";
 
 const FALL_SHARE = 0.7;   // share of its cycle a falling grain spends falling; it then rests on the ground and fades
@@ -28,7 +29,8 @@ const fallVisibility = smoothstep(float(0), float(0.04), cycle).mul(float(1).sub
 const dustMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
 dustMaterial.positionNode = places.xyz.add(wander).add(fallOffset).add(vec3(positionLocal.xy.mul(places.w), 0));
 const dustOpacity = float(1).sub(smoothstep(float(0.5).sub(softness), float(0.5), uv().sub(0.5).length()))
-  .mul(colours.a).mul(isFalling.mul(fallVisibility).add(float(1).sub(isFalling)));
+  .mul(colours.a).mul(isFalling.mul(fallVisibility).add(float(1).sub(isFalling)))
+  .mul(mix(float(1), float(DUST.skyAtNight), step(float(layout.skyFrom), float(instanceIndex)).mul(eveningLight.dust)));   // the sky motes fade at night
 // at night the dust catches the light
 const nightDustColour = mix(colours.rgb, color(NIGHT_LIGHT.dustTint), eveningLight.dust.mul(NIGHT_LIGHT.dustTintShare));
 useGlowBlend(dustMaterial, liftForNight(nightDustColour, eveningLight.dust), dustOpacity, eveningLight.dust);

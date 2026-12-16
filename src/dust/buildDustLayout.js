@@ -13,7 +13,8 @@ const KIND_COUNTS = [DUST.around.count, DUST.foreground.count, DUST.ground.count
 
 export function buildDustLayout() {
   const count = KIND_COUNTS.reduce((total, kindCount) => total + kindCount, 0);
-  const layout = { count, places: new Float32Array(count * 4), colours: new Float32Array(count * 4), motion: new Float32Array(count * 4), falls: new Float32Array(count * 4) };
+  const skyFrom = KIND_COUNTS.slice(0, DUST_KINDS.indexOf(placeSkyDust)).reduce((total, kindCount) => total + kindCount, 0);   // the sky motes and the bokeh come last
+  const layout = { count, skyFrom, places: new Float32Array(count * 4), colours: new Float32Array(count * 4), motion: new Float32Array(count * 4), falls: new Float32Array(count * 4) };
   const heldCells = [];
   initialTree.cells.forEach((cell, cellIndex) => { if ((cell & 3) === CELL.held) heldCells.push(cellIndex); });
   let nextIndex = 0;

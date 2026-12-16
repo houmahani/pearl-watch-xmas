@@ -5,7 +5,7 @@ import { CELL, GRID, MAKER, WORLD } from "../config/grid.js";
 import { flight } from "../rebuild/flightField.js";
 import { computeRebuildMaker, computeRebuildOffset } from "../rebuild/flightPath.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
-import { COOL_EDGE, DOTS, HAZE, HOVER, MAGIC, VOLUME, HEARTBEAT } from "../config/look.js";
+import { COOL_EDGE, DOTS, HAZE, HOVER, MAGIC, VOLUME, HEARTBEAT, GRAIN_LIFE } from "../config/look.js";
 import { buildGrainVariety } from "./grainVariety.js";
 import { computeCoolEdge } from "./coolEdge.js";
 import { computeHoverStir } from "./hoverStir.js";
@@ -125,7 +125,7 @@ export const turnedDepth = worldDepth.mul(cos(turnAngle)).sub(fromTrunk.mul(sin(
 // lit at night: when the lighting-up reaches this dot (0 → 1); a lit dot grows a little
 export const dotLitUpHere = computeLightingUp(dotCellY, hash(dotCellIndex.add(uint(8383))));
 const starLight = select(isHeld, computeStarWave(dotCellX, dotCellY), float(0));   // the star's wave of light passing
-export const placedSize = select(isHeld, rebuildFlight.grow.add(1), float(1)).mul(heartBeatHere.mul(HEARTBEAT.grow).add(1)).mul(select(isHeld, grainLife.size, float(1))).mul(dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(starLight.mul(STAR.waveGrow).add(1)).mul(handLight.mul(HOVER.grow).add(1)).mul(select(isHeld, hoverLight.near.mul(dotLitUpHere.oneMinus()).mul(HOVER.dayGrow).add(1), float(1))).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1))));   // front dots read a little bigger, back ones smaller
+export const placedSize = select(isHeld, rebuildFlight.grow.add(1), float(1)).mul(heartBeatHere.mul(HEARTBEAT.grow).add(1)).mul(select(isHeld, mix(grainLife.size, float(1), dotLitUpHere.mul(1 - GRAIN_LIFE.nightPulse)), float(1))).mul(dotLitUpHere.mul(NIGHT_LIGHT.dotGrow).add(1).mul(starLight.mul(STAR.waveGrow).add(1)).mul(handLight.mul(HOVER.grow).add(1)).mul(select(isHeld, hoverLight.near.mul(dotLitUpHere.oneMinus()).mul(HOVER.dayGrow).add(1), float(1))).mul(dotWorldSize).mul(mix(float(1), towardsEye, float(1 - MAGIC.depthSizing))).mul(select(isHeld, driftingLight.lit.mul(MAGIC.lightGrow).add(1), float(1))));   // front dots read a little bigger, back ones smaller
 dotMaterial.positionNode = vec3(positionLocal.xy.mul(placedSize).add(vec2(placedX, placedY)), turnedDepth);
 export const distanceFromDotCentre = uv().sub(0.5).length();
 // the centre is washed out by the light: specks fade towards cream there

@@ -30,6 +30,7 @@ export const DUST = {
   falling: { count: 2, size: [0.8, 1.3], opacity: [0.6, 1], seconds: [16, 28], sway: 0.04 },
   // sky: motes floating all over the scene (dust/kinds/skyDust.js): x / height: share of the world's width and height they spread over; lowBias: above 1, more of them low down;
   // z: depth (world units); size (world units); drift (world units) and speed: how far and how fast each one wanders; softness: how blurred
+  skyAtNight: 0.15,   // share of the sky motes' and the bokeh's opacity left at night: the night sky stays deep and clear
   sky: { count: 320, x: 1.25, height: 1.1, lowBias: 1.3, z: [-1.2, 1.2], size: [0.005, 0.014], opacity: [0.3, 0.75], drift: [0.03, 0.1], speed: [0.06, 0.18], softness: 0.3,
     colours: ["#B97FA5", "#C9A3C8", "#9C88D6", "#E8A98A", "#8AA6CF", "#D693A8"] },
   // bokeh: a few big soft out-of-focus motes far behind and close in front, for depth (same keys as sky)
@@ -71,8 +72,9 @@ export const HOVER = { wakeCells: 11, reachSpread: [0.35, 2.2], jostleCells: 7, 
 // passes out from the heart to the edge (width: share of the radius), the dots it passes swelling a little (grow), nudged outwards (pushCells), a touch brighter at night (nightLight)
 export const HEARTBEAT = { periodSeconds: 4.6, width: 0.16, grow: 0.1, pushCells: 0.5, nightLight: 0.08, breathSeconds: 6.5, breathCells: 0.7 };
 // GRAIN_LIFE (scene/grainLife.js): each grain alive on its own: it swells and shrinks at its own pace (pulse: share of its size, pulseSeconds: slowest and quickest),
+// nightPulse: share of the swelling a dot keeps once lit at night (swelling lit dots merge into white under the bloom);
 // and now and then gives a little hop (hopShare: grains hopping at any moment, hopCells: how high, hopSeconds: one hop)
-export const GRAIN_LIFE = { pulse: 0.28, pulseSeconds: [1.6, 4.5], hopShare: 0.025, hopCells: 1.4, hopSeconds: 7 };
+export const GRAIN_LIFE = { nightPulse: 0.3, pulse: 0.28, pulseSeconds: [1.6, 4.5], hopShare: 0.025, hopCells: 1.4, hopSeconds: 7 };
 // SKY_WASHES (scene/skyWashes.js): big soft watercolour blooms drifting slowly on the day sky so it is never flat, fading out by dusk;
 // each: colour, where it rests (share of the screen), its size (share of the screen), how far it drifts and how slowly (seconds per loop); strength: how much colour they give
 export const SKY_WASHES = { strength: 0.55, blooms: [
