@@ -108,6 +108,7 @@ export function showFallCard(score, isBest, then) {
 
 // Midnight with too few pearls: the star sputtered out; the way to the finale
 export function showLostCard(score, then) {
+  if (score.kept === 0 && score.lost > 0) { showCard({ kicker: "Christmas Eve", title: "Every pearl stolen", line: "The magpies took them all. No light for the star tonight.", button: "Try again" }, then); return; }
   showCard({ kicker: "Christmas Eve · midnight", title: `Only ${score.kept} ${score.kept === 1 ? "pearl" : "pearls"}`, line: `The star needs at least ${GAME.starNeeds} to light up.`, button: "Try again to see the finale" }, then);
 }
 

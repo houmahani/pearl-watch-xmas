@@ -39,6 +39,8 @@ export const basketScreenX = () => cellToScreen(treeGeometry().centreX + PEARLS.
 // the next pearl in the basket nobody has taken: the one for the lowest spot, so the decoration climbs towards the star
 export const nextBasketPearl = () => pearls.filter((pearl) => pearl.state === "basket" && !pearl.carrier).sort((first, second) => second.spot.y - first.spot.y)[0];
 export const allPearlsHung = () => pearls.every((pearl) => pearl.state === "hung");
+// the thieves took them all: no pearl left to hang tonight
+export const everyPearlStolen = () => pearls.some((pearl) => pearl.state === "lost") && pearls.every((pearl) => pearl.state === "lost" || pearl.state === "later");
 export const pearlsHung = () => pearls.filter((pearl) => pearl.state === "hung").length;
 
 // A knock round this cell (radius in cells) shakes the hung pearls there loose: they fall from their spot.

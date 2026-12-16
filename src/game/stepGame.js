@@ -9,7 +9,7 @@ import { initialTree } from "../sand/grid.js";
 import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
-import { bringPearlsFor, pearlScore } from "../pearls/pearls.js";
+import { bringPearlsFor, pearlScore, everyPearlStolen } from "../pearls/pearls.js";
 import { paceBasketFrom } from "../pearls/pearlJob.js";
 import { clock } from "../main.js";
 import { game, keepBest } from "./gameState.js";
@@ -64,6 +64,7 @@ export function stepGame(seconds, deltaSeconds) {
     stepAllPearlsHung(seconds);
     stepDirector(seconds);
     if (EXPERIENCE.treeBreaks && health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
+    else if (everyPearlStolen()) loseEveryPearl(seconds);
     else if (midnightIsDue(seconds)) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();
@@ -102,6 +103,16 @@ function endTheNight(seconds) {
   run.nudge = 0;
   if (dealTonight()) showDealCard((dealNews) => showRecap([dealNews]));
   else showRecap([]);
+}
+
+// every pearl stolen: nothing left to save, the night ends right here, the four heartbroken
+function loseEveryPearl(seconds) {
+  game.rush = false;
+  scatterMagpies(seconds, { king: true });
+  sendBirdsAway(seconds);
+  sendGeeseAway(seconds);
+  Object.assign(game, { phase: "won", wonAt: seconds, finalScore: pearlScore(), failed: true });
+  grieveTheNight(seconds);
 }
 
 // what happened tonight and who sleeps warm, then the next night, and in the morning the news
