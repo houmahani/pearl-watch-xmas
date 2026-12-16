@@ -38,6 +38,7 @@ import { speak } from "../speech/voice.js";
 import { workOf } from "./readWork.js";
 import { updateCatcher } from "./catchFalling.js";
 import { PASS_TASKS, answerPassRequest, updatePasser } from "../pearls/pearlTeam.js";
+import { keepWatch } from "./keepWatch.js";
 
 const PROUD_FROM = 50;   // grains of its own in the tree before it boasts
 export const LADDER_TOP_GAP = 30;
@@ -91,6 +92,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "rest") {
     if (stepColdElf(elf, walkTowards, deltaSeconds)) return;   // ill at home, or going home for good
     if (game.phase === "won" || game.phase === "card") { walkTowards(elf, elf.home, deltaSeconds); return; }   // the night is over: no more work
+    elf.lookout = false;
     if (answerHoldRequest(elf) || answerSandRequest(elf) || answerPassRequest(elf)) return;
     if (sensingIsLive()) {
       if (hasWork()) {
@@ -98,7 +100,7 @@ export function updateElf(elf, deltaSeconds) {
         // not needed yet (or not reacted yet): stays home
         if (!mayStartWork(elf, clock.elapsedTime)) {
           if (startPearlJob(elf, clock.elapsedTime)) return;   // not needed for the repair: on with the pearls
-          elf.hole = null; walkTowards(elf, elf.home, deltaSeconds); return;
+          elf.hole = null; if (!keepWatch(elf, walkTowards, deltaSeconds, elfScale(elf))) walkTowards(elf, elf.home, deltaSeconds); return;
         }
         if (!crew.some((other) => PEARL_TASKS.has(other.task)) && startPearlJob(elf, clock.elapsedTime)) return;   // one of them always keeps on with the pearls
         const gap = chooseGap(elf);
@@ -133,6 +135,7 @@ export function updateElf(elf, deltaSeconds) {
     }
     if (startPearlJob(elf, clock.elapsedTime)) return;   // on with the evening's job
     elf.hole = null;
+    if (keepWatch(elf, walkTowards, deltaSeconds, elfScale(elf))) return;   // the others are at work: it watches for magpies
     const atHome = walkTowards(elf, elf.home, deltaSeconds);   // nothing to do: go back to its spot and sit
     if (atHome && elf.restStyle === "perch" && calmTime > REST_DELAY && !staresAtTheHand()) elf.task = "toPerch";   // with a breaker about, it stays down
     return;

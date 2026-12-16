@@ -21,6 +21,8 @@ export const DEFENCE = {
   thoughtAlpha: 0.7,
   // once the magpies know the side the visitor guards, an elf watches the other one (crew/sentry.js); treeShare: how far out from the trunk it stands, × half the tree's width
   sentry: { treeShare: 0.8, saySeconds: 3 },
+  // while the others work at the tree, a free elf keeps watch for magpies on its own side (crew/keepWatch.js): how far out from the trunk (× half the tree's width), elf units between two lookouts
+  lookout: { treeShare: 0.95, spacing: 26 },
   // the gap an elf has just chosen to repair: a faint dotted line from its head, for a moment (crew/drawChoice.js)
   choiceLine: { seconds: 1.4, alpha: 0.45, linePixels: 1.5, ringPixels: 6 },
 };

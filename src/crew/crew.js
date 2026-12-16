@@ -49,3 +49,4 @@ export function placeCrewAtHome() {
     if (!elf.x) elf.x = elf.home;
   }
 }
+if (import.meta.env.DEV) window.crew = crew;   // debug: read their tasks in the console

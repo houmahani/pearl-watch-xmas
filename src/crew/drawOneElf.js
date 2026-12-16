@@ -190,6 +190,7 @@ export function drawOneElf(elf, seconds) {
   } else if (elf.task === "pearlHang") drawElf(elf.x, elf.y, "paint", elfSeconds, { prop: null, ...react });
   else if (elf.task === "pearlPassToss") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: PEARLS.toss.release, prop: null, ...react });
   else if (elf.task === "pearlToss") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: PEARLS.toss.release, prop: null, ...react });
+  else if (elf.task === "rest" && elf.lookout && elf.lookoutStill) drawElf(elf.x, elf.y, "lookout", elfSeconds, react);   // keeping watch on its side
   else if (elf.task === "starOffer") drawElf(elf.x, elf.y, star.offeredAt === null ? "walk" : "catch", elfSeconds, { reach: 1, ...react, emotion: null, facingUs: star.offeredAt !== null });   // holds the star up to the visitor
   else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
     const sliding = elf.task === "climbDown" && traitsOf(elf).slides;
