@@ -27,7 +27,7 @@ export const THREATS = {
   wishStar: projectileThreat("wishStar"),
   firework: projectileThreat("firework"),
   icicle: projectileThreat("icicle"),
-  flock: { start: (seconds) => launchFlight(seconds), underWay: () => (flight.flying ? 1 : 0) },
+  flock: { start: (seconds) => launchFlight(seconds, true), underWay: () => (flight.flying ? 1 : 0) },
   gust: { start: (seconds) => startGust(seconds, false), underWay: (seconds) => (isBlowing(seconds) ? 1 : 0) },
   storm: { start: (seconds) => startGust(seconds, true), underWay: (seconds) => (isBlowing(seconds) ? 1 : 0) },
 };

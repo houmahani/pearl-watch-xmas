@@ -1,3 +1,4 @@
+import { resetBirdMoments } from "../bird/birdMoments.js";
 import { finish as finishRebuild, isRebuilding, rebuild } from "../rebuild/rebuild.js";
 import { forgetTonightsBreaking } from "../visitor/visitorBelief.js";
 import { rebuildTree } from "../tree/rebuildTree.js";
@@ -28,6 +29,7 @@ import { resetCelebration } from "./celebrateTheNight.js";
 
 // A fresh run: the tree whole again, the pearls back in the basket, the star waiting, the afternoon back, the elves home.
 export function resetRun() {
+  resetBirdMoments();
   rebuildTree();
   pearls.forEach((pearl, pearlIndex) => Object.assign(pearl, { state: startingState(pearlIndex), carrier: null, flight: null, offer: null }));
   Object.assign(star, { state: "waiting", placedAt: -Infinity, offeredBy: null, offeredAt: null, flight: null });

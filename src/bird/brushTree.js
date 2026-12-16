@@ -6,6 +6,8 @@ import { screenToCell } from "../input/drag.js";
 import { rememberHole } from "../crew/holes.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { hand } from "../visitor/handIntent.js";
+import { evening } from "../evening/eveningClock.js";
+import { sendCatcher } from "../crew/catchFalling.js";
 
 // A bird clips the tree: for a moment after it first touches it, grains round it fall. The crew gasps and repairs,
 // but it isn't the visitor: no danger trail, no memory of the hand, nothing learnt about who breaks.
@@ -17,8 +19,9 @@ export function brushTree(bird, seconds) {
   if (onTree && bird.touchedAt === null) {
     bird.touchedAt = seconds;
     triggerGasp(seconds);
+    sendCatcher(cell.x, seconds);   // the nearest free elf runs under the falling grains with its bowl
   }
   if (bird.touchedAt === null || seconds - bird.touchedAt > BIRD.brushSeconds) return;
-  knockAt(cell.x, cell.y, BIRD.knockRadius);
+  knockAt(cell.x, cell.y, BIRD.knockRadius * (evening.progress >= BIRD.nightFrom ? BIRD.nightKnock : 1));   // gentler at night
   rememberHole(cell.x, cell.y);
 }

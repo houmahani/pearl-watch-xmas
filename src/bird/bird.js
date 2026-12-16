@@ -37,9 +37,9 @@ export function stepBirds(seconds, directed = false) {
 // midnight: a flight still crossing climbs away, as if shooed
 export function sendBirdsAway(seconds) { if (flight.flying && flight.fledAt === null) flight.fledAt = seconds; }
 
-export function launchFlight(seconds) {
+// isFlock: a flock in a V for sure (the night's flocks), else now and then
+export function launchFlight(seconds, isFlock = Math.random() < BIRD.flockChance) {
   const top = cellToScreen(treeGeometry().topTip.x, treeGeometry().topTip.y).y;
-  const isFlock = Math.random() < BIRD.flockChance;
   const count = isFlock ? Math.round(lerp(BIRD.flockMin, BIRD.flockMax, Math.random())) : 1;
   Object.assign(flight, { flying: true, startedAt: seconds, fledAt: null, direction: Math.random() < 0.5 ? 1 : -1 });
   flight.crossY = lerp(top, groundScreenY(), lerp(BIRD.heightBand[0], BIRD.heightBand[1], Math.random()));

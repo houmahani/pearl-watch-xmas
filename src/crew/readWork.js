@@ -18,6 +18,9 @@ export const workOf = (elf) => ({
   brokenByWorld: ledger.broken[KNOCK_CAUSE.world * MAKER.slots + makerOfElf(elf)] ?? 0,
 });
 
+// every grain knocked loose by the world (birds, wind) so far, counted on the GPU
+export const brokenByWorldInAll = () => ledger.broken.slice(KNOCK_CAUSE.world * MAKER.slots, (KNOCK_CAUSE.world + 1) * MAKER.slots).reduce((sum, count) => sum + count, 0);
+
 export function refreshWork(seconds) {
   if (reading.busy || seconds - reading.lastTime < READ_EVERY) return;
   reading.busy = true;

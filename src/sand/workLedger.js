@@ -12,10 +12,9 @@ export const knockCause = uniform(KNOCK_CAUSE.hand, "uint");
 export const makerOf = (cell) => cell.shiftRight(uint(MAKER.shift)).bitAnd(uint(MAKER.mask));
 export const withMaker = (cell, maker) => cell.bitAnd(uint(~(MAKER.mask << MAKER.shift) >>> 0)).bitOr(maker.shiftLeft(uint(MAKER.shift)));
 
-// Counts a grain knocked loose against its maker.
+// Counts a grain knocked loose against its maker (0: the tree's own grains, so every grain lost is counted).
 export function noteBroken(cell) {
-  const maker = makerOf(cell);
-  If(maker.greaterThan(uint(0)), () => { atomicAdd(brokenWork.element(knockCause.mul(uint(MAKER.slots)).add(maker)), uint(1)); });
+  atomicAdd(brokenWork.element(knockCause.mul(uint(MAKER.slots)).add(makerOf(cell))), uint(1));
 }
 
 export const clearStandingWork = Fn(() => { atomicStore(standingWork.element(instanceIndex), uint(0)); })().compute(MAKER.slots);

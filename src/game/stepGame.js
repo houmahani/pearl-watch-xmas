@@ -34,6 +34,7 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepArrival } from "../arrival/arrival.js";
 import { startCelebration, stepCelebration, celebrationOver } from "./celebrateTheNight.js";
 import { midnightIsDue } from "./midnight.js";
+import { resetBirdMoments, stepBirdMoments } from "../bird/birdMoments.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
 const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); paceBasketFrom(clock.elapsedTime); saveCheckpoint(); playSound("bell"); };
@@ -52,6 +53,7 @@ export function stepGame(seconds, deltaSeconds) {
     game.held += deltaSeconds;
     game.nightHeld += deltaSeconds;
     stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
+    stepBirdMoments(seconds);
     stepDirector(seconds);
     if (EXPERIENCE.treeBreaks && health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (midnightIsDue(seconds)) endTheNight(seconds);
