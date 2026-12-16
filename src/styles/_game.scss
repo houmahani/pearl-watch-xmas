@@ -17,6 +17,7 @@
 .hud-count { font-weight: bold; }
 .hud-pearls { font-size: 12px; letter-spacing: 0.08em; min-height: 1.2em; }
 .hud-tree { margin-top: 4px !important; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.hud-tree[hidden] { display: none; }   // no gauge when nothing breaks the tree
 .hud-gauge {
   position: relative; flex: 1; height: 7px;
   border: 1.3px solid var(--card-ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
