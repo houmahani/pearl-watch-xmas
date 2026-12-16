@@ -1,4 +1,5 @@
 import { GAME } from "../config/game.js";
+import { EXPERIENCE } from "../config/experience.js";
 import { currentNight, run, nightLength } from "./chapter.js";
 import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
@@ -8,6 +9,7 @@ const hud = document.getElementById("hud");
 const find = (name) => hud.querySelector(`.hud-${name}`);
 const night = find("night"), time = find("time"), combo = find("combo"), count = find("count"), pearlRow = find("pearls"), fill = find("gauge-fill");
 find("gauge-limit").style.left = `${GAME.fallBelow * 100}%`;
+find("tree").hidden = !EXPERIENCE.treeBreaks;   // no gauge when nothing breaks the tree
 const shown = {};
 const setText = (element, key, text) => { if (shown[key] !== text) element.textContent = shown[key] = text; };
 

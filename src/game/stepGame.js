@@ -2,6 +2,7 @@ import { sendBirdsAway } from "../bird/bird.js";
 import { sendGeeseAway } from "../wonders/geese.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { GAME } from "../config/game.js";
+import { EXPERIENCE } from "../config/experience.js";
 import { GRID } from "../config/grid.js";
 import { EVENING } from "../config/evening.js";
 import { initialTree } from "../sand/grid.js";
@@ -52,7 +53,7 @@ export function stepGame(seconds, deltaSeconds) {
     game.nightHeld += deltaSeconds;
     stepNightBeats(seconds);   // tonight's moments first: the director fills the quiet between them
     stepDirector(seconds);
-    if (health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
+    if (EXPERIENCE.treeBreaks && health.value < GAME.fallBelow) { game.phase = "falling"; game.fellAt = seconds; triggerGasp(seconds); playSound("collapse"); }
     else if (midnightIsDue(seconds)) endTheNight(seconds);
   } else if (game.phase === "falling") {
     if (Math.random() < GAME.collapseKnocks * deltaSeconds / GAME.collapseSeconds) knockSomewhere();

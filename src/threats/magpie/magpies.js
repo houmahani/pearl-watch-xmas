@@ -20,6 +20,7 @@ import { callOutMagpie } from "./callOut.js";
 import { coreElves } from "../../warmth/warmth.js";
 import { marvel } from "../../wonder/marvel.js";
 import { sendCatcher } from "../../crew/catchFalling.js";
+import { EXPERIENCE } from "../../config/experience.js";
 
 const LOSS_WORDS = ["Our pearl!", "Not that one!", "Less light tonight…"];
 let lastLoss = 0;
@@ -113,6 +114,7 @@ function changeTarget(magpie, seconds) {
 
 // over the tree, its wingbeats knock grains loose: a magpie left alone wears the tree away even before it steals
 function brushTheTree(magpie, seconds, radius = MAGPIE.dustRadius) {
+  if (!EXPERIENCE.treeBreaks) return false;
   if (seconds - (magpie.brushedAt ?? -Infinity) < MAGPIE.dustEvery) return;
   const cell = screenToCell(magpie.x, magpie.y);
   const column = Math.round(cell.x), row = Math.round(cell.y);
@@ -146,6 +148,8 @@ function grab(magpie, seconds) {
     magpie.carrying = pearl;
     playSound("stolen");
   }
+  if (pearl) triggerGasp(seconds);
+  if (!EXPERIENCE.treeBreaks) return;
   knockAt(cell.x, cell.y, pearl ? MAGPIE.knockRadius : MAGPIE.peckRadius);
   sendCatcher(cell.x, seconds);   // the grains rain down: the nearest free elf runs under them with its bowl
   knockLaddersNear(magpie.x, magpie.y, seconds);   // an elf up a ladder close by goes over
