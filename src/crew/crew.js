@@ -18,7 +18,7 @@ export function createElf(elfIndex, extra = {}) { return {
   phase: pseudoRandom(elfIndex + 21) * 10,              // its own rhythm
   task: "rest", carrying: 0, climb: 0, timer: 0, facing: 1, hole: null, onLadder: false, pileColumn: null, waited: 0,
   // what it does when there is nothing to repair: the left pair tosses a grain, on the right one lies down, one sits
-  restStyle: elfIndex % 4 === 1 ? "perch" : "idle",
+  restStyle: "idle",   // all four rest on the snow (no perch up a ladder)
   perched: false,
   surprise: 0, frozenUntil: 0, gaspStart: null, tickle: {},
   request: null, helpedBy: null, awaitingSand: false, tossStart: 0, gather: null, placedAt: -Infinity, ladder: null, waitingFor: null, guardX: null,
