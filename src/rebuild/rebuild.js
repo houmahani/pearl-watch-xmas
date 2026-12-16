@@ -39,7 +39,7 @@ export function startRebuild(cellX, cellY, seconds) {
   for (const elf of crew) if (elf.climb > 0) Object.assign(elf, { climb: 0, onLadder: false, perched: false, task: "rest", tripStart: seconds, tripUntil: seconds + REBUILD.dropSeconds });   // the perch too: everyone down
   for (const elf of crew) if (!elf.helper) marvel(elf, seconds, { pose: REBUILD.burstPose, duration: REBUILD.burstSeconds + REBUILD.planSeconds * 0.3, delay: Math.random() * 0.3, lookX: innerWidth / 2 });   // they stop and stare up at it, mouths open
   triggerGasp(seconds);
-  playSound("collapse");   // what happened is said big over the cloud (drawRebuild.js)
+  playSound("collapse");
 }
 
 export function stepRebuild(seconds, deltaSeconds) {

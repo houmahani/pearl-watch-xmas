@@ -2,9 +2,8 @@
 export const REBUILD_LINES = {
   parts: ["The top!", "Left side!", "The middle!", "Right side!"],
   crash: "The king!!",
-  kingComing: ["The magpie king!!", "Too big to shoo!", "Hold on to the tree!"],   // an elf, as it comes
-  kingWords: ["the magpie king!", "too big to shoo…"],                              // under it, as it comes
-  crashCaption: ["The king burst the tree!", "Stir the dust: the elves will bring it home"],   // big, over the cloud
+  brace: ["Oh no…", "Here it comes!", "Hold on to your hats!"],   // as it pulls back to charge
+  kingComing: ["The magpie king!!", "It's the king!!", "Oh no… the king!"],   // an elf, as it comes (the others stare up at it)
   ask: ["Help me?", "A hand?"],
   askTip: "Tap, tap, tap to help {name}!",
   askTipKeyboard: "Tap, tap, tap (or the space bar) to help {name}!",

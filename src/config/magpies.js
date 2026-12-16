@@ -23,7 +23,14 @@ export const MAGPIE = {
   peckRadius: inCells(13),  // with no pearl to steal, it tears at the tree instead
   avoidHand: 300,           // px: it prefers pearls this far from the hand
   avoidElves: 160,          // px: and from the elves
-  king: { size: 2, taps: 3, hint: { ringPixels: 70, wordPixels: 22, lineGap: 1.25, edgePixels: 90 }, announceSeconds: 3, knockRadius: inCells(16), unstoppable: true },   // unstoppable: it crashes through the tree whatever we do (the rebuild)   // the magpie king: × size, taps it takes, cells torn round the tip
+  // the magpie king: × size, taps it takes, cells torn round the tip; unstoppable: it crashes through the tree whatever we do (the rebuild)
+  king: {
+    size: 2, taps: 3, announceSeconds: 3, knockRadius: inCells(16), unstoppable: true,
+    // its charge, so the burst reads as its doing: it waits off to one side (lookoutShare × screen width from the tree, riseShare × screen height above the heart),
+    // pulls back windupPixels over windupSeconds trembling (everyone braces), charges straight into the heart in chargeSeconds and flies out the far side in throughSeconds
+    lookoutShare: 0.38, riseShare: 0.18, windupSeconds: 1.8, windupPixels: 70, tremblePixels: 3, chargeSeconds: 0.32, throughSeconds: 0.8,
+    joltSeconds: 0.4,       // the page jolts at the impact
+  },
   dustEvery: 0.45,          // seconds between two brushes of its wings on the tree, while it is over it
   dustRadius: inCells(3),   // cells its wings knock loose
   scrambleRadius: inCells(5),   // cells knocked loose where it is chased off the tree

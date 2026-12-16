@@ -1,6 +1,5 @@
 import { game } from "../../game/gameState.js";
 import { startRebuild } from "../../rebuild/rebuild.js";
-import { treeGeometry } from "../../tree/treeGeometry.js";
 import { MAGPIE } from "../../config/magpies.js";
 import { cellToScreen } from "../../world/screenMapping.js";
 import { knockAt } from "../../sand/knockAt.js";
@@ -11,7 +10,6 @@ import { warnTheCrew } from "./warnTheCrew.js";
 import { pressureNow } from "../../game/director.js";
 import { loseStreak } from "../../game/streak.js";
 import { countTonight } from "../../game/nightTally.js";
-import { topTipCell } from "../../crew/finale.js";
 import { star } from "../../star/star.js";
 import { screenToCell } from "../../input/drag.js";
 import { GRID } from "../../config/grid.js";
@@ -28,7 +26,7 @@ let lastLoss = 0;
 import { playSound } from "../../sound/sounds.js";
 import { knockLaddersNear } from "../../crew/toppleLadder.js";
 import { chooseSide, noteShoo } from "./magpieMind.js";
-import { announceKing } from "./kingHint.js";
+import { announceKing, feelImpact, kingStageSeconds, kingTarget, moveKing, windUp } from "./kingCharge.js";
 
 const SCREEN_MARGIN = 90;
 const STAGES = ["arrive", "eye", "dive", "flee"];
@@ -36,6 +34,7 @@ const STAGES = ["arrive", "eye", "dive", "flee"];
 export const magpies = [];
 
 const stageSeconds = (magpie, stage) => {
+  if (magpie.king && kingStageSeconds(stage)) return kingStageSeconds(stage);   // its own charge (kingCharge.js)
   if (stage === "flee" && magpie.shooedAt !== null) return MAGPIE.shooedFleeSeconds;   // chased: gone at once, the first one too
   const quick = stage === "eye" || stage === "dive" ? Math.max(game.rush ? MAGPIE.rushMinShare : MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
@@ -45,7 +44,7 @@ const stageSeconds = (magpie, stage) => {
 export function launchMagpie(seconds, teach = false, king = false, fromSide = null, variantName = null) {
   const variant = MAGPIE.variants[variantName] ?? {};
   const side = fromSide ?? chooseSide();   // where the visitor guards least, mostly
-  const target = king ? { pearl: null, cell: { x: topTipCell.x, y: topTipCell.y + 4 } } : choosePearl(side);
+  const target = king ? kingTarget() : choosePearl(side);
   // it comes in from a side at any height, or from the top; it hovers on its own spot round the target
   const fromTop = fromSide === null && !variant.quiet && Math.random() < MAGPIE.fromTopChance;
   const start = fromTop ? { x: innerWidth * (0.15 + Math.random() * 0.7), y: -SCREEN_MARGIN } : { x: side < 0 ? -SCREEN_MARGIN : innerWidth + SCREEN_MARGIN, y: innerHeight * (0.05 + Math.random() * 0.6) };
@@ -56,7 +55,7 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
   if (target.pearl) target.pearl.eyedBy = magpie;
   magpies.push(magpie);
   if (!variant.quiet) playSound("magpieCall");
-  if (king) announceKing(seconds);
+  if (king) announceKing(magpie, seconds);
 }
 
 // where its target is on screen (a pearl moves only if knocked, then it goes for the spot)
@@ -70,10 +69,8 @@ export function stepMagpies(seconds) {
   for (let index = magpies.length - 1; index >= 0; index--) {
     const magpie = magpies[index];
     const share = Math.min(1, (seconds - magpie.stageStart) / stageSeconds(magpie, magpie.stage));
-    if (magpie.stage === "arrive") moveBetween(magpie, magpie.from, lookout(magpie), ease(share));
-    if (magpie.stage === "eye") { const spot = lookout(magpie); magpie.x = spot.x + Math.sin(seconds * 3) * 6; magpie.y = spot.y + Math.sin(seconds * 5) * 4; }
-    if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
-    if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, magpie.shooedAt === null ? share * share : ease(share));   // chased: off like a shot
+    if (magpie.king) moveKing(magpie, share, seconds);
+    else moveMagpie(magpie, share, seconds);
     if (magpie.carrying) Object.assign(magpie.carrying, { x: magpie.x, y: magpie.y + 10 });
     if (magpie.target.pearl && magpie.target.pearl.state !== "hung" && (magpie.stage === "arrive" || magpie.stage === "eye")) changeTarget(magpie, seconds);   // its pearl fell or was taken
     brushTheTree(magpie, seconds);
@@ -84,8 +81,17 @@ export function stepMagpies(seconds) {
     else if (magpie.stage === "dive" && isShielded(seconds)) { bounceOffBubble(magpie.x, magpie.y, seconds); bounceAway(magpie, seconds); continue; }
     else if (magpie.stage === "dive") grab(magpie, seconds);
     nextStage(magpie, seconds);
-    if (magpie.stage === "eye") { callOutMagpie(magpie, seconds); warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive")); }
+    if (magpie.stage === "eye" && magpie.king) windUp(magpie, seconds);
+    else if (magpie.stage === "eye") { callOutMagpie(magpie, seconds); warnTheCrew(magpie, seconds, stageSeconds(magpie, "eye") + stageSeconds(magpie, "dive")); }
   }
+}
+
+// on its way to its lookout, eyeing its pearl, diving, fleeing
+function moveMagpie(magpie, share, seconds) {
+  if (magpie.stage === "arrive") moveBetween(magpie, magpie.from, lookout(magpie), ease(share));
+  if (magpie.stage === "eye") { const spot = lookout(magpie); magpie.x = spot.x + Math.sin(seconds * 3) * 6; magpie.y = spot.y + Math.sin(seconds * 5) * 4; }
+  if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
+  if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, magpie.shooedAt === null ? share * share : ease(share));   // chased: off like a shot
 }
 
 // the crash scares every other magpie off: they flee, with whatever they carry
@@ -131,7 +137,8 @@ function grab(magpie, seconds) {
   const { cell, pearl } = magpie.target;
   if (magpie.king) {
     if (star.state === "up") { star.state = "stolen"; magpie.carryingStar = true; }
-    startRebuild(treeGeometry().centreX, treeGeometry().centreY, seconds);   // it crashes through the tree: the whole tree bursts into a cloud
+    feelImpact();
+    startRebuild(magpie.target.cell.x, magpie.target.cell.y, seconds);   // it crashes into the tree's heart: the whole tree bursts into a cloud from there
     return;
   }
   if (pearl?.state === "hung") {

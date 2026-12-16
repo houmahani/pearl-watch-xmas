@@ -1,0 +1,10 @@
+// The magpie king winds up: the night closes in round the edges, and lets go at the impact (threats/magpie/kingCharge.js)
+#dread {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 40%, var(--dread) 100%);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-soft);
+}
+#dread.on { opacity: 1; transition-duration: 1.2s; }
