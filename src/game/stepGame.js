@@ -9,6 +9,7 @@ import { initialTree } from "../sand/grid.js";
 import { knockAt } from "../sand/knockAt.js";
 import { evening } from "../evening/eveningClock.js";
 import { triggerGasp } from "../crew/gasp.js";
+import { briefTheCrew } from "./briefTheCrew.js";
 import { bringPearlsFor, pearlScore, everyPearlStolen } from "../pearls/pearls.js";
 import { paceBasketFrom } from "../pearls/pearlJob.js";
 import { clock } from "../main.js";
@@ -41,7 +42,7 @@ import { teaseStar } from "../star/star.js";
 import { resetBirdMoments, stepBirdMoments } from "../bird/birdMoments.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
-const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); paceBasketFrom(clock.elapsedTime); saveCheckpoint(); playSound("bell"); };
+const startPlaying = () => { game.phase = "playing"; bringPearlsFor(run.nightIndex); paceBasketFrom(clock.elapsedTime); saveCheckpoint(); playSound("bell"); briefTheCrew(clock.elapsedTime); };
 if (ADDRESS_OPTIONS.try || ADDRESS_OPTIONS.sound) game.phase = "try";   // otherwise the arrival: no card until the visitor has met the elves (arrival/arrival.js)
 
 // The run: each night lasts nightSeconds, from dusk to midnight, then the next one starts; below the line the tree falls apart and the run is over;

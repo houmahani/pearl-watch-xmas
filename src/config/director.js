@@ -3,7 +3,7 @@
 // Per threat: every [at the start, …, at midnight] seconds between two (a straight line from the first to the last); max: at once, the same way; from: not before this share of the night.
 export const DIRECTOR = {
   calmSpread: 4,   // seconds over which threats come back after a breather (calmDirector), not all at once
-  teachAt: 1.5,             // seconds into a night when its new threat comes, alone, slowly
+  teachAt: 6,               // seconds into a night when its new threat comes, alone, slowly (after the elves' briefing, game/briefTheCrew.js)
   teachCalm: 4,             // seconds of calm after it
   breatherBelow: 0.66,      // the tree below this: no new threat for breatherSeconds
   breatherSeconds: 5,

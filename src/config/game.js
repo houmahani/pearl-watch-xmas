@@ -17,6 +17,8 @@ export const GAME = {
   // the night won (game/celebrateTheNight.js): seconds at most for everyone to come down, of northern lights before they greet us, each greeting pose, between two elves, of greeting before the card
   // burstSeconds: seconds of the cloud swirling before they greet us (it flies home only when the visitor plays again)
   celebration: { downSeconds: 2, lightsSeconds: 2, burstSeconds: 3, greetPoseSeconds: 1.6, greetStagger: 0.3, greetSeconds: 2.5 },
+  // the elves' briefing as the night begins (game/briefTheCrew.js, words in data/briefing.js): seconds before the first speaks, between two, how long each faces us and its bubble stays
+  briefing: { firstAfter: 0.6, betweenSeconds: 2.2, holdSeconds: 2.4 },
   renew: { dawnSeconds: 2 },   // Play again: once the tree is rebuilt at night, how long the night takes to turn back into the afternoon
   bestKey: "xmasxp-best-night",
 };
