@@ -2,8 +2,9 @@
 // count: pearls in the basket; colours: one each, in turn; radius: elf units; basketShare: where the basket stands, × half the tree's width from the trunk;
 // workers: elves hanging pearls at once; hangSeconds: how long hanging one takes; spotSpread: how far across a tier the pearls may sit (0–1); margin: rows kept clear at the top and bottom (share of the tree's height)
 export const PEARLS = {
+  allHung: { cheerSeconds: 1.8, stagger: 0.4, hopeAfter: 2.6, sayingSeconds: 2.4 },   // every pearl up: the cheer, and a moment later the hope that the magpies keep away
   count: 6,
-  hungAtStart: 2,      // already on the tree when we arrive, so a magpie always has something to steal
+  hungAtStart: 2, startFromLowest: 4,   // hung at the start: two, at random among the four lowest spots      // already on the tree when we arrive, so a magpie always has something to steal
   perNight: 6,         // pearls the elves bring tonight, the lowest spots first: the decoration climbs towards the star
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
   radius: 4.6,
@@ -18,7 +19,7 @@ export const PEARLS = {
   // a pearl above toss.maxHeight is a team job, one at a time: the climber goes up empty-handed, a friend holds the ladder, another brings the pearl and tosses it up;
   // passPatience: seconds the climber waits up there for it before giving up
   team: { passPatience: 12 },
-  spotSpread: 0.78,
+  spotSpread: 0.72,
   margin: [0.14, 0.1],
   emptySpot: 0.4,          // opacity of the dotted ring where a pearl is still missing
   glowPixels: 26,           // its halo at night

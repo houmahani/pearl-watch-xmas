@@ -3,9 +3,9 @@ import { PEARLS } from "../config/pearls.js";
 import { initialTree } from "../sand/grid.js";
 import { treeGeometry } from "../tree/treeGeometry.js";
 
-const GARLAND_TURN = 2.4;   // radians between two pearls going round the tree, so they spiral down like a garland
+const SIDE_WOBBLE = 0.12;   // how much each pearl's place out along its tier varies, so they don't line up
 
-// Where the pearls hang (cells): spread down the tree from below the tip, winding from side to side, each on a cell of the tree.
+// Where the pearls hang (cells): spread down the tree from below the tip, out on the tiers' sides, left and right in turn (never crowded in the middle).
 export function buildPearlSpots() {
   const top = Math.round(treeGeometry().topTip.y), base = lowestTreeRow();
   const height = base - top;
@@ -15,7 +15,8 @@ export function buildPearlSpots() {
     const row = Math.round(top + height * (PEARLS.margin[0] + share * (1 - PEARLS.margin[0] - PEARLS.margin[1])));
     const [left, right] = rowExtent(row);
     if (left === null) continue;
-    const across = 0.5 + Math.sin(pearlIndex * GARLAND_TURN) * PEARLS.spotSpread / 2;
+    const side = pearlIndex % 2 ? 1 : -1;
+    const across = 0.5 + side * (PEARLS.spotSpread / 2) * (1 - SIDE_WOBBLE * ((pearlIndex * 7) % 3) / 2);
     spots.push({ x: Math.round(left + (right - left) * across), y: row });
   }
   return spots;

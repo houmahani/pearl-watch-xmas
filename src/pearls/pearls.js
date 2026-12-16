@@ -10,7 +10,14 @@ import { stepOfferedPearl } from "../play/invitePearl.js";
 import { playSound } from "../sound/sounds.js";
 
 // the lowest few already hang when we arrive (the elves have begun), the rest wait to be brought
-export const startingState = (pearlIndex) => (ADDRESS_OPTIONS.pearlsUp || pearlIndex < PEARLS.hungAtStart ? "hung" : "later");
+// which pearls hang when the night starts: hungAtStart of them, at random among the startFromLowest lowest spots (drawn again each run)
+let hungFirst = new Set();
+export function chooseFirstPearls() {
+  const lowest = Array.from({ length: PEARLS.startFromLowest }, (_, index) => index).sort(() => Math.random() - 0.5);
+  hungFirst = new Set(lowest.slice(0, PEARLS.hungAtStart));
+}
+chooseFirstPearls();
+export const startingState = (pearlIndex) => (ADDRESS_OPTIONS.pearlsUp || hungFirst.has(pearlIndex) ? "hung" : "later");
 // Every pearl: its spot on the tree (cells), its colour, and where it is: in the basket, carried (by an elf), offered (tossed up to the visitor), flying (caught), hung, falling or fallen (screen x, y).
 // night: which night the elves bring it (the lowest spots first); "later" until then. A pearl a thief takes is lost for good.
 export const pearls = buildPearlSpots().sort((first, second) => second.y - first.y).map((spot, pearlIndex) => ({
@@ -39,7 +46,8 @@ export function loosenPearls(cellX, cellY, radius) {
   for (const pearl of pearls) {
     if (pearl.state !== "hung" || Math.hypot(pearl.spot.x - cellX, pearl.spot.y - cellY) > radius + PEARLS.shakenLoose) continue;
     const screen = cellToScreen(pearl.spot.x, pearl.spot.y);
-    Object.assign(pearl, { state: "falling", x: screen.x, y: screen.y, speedX: (Math.random() - 0.5) * inPixels(160), speedY: -inPixels(80) });
+    Object.assign(pearl, { state: "falling", x: screen.x, y: screen.y, speedX: (Math.random() - 0.5) * inPixels(160), speedY: -inPixels(80), gravity: PEARLS.gravity,
+      dropped: true, dropHeight: groundScreenY() - screen.y });   // shaken from high it shatters on the snow (pearlCatch/pearlCatch.js)
   }
 }
 
@@ -50,7 +58,7 @@ export function stepPearls(deltaSeconds, seconds) {
     if (pearl.state === "flying") stepPearlFlight(pearl, seconds);
     if (pearl.state === "offered") stepOfferedPearl(pearl, seconds);
     if (pearl.state !== "falling") continue;
-    pearl.speedY += inPixels(PEARLS.gravity) * deltaSeconds;
+    pearl.speedY += inPixels(pearl.gravity ?? PEARLS.gravity) * deltaSeconds;   // a pearl dropped by a magpie falls gentler (pearlCatch/)
     pearl.x += pearl.speedX * deltaSeconds;
     pearl.y += pearl.speedY * deltaSeconds;
     pearl.speedX *= Math.max(0, 1 - PEARLS.roll * deltaSeconds);
