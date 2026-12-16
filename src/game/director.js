@@ -1,6 +1,6 @@
 import { DIRECTOR } from "../config/director.js";
 import { THREATS } from "../threats/threats.js";
-import { currentNight, run } from "./chapter.js";
+import { currentNight, run, nightLength } from "./chapter.js";
 import { magpies } from "../threats/magpie/magpies.js";
 import { isQuiet, momentOn } from "./oneAtATime.js";
 import { beatWaiting } from "./nightBeats.js";
@@ -8,19 +8,19 @@ import { game } from "./gameState.js";
 import { health } from "./treeHealth.js";
 import { showTip } from "./tip.js";
 import { pearls } from "../pearls/pearls.js";
+import { flight } from "../bird/bird.js";
+import { GAME } from "../config/game.js";
 
 const somethingToSteal = () => pearls.some((pearl) => pearl.state === "hung");
+// pearls still to be saved beyond the star's need (the ones not stolen yet, minus GAME.starNeeds)
+const pearlsToSpare = () => pearls.filter((pearl) => pearl.state !== "lost").length - GAME.starNeeds;
 
 const state = { taughtNight: -1, calmUntil: 0, nextAt: {}, breathed: false };
 
-// a value set at pressure 0, 1 and 2 (a straight line between), and past 2 it keeps going: shorter waits, more at once
-function along(values, pressure, grows) {
-  if (pressure <= 1) return values[0] + (values[1] - values[0]) * pressure;
-  if (pressure <= 2) return values[1] + (values[2] - values[1]) * (pressure - 1);
-  return grows ? values[2] * pressure / 2 : values[2] * 2 / pressure;
-}
-// harder every night, and through each night; a streak of saves pushes too
-export const pressureNow = () => Math.max(0, (currentNight().calm ? DIRECTOR.calmNight : run.nightIndex) * DIRECTOR.perNight + run.nudge) + game.nightHeld / DIRECTOR.rampSeconds + game.combo * DIRECTOR.streakPush;
+// a value from its first (start of the night) to its last (midnight), in a straight line
+const along = (values, pressure) => values[0] + (values.at(-1) - values[0]) * pressure;
+// harder as midnight comes: the share of the night gone, 0 to 1
+export const pressureNow = () => Math.min(1, game.nightHeld / nightLength());
 
 // room tonight for this kind's magpies on top of those already in the air
 export function roomForMagpies(kind) {
@@ -46,20 +46,24 @@ export function stepDirector(seconds) {
     if (THREATS[first]) { THREATS[first].start(seconds, true); state.calmUntil = seconds + DIRECTOR.teachCalm; }
     return;
   }
-  if (seconds < state.calmUntil || momentOn(seconds) || beatWaiting()) return;   // nobody steals during time with the elves
+  if (seconds < state.calmUntil || momentOn(seconds) || beatWaiting() || flight.flying) return;   // nor while the birds cross: all eyes on them   // nobody steals during time with the elves
   if (currentNight().bonding && !isQuiet(seconds)) return;   // a bonding night: one thing at a time
   // one breather each time the tree dips low (and again only once it has recovered)
   if (health.value < DIRECTOR.breatherBelow && !state.breathed) { state.breathed = true; state.calmUntil = seconds + DIRECTOR.breatherSeconds; return; }
   if (health.value > DIRECTOR.breatherBelow + 0.05) state.breathed = false;
   const pressure = pressureNow();
+  const spare = pearlsToSpare();
+  if (spare <= 0) return;   // mercy: no pearl to spare, the magpies leave them alone
+  const mercy = spare <= DIRECTOR.mercy.closeTo;   // close to losing: single magpies, slower
   for (const kind of currentNight().threats) {   // only tonight's own tricks, never the whole past at once
     const threat = THREATS[kind], pace = DIRECTOR.kinds[kind];
-    if (!threat || !pace || game.nightHeld < (pace.from ?? 0)) continue;
-    const slower = currentNight().bonding ? DIRECTOR.bondingSlowdown : 1;
-    state.nextAt[kind] ??= seconds + along(pace.every, pressure, false) * slower * Math.random();
-    if (seconds < state.nextAt[kind] || threat.underWay(seconds) >= Math.round(along(pace.max, pressure, true))) continue;
+    if (!threat || !pace || pressure < (pace.from ?? 0)) continue;
+    if (mercy && kind !== "magpie") continue;
+    const slower = (currentNight().bonding ? DIRECTOR.bondingSlowdown : 1) * (mercy ? DIRECTOR.mercy.slower : 1);
+    state.nextAt[kind] ??= seconds + along(pace.every, pressure) * slower * Math.random();
+    if (seconds < state.nextAt[kind] || threat.underWay(seconds) >= (mercy ? 1 : Math.round(along(pace.max, pressure)))) continue;
     if (kind.startsWith("magpie") && (!roomForMagpies(kind) || !somethingToSteal())) continue;   // never more magpies than tonight allows, never with no pearl up
     threat.start(seconds, false);
-    state.nextAt[kind] = seconds + along(pace.every, pressure, false) * slower * (0.6 + Math.random() * 0.8);
+    state.nextAt[kind] = seconds + along(pace.every, pressure) * slower * (0.6 + Math.random() * 0.8);
   }
 }

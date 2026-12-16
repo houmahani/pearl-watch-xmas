@@ -1,7 +1,7 @@
 import { inCells } from "./grid.js";
 
 // The thief magpie (src/threats/magpie/): it flies to a lookout near a pearl, eyes it, dives, grabs it and flies off with it, lost for good; tapped, it drops it and flees.
-// Seconds per stage: teach (the first, taught alone) is slower; past pressure 1, eye and dive shorten by quicken per unit of pressure.
+// Seconds per stage: teach (the first, taught alone) is slower; arriving, eyeing and diving get shorter as midnight comes, down to paceAtMidnight × at midnight.
 export const MAGPIE = {
   // an elf calls out to the visitor only when it helps: the magpie hard to see (from nightFrom in the evening, or a faint or quiet one) or far from the hand (farPixels);
   // never with the hand within nearPixels, never again before cooldownSeconds; its chance is the elf's own helpful trait
@@ -9,9 +9,7 @@ export const MAGPIE = {
   arriveSeconds: 1.8, eyeSeconds: 1.6, diveSeconds: 0.5, fleeSeconds: 1.8,
   shooedFleeSeconds: 0.55, // tapped, it darts off at once (fast first, then gone), whatever its kind: the tap must feel like it did something
   teachSlower: 2,           // × every stage's time the first time
-  quicken: 0.25,            // eye and dive shorten by this share per unit of pressure past 1 (never below minShare)
-  minShare: 0.45,
-  rushMinShare: 0.8,        // in the midnight rush they eye their pearl at least this share of eyeSeconds: many at once, but each readable
+  paceAtMidnight: 0.75,     // × arrive, eye and dive times at midnight (1 at the start of the night, a straight line between)
   lookoutAngle: [0.25, 1.4],    // radians from straight above its target, towards the side it came from, where it hovers (random between)
   lookoutDistance: [80, 170],   // px from its target
   lookoutMargin: 64,            // px it always hovers inside the screen's edges

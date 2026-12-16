@@ -3,7 +3,7 @@
 // workers: elves hanging pearls at once; hangSeconds: how long hanging one takes; spotSpread: how far across a tier the pearls may sit (0–1); margin: rows kept clear at the top and bottom (share of the tree's height)
 export const PEARLS = {
   count: 6,
-  hungAtStart: 1,      // already on the tree when we arrive, so a magpie always has something to steal
+  hungAtStart: 2,      // already on the tree when we arrive, so a magpie always has something to steal
   perNight: 6,         // pearls the elves bring tonight, the lowest spots first: the decoration climbs towards the star
   colours: ["#FFD88E", "#8FE0F2", "#D3A4F6", "#B4C2FF", "#F6B8D2", "#A8F0D4", "#F2F0FF", "#C8A8FF"],
   radius: 4.6,
@@ -11,7 +11,7 @@ export const PEARLS = {
   workers: 3,
   // the basket's pace: the elves take a new pearl from it only this often (seconds; one ready at the start after firstAfter), so the tree dresses up over the night
   // and the last ones go up near midnight; a pearl lying in the snow is fetched at once
-  basketPace: { everySeconds: 13, firstAfter: 4 },
+  basketPace: { everySeconds: 9, firstAfter: 3 },
   hangSeconds: 0.9,
   // a pearl not too high is tossed up onto its spot from the ground instead of a ladder: highest spot tossed (elf units above the ground), when it leaves the hands, the whole toss (seconds)
   toss: { maxHeight: 240, release: 0.35, seconds: 0.9 },

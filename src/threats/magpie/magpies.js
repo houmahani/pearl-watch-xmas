@@ -1,4 +1,3 @@
-import { game } from "../../game/gameState.js";
 import { startRebuild } from "../../rebuild/rebuild.js";
 import { MAGPIE } from "../../config/magpies.js";
 import { cellToScreen } from "../../world/screenMapping.js";
@@ -37,7 +36,7 @@ export const magpies = [];
 const stageSeconds = (magpie, stage) => {
   if (magpie.king && kingStageSeconds(stage)) return kingStageSeconds(stage);   // its own charge (kingCharge.js)
   if (stage === "flee" && magpie.shooedAt !== null) return MAGPIE.shooedFleeSeconds;   // chased: gone at once, the first one too
-  const quick = stage === "eye" || stage === "dive" ? Math.max(game.rush ? MAGPIE.rushMinShare : MAGPIE.minShare, 1 - Math.max(0, pressureNow() - 1) * MAGPIE.quicken) : 1;
+  const quick = stage === "flee" ? 1 : 1 + (MAGPIE.paceAtMidnight - 1) * pressureNow();   // faster as midnight comes
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
 };
 
