@@ -6,7 +6,7 @@ export const SOUND = {
     splat: 0.5,
     magpieCall: 0.16, flutter: 0.22, chime: 0.2, stolen: 0.18, pearlLands: 0.14, grains: 0.05, ice: 0.2, creak: 0.06,
     whoosh: 0.12, pop: 0.16, wind: 0.12, bell: 0.16, cheer: 0.1, collapse: 0.3, musicBox: 0.14, ambience: 0.035, tick: 0.12, wish: 0.18,
-    voice: 0.4, gasp: 0.35, music: 0.06, pad: 0.025, suspense: 0.07,
+    voice: 0.4, gasp: 0.35, music: 0.06, pad: 0.025, bass: 0.045, suspense: 0.07,
   },
   notes: [784, 880, 988, 1175, 1319, 1568, 1760, 1976, 2349, 2637],
   // each elf's little voice, a toddler's babble (sound/elfVoice.js): its pitch (Hz), seconds per syllable, how its last syllable glides (× pitch),
@@ -22,9 +22,9 @@ export const SOUND = {
   voiceTone: "triangle",   // the voice's raw tone: triangle is soft and round (sawtooth buzzes)
   voiceShout: 1.2,         // a question or a shout rises this much more at its end
   maxSyllables: 5,
-  // the music (sound/music.js): beats a minute, octave (1 = as written, 2 = an octave up), transpose: semitones up, melody and chords together (7 = a fifth), rest between two playings (seconds), how far it dips under a magpie (× level) and how fast (seconds),
+  // the music (sound/music.js): beats a minute, octave (1 = as written, 2 = an octave up: a music box's register), padLift: semitones the chords are lifted, padSwell: share of a bar they take to swell in, bassLift: semitones the bass (each chord's root, low and round) is lifted, transpose: semitones up, melody and chords together (7 = a fifth), rest between two playings (seconds), how far it dips under a magpie (× level) and how fast (seconds),
   // softenAbove: everything above this (Hz) is muffled, so it stays soft in the background
-  music: { beatsPerMinute: 66, octave: 1, transpose: 7, restSeconds: 9, duck: 0.25, duckSeconds: 0.6, softenAbove: 2200 },
+  music: { beatsPerMinute: 104, octave: 2, padLift: 12, padSwell: 0.15, bassLift: 0, transpose: 7, restSeconds: 9, duck: 0.25, duckSeconds: 0.6, softenAbove: 4000 },
   // the suspense under a magpie (sound/suspense.js): seconds between two pulses while it comes, while it eyes its pearl; the low pulse and the high trembling pair (Hz)
   suspense: { pulseSeconds: 0.62, eyePulseSeconds: 0.38, low: 98, high: [1245, 1319] },
   // the hand stirring the dust cloud (sound/stirSound.js): an airy rush that rises with the hand's speed, and glints of grains;

@@ -6,6 +6,7 @@ const MUSIC = SOUND.music;
 const MIDDLE_C = 261.63;
 const LOOKAHEAD_SECONDS = 0.6;   // notes are booked this far ahead on the audio clock
 const BOOK_EVERY_MS = 200;
+const BASS_ATTACK_SECONDS = 0.05;
 const MUSIC_BOX = [[1, 1], [2, 0.12], [3.01, 0.04]];   // a soft music box: a pure tone and two faint overtones
 const hertzOf = (semitones) => MIDDLE_C * 2 ** ((semitones + MUSIC.transpose) / 12);
 const state = { bus: null, nextNoteAt: 0, noteIndex: 0, beat: 0 };
@@ -39,7 +40,7 @@ function bookNotes() {
   const beatSeconds = 60 / MUSIC.beatsPerMinute;
   while (state.nextNoteAt < audio.context.currentTime + LOOKAHEAD_SECONDS) {
     const [semitones, beats] = SILENT_NIGHT.melody[state.noteIndex];
-    if (state.beat % SILENT_NIGHT.beatsPerBar === 0) playChord(SILENT_NIGHT.chords[state.beat / SILENT_NIGHT.beatsPerBar], state.nextNoteAt, beatSeconds * SILENT_NIGHT.beatsPerBar);
+    playChordsUnder(state.beat, beats, state.nextNoteAt, beatSeconds);
     playMusicBox(hertzOf(semitones) * MUSIC.octave, state.nextNoteAt, beats * beatSeconds);
     state.nextNoteAt += beats * beatSeconds;
     state.beat += beats;
@@ -48,12 +49,22 @@ function bookNotes() {
   }
 }
 
+// a chord on every bar this note covers (a long held note spans two bars: both get theirs)
+function playChordsUnder(fromBeat, beats, start, beatSeconds) {
+  const barBeats = SILENT_NIGHT.beatsPerBar;
+  for (let bar = Math.ceil(fromBeat / barBeats); bar * barBeats < fromBeat + beats; bar++) {
+    playChord(SILENT_NIGHT.chords[bar], start + (bar * barBeats - fromBeat) * beatSeconds, beatSeconds * barBeats);
+  }
+}
+
 function playMusicBox(frequency, start, length) {
   for (const [ratio, share] of MUSIC_BOX) voice(frequency * ratio, "sine", SOUND.levels.music * share, start, 0.012, Math.max(1.2, length * 1.4) / ratio ** 0.5);
 }
 
 function playChord(name, start, length) {
-  for (const semitones of SILENT_NIGHT.chordNotes[name]) voice(hertzOf(semitones), "triangle", SOUND.levels.pad, start, length * 0.35, length * 0.9);
+  const [root] = SILENT_NIGHT.chordNotes[name];
+  voice(hertzOf(root + MUSIC.bassLift), "sine", SOUND.levels.bass, start, BASS_ATTACK_SECONDS, length * 0.85);   // a soft round bass under the bar
+  for (const semitones of SILENT_NIGHT.chordNotes[name]) voice(hertzOf(semitones + MUSIC.padLift), "triangle", SOUND.levels.pad, start, length * MUSIC.padSwell, length * 0.9);   // lifted out of the bass, a quick soft swell
 }
 
 function voice(frequency, type, level, start, attack, decay) {
