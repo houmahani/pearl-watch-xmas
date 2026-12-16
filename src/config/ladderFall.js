@@ -2,7 +2,7 @@
 // gustChance: per gust, for each unheld ladder; minClimb: elf units up before it can fall; magpieReach: px round a diving magpie; fallSeconds: the ladder's fall
 export const LADDER_FALL = {
   gustChance: 0.45,
-  stormChance: 0.8,
+  stormChance: 1,       // a storm knocks every unheld ladder over
   minClimb: 22,
   magpieReach: 80,
   fallSeconds: 0.7,

@@ -33,6 +33,7 @@ const EVENTS = {
   snowballFight: (seconds) => isQuiet(seconds) && startSnowballFight(seconds) !== false,
   cocoa: (seconds) => isQuiet(seconds) && (offerCocoa(seconds), true),
   gust: (seconds) => { showTip("A gust of wind!"); startGust(seconds, false); },
+  storm: (seconds) => { startGust(seconds, true); sayFromOne("perfectionist", "Brrr! A storm!"); },
   icicles: (seconds) => { showTip("Icicles! Tap one before it drops through the tree."); launchProjectile("icicle", seconds, true); },
   wishStar: (seconds) => { if (!isQuiet(seconds)) return false; showTip("A wishing star! Tap it to make a wish."); launchProjectile("wishStar", seconds); },
   // the last stretch: the thieves all come at once, the clock ticks
