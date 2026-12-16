@@ -39,6 +39,12 @@ export function placeStar(seconds) {
   announceVerdict("star");
 }
 
+// midnight with too few pearls: the star tries to light at the tip, sputters and goes out (a tease for the next try)
+export function teaseStar(seconds) {
+  star.state = "tease";
+  star.teasedAt = seconds;   // not placedAt: no wave of light runs down the tree
+}
+
 // how much every pearl flares as the star goes up (0–1)
 export function pearlFlare(seconds) {
   const share = (seconds - star.placedAt) / STAR.flareSeconds;

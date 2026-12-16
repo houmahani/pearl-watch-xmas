@@ -6,7 +6,7 @@ import { marvel } from "../wonder/marvel.js";
 import { say } from "../speech/speech.js";
 import { playSound } from "../sound/sounds.js";
 
-const SAD_WORDS = ["No star tonight…", "Not enough light…"];
+const SAD_WORDS = ["So close…", "Not enough light…"];
 const SPEAK_AFTER_SECONDS = 1.2;
 
 // Midnight with too few pearls: no star; each of the four faces us, crying or cross (its grief), and one says it.

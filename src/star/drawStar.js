@@ -41,6 +41,7 @@ export function drawStar(seconds) {
   context.restore();
   if (star.state === "carried" && finale.elf) drawCarriedStar(finale.elf, seconds);
   if (star.state === "up") drawShiningStar(tip.x, tip.y - radius * 0.6, radius, seconds, night);
+  if (star.state === "tease" && sputter(seconds) > 0) drawShiningStar(tip.x, tip.y - radius * 0.6, radius, seconds, night, sputter(seconds));
 }
 
 // The star held out to the visitor, or flying up: drawn after the elves, so the one holding it never hides it.
@@ -54,12 +55,21 @@ export function drawStarInHand(seconds) {
   if (star.state === "flying") drawHeldStar(star.x, star.y, radius, seconds);
 }
 
-function drawShiningStar(x, y, radius, seconds, night) {
+// the teased star's light (0–1): it flickers on and off, weaker and weaker, then dies
+function sputter(seconds) {
+  const age = seconds - star.teasedAt, share = age / STAR.teaseSeconds;
+  if (share >= 1) return 0;
+  const on = Math.sin(age * 23) * Math.sin(age * 7.3) > -0.25;
+  return (on ? 1 : 0.12) * (1 - share * share);
+}
+
+// alpha: the whole star's light (1, or less while it sputters)
+function drawShiningStar(x, y, radius, seconds, night, alpha = 1) {
   const growing = Math.min(1, (seconds - star.placedAt) / 0.6);
   context.save();
   context.strokeStyle = STAR.colour;
   context.lineCap = "round";
-  context.globalAlpha = 0.35 + night * 0.4;
+  context.globalAlpha = (0.35 + night * 0.4) * alpha;
   context.lineWidth = ELF.lineWidth * 0.4 * ELF.scale * view.scale;
   for (let ray = 0; ray < RAYS; ray++) {
     const angle = seconds * STAR.raysTurn * Math.PI * 2 + ray / RAYS * Math.PI * 2;
@@ -69,7 +79,7 @@ function drawShiningStar(x, y, radius, seconds, night) {
     context.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
     context.stroke();
   }
-  context.globalAlpha = 1;
+  context.globalAlpha = alpha;
   context.shadowColor = STAR.colour;
   context.shadowBlur = STAR.glowPixels * (0.4 + night);
   context.fillStyle = STAR.colour;

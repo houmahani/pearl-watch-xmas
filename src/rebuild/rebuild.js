@@ -19,14 +19,17 @@ import { isNightPaused, pauseNight, resumeNight } from "../game/pauseNight.js";
 import { triggerGasp } from "../crew/gasp.js";
 import { playSound } from "../sound/sounds.js";
 import { stepStirSound } from "../sound/stirSound.js";
+import { rebuildTree } from "../tree/rebuildTree.js";
 
 // The rebuild, one moment: burst (the cloud), plan (each elf takes a part), return (the parts fly home), landed.
+// The midnight finale's cloud stays a cloud (phase cloud) until the next run starts (releaseCloud): then the elves pull it home as the day comes back.
 export const rebuild = { phase: "idle", since: 0, pausedNight: false, landedAt: null };   // landedAt: when the tree last came back (null: not tonight)
 export const isRebuilding = () => rebuild.phase !== "idle";
 export const showsMakers = () => rebuild.phase === "return" || rebuild.phase === "landed" || (rebuild.phase === "plan" && rebuild.partsShown);
 
-export function startRebuild(cellX, cellY, seconds) {
-  if (isRebuilding() || (game.phase !== "playing" && game.phase !== "try")) return;   // never once the night is over
+// finale: the midnight burst once the star is up (game/celebrateTheNight.js): allowed after the night is over, and nobody asks the visitor for help
+export function startRebuild(cellX, cellY, seconds, { finale = false } = {}) {
+  if (isRebuilding() || (!finale && game.phase !== "playing" && game.phase !== "try")) return;   // never once the night is over, but for the finale
   burstOrigin.value.set(cellX, cellY);
   zoneUniforms.forEach((part) => { part.progress.value = 0; part.secondShare.value = 0; part.secondFrom.value = 2; part.maker.value = 0; });
   renderer.compute(burstFlight);
@@ -34,7 +37,7 @@ export function startRebuild(cellX, cellY, seconds) {
   scatterMagpies(seconds);
   blowPearlsOff(cellX, cellY);
   rebuildActive.value = 1;
-  Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight() });
+  Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight(), finale });
   for (const elf of crew) toppleLadder(elf, seconds, Math.sign(elf.x - innerWidth / 2) || 1);   // the crash knocks every ladder over
   ladders.length = 0;
   requests.length = 0;   // nobody up a ladder any more: every call for help is void
@@ -50,6 +53,14 @@ export function startRebuild(cellX, cellY, seconds) {
   playSound("collapse");
 }
 
+// the finale's cloud, swirling until the visitor plays again: the elves take their parts and pull the tree home
+export const holdsCloud = () => rebuild.phase === "cloud";
+export function releaseCloud(seconds) {
+  if (!holdsCloud()) return;
+  assignParts(seconds);
+  nextPhase("plan", seconds);
+}
+
 export function stepRebuild(seconds, deltaSeconds) {
   if (!isRebuilding()) return;
   const elapsed = seconds - rebuild.since;
@@ -58,14 +69,14 @@ export function stepRebuild(seconds, deltaSeconds) {
   rebuildDelta.value = deltaSeconds;
   renderer.compute(driftFlight);
   stepDispersed(deltaSeconds);
-  if (rebuild.phase === "burst" && elapsed > REBUILD.burstSeconds) { assignParts(seconds); nextPhase("plan", seconds); }
+  if (rebuild.phase === "burst" && elapsed > REBUILD.burstSeconds) { if (rebuild.finale) nextPhase("cloud", seconds); else { assignParts(seconds); nextPhase("plan", seconds); } }
   else if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds) nextPhase("return", seconds);
   else if (rebuild.phase === "return") {
     for (const part of conductors.parts) {
       part.uniforms.progress.value += deltaSeconds * (part.pace + (part.boost ?? 0)) / REBUILD.zoneSeconds;
       part.boost = (part.boost ?? 0) * Math.exp(-deltaSeconds / REBUILD.boostSeconds);   // each tap's pull fades
     }
-    stepAskForHelp(seconds);
+    if (!rebuild.finale) stepAskForHelp(seconds);
     if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); bringPearlsHome(seconds); playSound("cheer"); }
   } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish(seconds);
   if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds * 0.3) rebuild.partsShown = true;
@@ -85,7 +96,8 @@ function nextPhase(phase, seconds) { Object.assign(rebuild, { phase, since: seco
 
 // every grain home and signed by whoever brought it back (also to cut it short when the run starts again)
 export function finish(seconds = null) {
-  renderer.compute(signRebuild);
+  if (rebuild.finale) rebuildTree();   // a fresh run: every grain home and the tree's own again (no signatures from last night)
+  else renderer.compute(signRebuild);
   rebuildActive.value = 0;
   treeDispersed.value = 0;
   stepStirSound(0, 0);
@@ -93,5 +105,5 @@ export function finish(seconds = null) {
   resetAskForHelp();
   if (rebuild.pausedNight && isNightPaused()) resumeNight({ shiftThieves: false });   // the magpies flew on during the rebuild
   if (seconds !== null) calmDirector(seconds + REBUILD.calmAfter);   // a breath before the magpies come back
-  Object.assign(rebuild, { phase: "idle", pausedNight: false, landedAt: seconds });
+  Object.assign(rebuild, { phase: "idle", pausedNight: false, landedAt: seconds, finale: false });
 }

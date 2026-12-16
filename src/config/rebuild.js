@@ -33,7 +33,7 @@ export const REBUILD = {
   zoneSeconds: 7,
   spread: 0.55,             // share of a part's time over which its grains leave, one after the other: a stream, not a jump
   zones: { topShare: 0.4, sideShare: 0.17 },
-  pace: { eager: 1.25, sleepy: 0.45, perfectionist: 1, clumsy: 0.8, nobody: 0 },
+  pace: { eager: 1.25, sleepy: 0.45, perfectionist: 1, clumsy: 0.8, nobody: 0.8 },   // nobody: a part with no elf (three elves, four parts) flies home by itself
   askAfter: 1.2,            // into the return, the slowest asks the visitor for help
   tapBoost: 0.5,            // pace added to the slow part by each tap (or space), fading over boostSeconds
   tapBoostMax: 3,

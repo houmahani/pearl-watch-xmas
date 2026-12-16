@@ -47,4 +47,5 @@ export const STAR = {
   waveGrow: 0.6,            // how much bigger
   afterglow: 0.3,           // the light it leaves behind, fading over afterglowSeconds
   afterglowSeconds: 5,
+  teaseSeconds: 3,          // midnight with too few pearls: the star sputters at the tip this long, then dies (star/drawStar.js)
 };

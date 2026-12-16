@@ -15,6 +15,7 @@ export const GAME = {
   winCardAfter: 5,           // seconds of grief before the card, when the night is lost
   midnightAfterLanding: 1.5, // seconds after the rebuilt tree lands before midnight strikes
   // the night won (game/celebrateTheNight.js): seconds at most for everyone to come down, of northern lights before they greet us, each greeting pose, between two elves, of greeting before the card
-  celebration: { downSeconds: 2, lightsSeconds: 2.5, greetPoseSeconds: 1.6, greetStagger: 0.3, greetSeconds: 3.5 },
+  // burstSeconds: seconds of the cloud swirling before they greet us (it flies home only when the visitor plays again)
+  celebration: { downSeconds: 2, lightsSeconds: 2.5, burstSeconds: 4, greetPoseSeconds: 1.6, greetStagger: 0.3, greetSeconds: 3.5 },
   bestKey: "xmasxp-best-night",
 };

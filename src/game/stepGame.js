@@ -34,6 +34,7 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { stepArrival } from "../arrival/arrival.js";
 import { startCelebration, stepCelebration, celebrationOver } from "./celebrateTheNight.js";
 import { midnightIsDue } from "./midnight.js";
+import { teaseStar } from "../star/star.js";
 import { resetBirdMoments, stepBirdMoments } from "../bird/birdMoments.js";
 
 const COLLAPSE_RADIUS = 11;  // cells per knock as the tree falls
@@ -72,7 +73,7 @@ export function stepGame(seconds, deltaSeconds) {
 function showEndCard() {
   game.phase = "card";
   keepBest(run.nightIndex + 1);
-  (game.failed ? showLostCard : showWinCard)(pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });
+  (game.failed ? showLostCard : showWinCard)(game.finalScore ?? pearlScore(), () => { forgetCheckpoint(); resetRun(); startPlaying(); });
 }
 
 // Midnight: on to the next night (back to dusk), or on Christmas Eve the star goes up and the game is won.
@@ -84,8 +85,9 @@ function endTheNight(seconds) {
   if (isLastNight()) {
     game.phase = "won";
     game.wonAt = seconds;
-    game.failed = pearlScore().kept < GAME.starNeeds;
-    if (game.failed) { grieveTheNight(seconds); return; }   // not enough light: no star, no northern lights
+    game.finalScore = pearlScore();   // counted now: the burst blows the pearls off the tree
+    game.failed = game.finalScore.kept < GAME.starNeeds;
+    if (game.failed) { teaseStar(seconds); grieveTheNight(seconds); return; }   // not enough light: the star sputters and dies, no northern lights
     startCelebration(seconds);   // everyone down, one carries the star up, the sky answers, they thank us
     return;
   }

@@ -9,10 +9,12 @@ import { startAurora } from "../wonders/aurora.js";
 import { startEndFireworks } from "../wonders/endFireworks.js";
 import { playSound } from "../sound/sounds.js";
 import { marvelInTurn } from "../wonder/marvel.js";
+import { startRebuild } from "../rebuild/rebuild.js";
+import { treeGeometry } from "../tree/treeGeometry.js";
 
 const SETTING = GAME.celebration;
 const STAYS_UP = new Set(["climbDown", "pearlClimb", "pearlHang", "finaleClimb", "finalePlace", "towerDown"]);   // finishing on their own way down
-// stage: down (everyone comes to the snow), carry (one takes the star up), lights (the sky answers), greet (the four thank us), over
+// stage: down (everyone comes to the snow), carry (one takes the star up), lights (the sky answers), burst (the tree bursts into a cloud of light), greet (they thank us), over
 const celebration = { stage: "idle", since: 0, carrier: null };
 const onTheSnow = (elf) => elf.climb <= 0 && !elf.perched && !elf.onTower && elf.task === "rest";
 
@@ -39,7 +41,8 @@ export function stepCelebration(seconds) {
     playSound("musicBox");
     startAurora(seconds);   // the sky answers the star
     startEndFireworks(seconds);   // and the village lets off fireworks
-  } else if (celebration.stage === "lights" && ((celebration.carrier.climb <= 0 && since > SETTING.lightsSeconds) || since > SETTING.lightsSeconds * 2)) greetUs(seconds, elves);
+  } else if (celebration.stage === "lights" && ((celebration.carrier.climb <= 0 && since > SETTING.lightsSeconds) || since > SETTING.lightsSeconds * 2)) burstTheTree(seconds);
+  else if (celebration.stage === "burst" && since > SETTING.burstSeconds) greetUs(seconds, elves);   // the tree stays a cloud: it comes home when they play again
   else if (celebration.stage === "greet" && since > SETTING.greetSeconds) celebration.stage = "over";
 }
 export const celebrationOver = () => celebration.stage === "over";
@@ -56,7 +59,13 @@ function carryTheStar(seconds, elves) {
   Object.assign(celebration, { stage: "carry", since: seconds, carrier });
 }
 
-// all four face us and thank us, each its own way, one after the other
+// the BURST: every grain of the tree bursts into a cloud from its heart, swirls, and the elves pull it home the star still shining at the tip; it stays a cloud until the visitor plays again (resetRun)
+function burstTheTree(seconds) {
+  Object.assign(celebration, { stage: "burst", since: seconds });
+  startRebuild(treeGeometry().centreX, treeGeometry().centreY, seconds, { finale: true });
+}
+
+// all of them face us and thank us, each its own way, one after the other
 function greetUs(seconds, elves) {
   Object.assign(celebration, { stage: "greet", since: seconds });
   elves.forEach((elf, order) => {
