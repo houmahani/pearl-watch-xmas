@@ -7,7 +7,7 @@ export function sendPearlToTree(pearl, fromX, fromY, seconds) {
 }
 
 export function stepPearlFlight(pearl, seconds) {
-  const share = Math.min(1, (seconds - pearl.flight.start) / PLAY.flySeconds);
+  const share = Math.min(1, Math.max(0, (seconds - pearl.flight.start) / PLAY.flySeconds));   // a start in the future: it waits its turn
   const to = cellToScreen(pearl.spot.x, pearl.spot.y);
   const eased = 1 - (1 - share) ** 3;
   const distance = Math.hypot(to.x - pearl.flight.fromX, to.y - pearl.flight.fromY);

@@ -4,6 +4,7 @@ import { game } from "../game/gameState.js";
 import { scatterMagpies } from "../threats/magpie/magpies.js";
 import { REBUILD } from "../config/rebuild.js";
 import { renderer } from "../render/renderer.js";
+import { blowPearlsOff, bringPearlsHome } from "./blowPearls.js";
 import { stepHandInCloud, stirStrength } from "./handInCloud.js";
 import { burstFlight, driftFlight, gatherFallen, signRebuild } from "./flightField.js";
 import { burstOrigin, rebuildActive, rebuildDelta, treeDispersed, zoneUniforms } from "./rebuildUniforms.js";
@@ -31,6 +32,7 @@ export function startRebuild(cellX, cellY, seconds) {
   renderer.compute(gatherFallen);   // and everything already fallen rises with it: the tree comes back whole
   scatterMagpies(seconds);
   rebuildActive.value = 1;
+  blowPearlsOff(cellX, cellY);
   Object.assign(rebuild, { phase: "burst", since: seconds, partsShown: false, pausedNight: pauseNight() });
   for (const elf of crew) toppleLadder(elf, seconds, Math.sign(elf.x - innerWidth / 2) || 1);   // the crash knocks every ladder over
   ladders.length = 0;
@@ -58,7 +60,7 @@ export function stepRebuild(seconds, deltaSeconds) {
       part.boost = (part.boost ?? 0) * Math.exp(-deltaSeconds / REBUILD.boostSeconds);   // each tap's pull fades
     }
     stepAskForHelp(seconds);
-    if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); playSound("cheer"); }
+    if (conductors.parts.every((part) => part.uniforms.progress.value >= 1)) { nextPhase("landed", seconds); bringPearlsHome(seconds); playSound("cheer"); }
   } else if (rebuild.phase === "landed" && elapsed > REBUILD.endSeconds) finish(seconds);
   if (rebuild.phase === "plan" && elapsed > REBUILD.planSeconds * 0.3) rebuild.partsShown = true;
   stepConductors(seconds, deltaSeconds);

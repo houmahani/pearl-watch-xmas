@@ -47,6 +47,7 @@ export const REBUILD = {
   secondShare: 0.6,
   flightGrow: 1.4,          // × a grain's size, at the middle of its flight home
   cloudGrow: 0.6,           // × its size, in the cloud
+  pearlBlow: { speed: 520, lift: 260, homeStagger: 0.15 },   // the crash blows the pearls off (px/s away from the hit, px/s up); they fly home one after the other (s apart) once the tree is back
   dispersedSeconds: 0.8,    // the glow fading out as the tree bursts
   revealSeconds: 0.6,       // the four parts light up in their colours
   endSeconds: 1.2,
