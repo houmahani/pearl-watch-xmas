@@ -2,7 +2,7 @@
 export const REBUILD_LINES = {
   parts: ["The top!", "Left side!", "The middle!", "Right side!"],
   crash: "The king!!",
-  brace: ["Oh no…", "Here it comes!", "Hold on to your hats!"],   // as it pulls back to charge
+  brace: ["Oh no…", "Here it comes!", "Hold your hats!"],   // as it pulls back to charge
   kingComing: ["The magpie king!!", "It's the king!!", "Oh no… the king!"],   // an elf, as it comes (the others stare up at it)
   ask: ["Help me?", "A hand?"],
   askTip: "Tap, tap, tap to help {name}!",

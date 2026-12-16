@@ -46,7 +46,7 @@ export const VOICES = {
   defendHit: ["Got it!", "Bullseye!", "Shoo!"],
   defendMiss: ["Missed!", "Oops…", "Argh!"],
   // the patchwork shows for the first time
-  patchwork: ["Each colour is one of us!", "All our work!"],
+  patchwork: ["One colour each!", "All our work!"],
   // what the crew made of the visitor
   helper: ["I like you.", "You're nice."],
   playful: ["Hey! Stop!", "Not the tree!"],
