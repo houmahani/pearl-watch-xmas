@@ -1,3 +1,4 @@
+import { game } from "../game/gameState.js";
 import { TOWER_TASKS, shoulderLift } from "./shoulderTower.js";
 import { partOf, zoneScreen } from "../rebuild/conductors.js";
 import { rebuild } from "../rebuild/rebuild.js";
@@ -50,7 +51,7 @@ export function drawOneElf(elf, seconds) {
   // what it feels shows even when its hands are busy: grief, or the hand over it (a full pose at rest, a turn of the head when busy)
   const grieving = griefPose(elf, seconds);
   const handPose = reactToHand(elf.tickle, elf.personality, { x: elf.x, y: footY }, ELF.scale, pointer.down ? null : pointer.screen, seconds);
-  if (handPose && !elf.introduced && !elf.helper && !HAND_FEELINGS.has(handPose.name)) elf.introduced = say(elf, `Hi, I'm ${nameOf(elf)}!`, undefined, { urgent: true });   // the first hello says its name (tried again if the bubble could not show)
+  if (handPose && game.phase === "playing" && !elf.introduced && !elf.helper && !HAND_FEELINGS.has(handPose.name)) elf.introduced = say(elf, `Hi, I'm ${nameOf(elf)}!`, undefined, { urgent: true });   // the first hello says its name (tried again if the bubble could not show)
   const shivering = elf.task !== "rest" && isShivering(seconds) ? "cold" : null;   // at rest it hugs itself (below); busy, it shivers as it works
   const emotion = grieving ?? (handPose && elf.task !== "rest" ? emotionOfHandPose(handPose.name) : null) ?? shivering;
   const react = { surprise: elf.surprise, reaction: elf.personality, gaze: gazeAt(elf, footY, ELF.scale), emotion };
