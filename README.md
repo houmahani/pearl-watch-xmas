@@ -1,4 +1,4 @@
-# Dress the tree for Christmas
+# Pearl Watch
 
 A Christmas tree of luminous dust, looked after by three little line-drawn elves: Pip, Moss and Frost. It's Christmas Eve, from late afternoon to midnight, in about one minute: the elves hang six pearls on the tree, and you tap the magpies before they steal them. Keep at least three pearls on the tree and at midnight the star goes up.
 
@@ -50,21 +50,15 @@ npm run build
 
 This puts the finished site in `dist/`. Every link in it is relative, so the folder works at any address, including a sub-folder.
 
-**To put it on xmasxp.com**, for example at `https://xmasxp.com/2026/14/frost-fury/`:
+**To put it on xmasxp.com**, for example at `https://xmasxp.com/2026/14/pearl-watch/`:
 
 1. Run `npm run build`.
-2. Upload **what is inside** `dist/` (`index.html`, `favicon.svg`, `assets/`, `img/`) into that folder on the server, so `index.html` sits at `/2026/14/frost-fury/index.html`.
+2. Upload **what is inside** `dist/` (`index.html`, `favicon.svg`, `assets/`, `img/`) into that folder on the server, so `index.html` sits at `/2026/14/pearl-watch/index.html`.
 3. Open the address and check it plays.
 
 To check the build on your own computer first, run `npm run preview` and open the address it prints.
 
-**The share image.** Facebook, LinkedIn and X only show the share picture when its address is complete. Once you know the final address, open `index.html` and change
-
-```html
-<meta property="og:image" content="./img/og-image.jpg">
-```
-
-to the full address, for example `https://xmasxp.com/2026/14/frost-fury/img/og-image.jpg`, then build again. The title, description, favicon (`public/favicon.svg`), home-screen icon (`public/img/apple-touch-icon.png`) and share image (`public/img/og-image.jpg`, 1200×630) are all set in the head of `index.html`.
+The title, description, favicon (`public/favicon.svg`), home-screen icon (`public/img/apple-touch-icon.png`) and share image (`public/img/og-image.jpg`, 1200×630) are set in the head of `index.html`.
 
 The build is the clean version: the debug panel, the D key, the test page and the address options below only exist with `npm run dev`.
 
