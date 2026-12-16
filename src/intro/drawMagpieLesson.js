@@ -21,7 +21,8 @@ export function drawMagpieLesson(canvas, lesson, seconds) {
     drawOneMagpie(lesson.at.x, lesson.at.y, facing, Math.sin(seconds * FLAP_RATE * Math.PI * 2), hovering, LESSON.magpie.size);
     drawFeathers(seconds, lesson.feathers);
     if (hovering) drawCatchRing(lesson.at.x, lesson.at.y, seconds, LESSON.ringPixels);
-    const words = lesson.stolen ? INTRO_LINES.stolen : lesson.stage === "hover" || lesson.stage === "dive" ? (lesson.shoos ? INTRO_LINES.again : INTRO_LINES.tryIt) : INTRO_LINES.done;
+    const saying = seconds < lesson.saidUntil ? lesson.said : null;   // what just happened stays said a moment
+    const words = saying === "stolen" ? INTRO_LINES.stolen : saying === "shooed" ? INTRO_LINES.done : lesson.shoos ? INTRO_LINES.again : INTRO_LINES.tryIt;
     drawHandWord(words, LESSON.width / 2, LESSON.wordY, LESSON.wordPixels);   // centred on the card
   });
 }

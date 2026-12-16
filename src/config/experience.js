@@ -9,7 +9,7 @@
 export const EXPERIENCE = {
   handBreaks: false,
   helpClicks: false,
-  shake: false,
+  shake: true,
   treeBreaks: false,
   elvesThrow: false,
   lines: false,

@@ -15,7 +15,7 @@ export const DEFENCE = {
   flySeconds: 0.45,
   hitPixels: 46,
   restSeconds: 3,
-  aim: { eager: 0.55, sleepy: 0.4, perfectionist: 0.75, clumsy: 0.3 },
+  aim: { eager: 0.3, sleepy: 0.2, perfectionist: 0.4, clumsy: 0.15 },   // chance a snowball hits: low, so the pearls truly need the visitor
   ballRadius: 3.2,          // px
   thoughtDash: [2, 6],      // the dotted line from the elf to the magpie it has chosen
   thoughtAlpha: 0.7,

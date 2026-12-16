@@ -10,7 +10,7 @@ $paper: #F6E8DC;
 $ink: #2F2823;
 
 html, body { margin: 0; height: 100%; background: var(--sky, $paper); overflow: hidden; }
-canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; cursor: var(--cursor); touch-action: none; }
 #overlay { position: fixed; inset: 0; pointer-events: none; }
 #status { position: fixed; left: 16px; bottom: 16px; font: 12px/1.4 ui-monospace, monospace; color: $ink; background: rgba(255,255,255,.6); padding: 6px 10px; border-radius: 4px; }
 #controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; }

@@ -56,7 +56,7 @@ export function stepDirector(seconds) {
     if (THREATS[first]) { THREATS[first].start(seconds, true); state.calmUntil = seconds + DIRECTOR.teachCalm; }
     return;
   }
-  if (pearlsToSpare() <= 0) { sendEmptyHandedAway(seconds); return; }   // mercy: no pearl to spare, the magpies leave them alone
+  if (DIRECTOR.mercy.leaveLast && pearlsToSpare() <= 0) { sendEmptyHandedAway(seconds); return; }   // mercy: no pearl to spare, the magpies leave them alone
   if (seconds < state.calmUntil || momentOn(seconds) || beatWaiting() || flight.flying || (gust.storm && isBlowing(seconds))) return;   // no magpie flies against a storm   // nor while the birds cross: all eyes on them   // nobody steals during time with the elves
   if (currentNight().bonding && !isQuiet(seconds)) return;   // a bonding night: one thing at a time
   // one breather each time the tree dips low (and again only once it has recovered)

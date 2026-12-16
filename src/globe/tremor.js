@@ -1,4 +1,5 @@
 import { uniform, sin, vec2, time } from "three/tsl";
+import { EXPERIENCE } from "../config/experience.js";
 import { GLOBE } from "../config/globe.js";
 import { GRID } from "../config/grid.js";
 import { initialTree } from "../sand/grid.js";
@@ -18,7 +19,7 @@ export const tremor = { startedAt: -Infinity, strength: 0, knocksDone: 0, knocks
 export const tremorShake = uniform(0);
 
 export function startTremor(seconds, strength) {
-  if (feelFury(seconds, strength)) strength = 1;   // shaken too hard: the whole tree has come down, and everyone falls
+  if (EXPERIENCE.treeBreaks && feelFury(seconds, strength)) strength = 1;   // shaken too hard: the whole tree has come down, and everyone falls
   const running = seconds - tremor.startedAt < GLOBE.duration;
   if (running && strength <= tremor.strength) return;
   Object.assign(tremor, { startedAt: seconds, strength, knocksDone: 0, knocks: Math.round(GLOBE.knocks * strength) });
@@ -44,7 +45,7 @@ function knockSomewhere() {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const column = Math.floor(Math.random() * GRID.width), row = Math.floor(Math.random() * (GRID.height - 2));
     if (initialTree.homeMask[row * GRID.width + column] !== 1) continue;
-    knockAt(column, row, GLOBE.knockRadius);
+    knockAt(column, row, GLOBE.knockRadius, { shakesPearls: EXPERIENCE.treeBreaks });   // the pearls hold on: a shake is a hidden delight, not a way to lose
     rememberHole(column, row);
     return;
   }

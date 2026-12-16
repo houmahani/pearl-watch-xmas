@@ -12,7 +12,7 @@ export const BIRD = {
   glideEvery: 1.6,         // seconds between glides, wings held still
   glideShare: 0.4,         // share of that time it glides
   size: 2.4,               // ink scale, like ELF.scale
-  heightBand: [0.2, 0.65], // where it crosses: 0 the tree's top tip, 1 the ground
+  heightBand: [0.05, 0.4], // where it crosses: 0 the tree's top tip, 1 the ground (negative: above it); high, so it never crowds the middle
   brushSeconds: 0.7,       // seconds it knocks grains loose once it touches the tree
   knockRadius: inCells(4), // cells knocked loose round it
   nightFrom: 0.72,         // share of the evening from which it is night: the birds knock less (the tree is the night's light)

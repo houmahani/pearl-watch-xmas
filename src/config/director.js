@@ -8,9 +8,9 @@ export const DIRECTOR = {
   breatherBelow: 0.66,      // the tree below this: no new threat for breatherSeconds
   breatherSeconds: 5,
   magpiesAtOnce: [3],   // never more magpies in the air than this, even at midnight
-  // mercy: the goal is that the visitor wins. With few pearls left to save (not stolen yet), at most closeTo above GAME.starNeeds, only single magpies and slower × slower;
-  // with no pearl to spare (exactly starNeeds left), no new magpie comes and those about not yet carrying one fly off
-  mercy: { closeTo: 1, slower: 2.5 },
+  // mercy: with few pearls left to save (not stolen yet), at most closeTo above GAME.starNeeds, only single magpies and slower × slower;
+  // leaveLast: with no pearl to spare, no new magpie comes and those about fly off (off: the visitor who never taps must be able to lose)
+  mercy: { closeTo: 0, slower: 1.4, leaveLast: false },
   magpiesPerStart: { magpiePair: 2, magpieFeint: 2, magpieSwarm: 2 },
   bondingSlowdown: 5,     // on a bonding night (the first ones) the threats come this many times less often
   kinds: {

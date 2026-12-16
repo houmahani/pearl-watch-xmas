@@ -12,7 +12,9 @@
   --hand: "Bradley Hand", "Noteworthy", "Segoe Print", "Patrick Hand", cursive;   // handwriting (a font of our own later)
   --script: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Brush Script MT", cursive;
   --card-ink: #2E3AA6;             // blue fountain-pen ink
+  --night-words: #F4ECF2;          // words written on the night sky
   --card-paper: #F8F5EE;
+  --cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='8' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-opacity='0.9'/><circle cx='14' cy='14' r='8' fill='none' stroke='%232E3AA6' stroke-width='1.6'/><circle cx='14' cy='14' r='2.4' fill='%23FFFFFF'/><circle cx='14' cy='14' r='1.4' fill='%232E3AA6'/></svg>") 14 14, crosshair;   // a small ink ring with a white halo: seen on the pale day and on the night sky
   --warm-glow: #FFE2A6;             // a warm elf on the midnight card
   --gauge: #B4A2FF;
   --gauge-warning: #E7A7C8;
