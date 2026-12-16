@@ -10,14 +10,16 @@ import { hand } from "../visitor/handIntent.js";
 const ATTEMPTS = 12;
 
 // The wind tears a few grains off the tree's windward edge: a random row, the first tree cell met coming from the wind's side.
-export function blowGrainsOff(direction) {
+// bite: how far into the tree the tear may reach (cells)
+export function blowGrainsOff(direction, radius = GUST.knockRadius, bite = 0) {
   if (hand.breaking) return;   // the hand uses the same knock this frame
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const row = Math.floor(lerp(treeGeometry().topTip.y, GRID.height - 2, Math.random()));
     const column = firstTreeCell(row, direction);
     if (column === null) continue;
-    knockAt(column, row, GUST.knockRadius);
-    rememberHole(column, row);
+    const into = column - direction * Math.floor(Math.random() * bite);
+    knockAt(into, row, radius);
+    rememberHole(into, row);
     return;
   }
 }

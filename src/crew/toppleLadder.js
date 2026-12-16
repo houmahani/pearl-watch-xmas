@@ -4,6 +4,7 @@ import { context } from "../draw/overlay.js";
 import { drawLadder } from "../elf/drawProps.js";
 import { groundScreenY } from "../world/screenMapping.js";
 import { crew } from "./crew.js";
+import { ladders } from "./ladders.js";
 import { holderOf } from "./holdLadder.js";
 import { elfScale } from "./updateElf.js";
 import { gust, isBlowing } from "../weather/gust.js";
@@ -16,12 +17,14 @@ const PEARL_CLIMBS = new Set(["pearlClimb", "pearlWait", "pearlHang"]);
 const fallingLadders = [];
 const state = { gustTried: -Infinity, told: false };
 
-const isUpALadder = (elf) => elf.climb >= LADDER_FALL.minClimb && (REPAIR_CLIMBS.has(elf.task) || (PEARL_CLIMBS.has(elf.task) && elf.onLadder));
+export const isUpALadder = (elf) => elf.climb >= LADDER_FALL.minClimb && (REPAIR_CLIMBS.has(elf.task) || (PEARL_CLIMBS.has(elf.task) && elf.onLadder));
 
 // Its ladder goes over: the elf drops to the snow and trips, a pearl it carried falls; a repair goes back to the ground and on.
 export function toppleLadder(elf, seconds, direction) {
   if (!isUpALadder(elf) || holderOf(elf)) return false;
-  fallingLadders.push({ x: elf.x, height: elf.climb + ELF.bodyHeight * 2, scale: elfScale(elf), direction, start: seconds });
+  dropLadder(elf.x, elf.climb + ELF.bodyHeight * 2, elfScale(elf), direction, seconds);
+  if (elf.ladder && ladders.includes(elf.ladder)) ladders.splice(ladders.indexOf(elf.ladder), 1);   // the standing one is the one going over
+  elf.ladder = null;
   if (elf.pearl && elf.pearl.carrier !== elf) { elf.pearl = null; Object.assign(elf, { task: "rest", awaitingPearl: false }); }   // up there waiting for it: the friend bringing it hangs it instead
   else if (elf.pearl) {
     Object.assign(elf.pearl, { state: "falling", carrier: null, x: elf.x, y: groundScreenY() - elf.climb * elfScale(elf), speedX: direction * 60, speedY: -80 });
@@ -35,6 +38,11 @@ export function toppleLadder(elf, seconds, direction) {
   return true;
 }
 
+// a ladder going over: it swings down to the snow (height in elf units)
+export function dropLadder(x, height, scale, direction, seconds) {
+  fallingLadders.push({ x, height, scale, direction, start: seconds });
+}
+
 // A diving magpie close to an elf up a ladder knocks it down.
 export function knockLaddersNear(x, y, seconds) {
   for (const elf of crew) if (Math.abs(elf.x - x) < LADDER_FALL.magpieReach) toppleLadder(elf, seconds, Math.sign(elf.x - x) || 1);
@@ -42,7 +50,7 @@ export function knockLaddersNear(x, y, seconds) {
 
 // Each gust tries every unheld ladder once.
 export function stepToppling(seconds) {
-  if (!isBlowing(seconds) || state.gustTried === gust.startedAt) return;
+  if (!isBlowing(seconds) || gust.storm || state.gustTried === gust.startedAt) return;   // a storm: weather/stormLadders.js
   state.gustTried = gust.startedAt;
   const chance = gust.storm ? LADDER_FALL.stormChance : LADDER_FALL.gustChance;
   for (const elf of [...crew]) if (Math.random() < chance) toppleLadder(elf, seconds, gust.direction);

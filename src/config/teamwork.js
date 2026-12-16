@@ -3,7 +3,7 @@ import { inGrains } from "./grid.js";
 // How the elves help each other (src/crew/board.js and its neighbours). Heights and gaps in elf units (they grow with the elf).
 export const TEAMWORK = {
   holdHeight: 70,           // a ladder taller than this is worth someone holding it
-  holdGap: 36,              // how far from the ladder's foot the holder stands (a personal space: it never overlaps the climber)
+  holdGap: 14,              // how far from the ladder's foot the holder stands: close enough to grip it
   holdBreakSeconds: 10,
   personalSpace: 40,        // elf units: two standing elves keep this far apart, so we see what each does
   ladderSpace: 34,          // elf units: an elf standing about keeps this far from the foot of a ladder in use

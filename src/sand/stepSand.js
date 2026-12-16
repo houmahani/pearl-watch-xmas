@@ -1,5 +1,6 @@
-import { Fn, If, instanceIndex, uint, int, hash, time, select } from "three/tsl";
+import { Fn, If, instanceIndex, uint, int, hash, time, select, uniform, abs } from "three/tsl";
 import { CELL, GRID } from "../config/grid.js";
+import { STORM } from "../config/weather.js";
 import { cells, slideChance } from "./grid.js";
 
 // Each GPU thread owns one block, so two threads never move the same grain.
@@ -13,6 +14,16 @@ export function readCell(cellX, cellY) {
 }
 export const isLoose = (value) => value.bitAnd(uint(3)).equal(uint(CELL.loose));
 export const isEmpty = (value) => value.equal(uint(CELL.empty));
+// the storm's wind on the loose grains (−1 … 1, 1 = to the right), set by weather/gust.js
+export const sandWind = uniform(0);
+
+// A loose grain is carried one cell downwind into an empty cell; at the grid's edge it is blown away for good.
+function blowAcross(from, to, toInside) {
+  If(isLoose(from), () => {
+    If(toInside.not(), () => { from.assign(uint(CELL.empty)); })
+      .ElseIf(isEmpty(to), () => { to.assign(from); from.assign(uint(CELL.empty)); });
+  });
+}
 
 // One grain at "top" tries to fall to "below", otherwise slides to "diagonal".
 export function fallOrSlide(top, below, diagonal, randomValue) {
@@ -45,6 +56,11 @@ export function makeSandStep(offset) {
     const cellD = bottomRight.value.toVar();
 
     const randomValue = hash(instanceIndex.add(time.mul(997).toUint()).add(uint(offset * 7919)));
+    const windRoll = hash(instanceIndex.mul(uint(31)).add(time.mul(613).toUint()).add(uint(offset * 104729 + 17)));
+    If(windRoll.lessThan(abs(sandWind).mul(STORM.sandDrift)), () => {
+      If(sandWind.greaterThan(0), () => { blowAcross(cellA, cellB, topRight.inside); blowAcross(cellC, cellD, bottomRight.inside); })
+        .Else(() => { blowAcross(cellB, cellA, topLeft.inside); blowAcross(cellD, cellC, bottomLeft.inside); });
+    });
     // alternate which top grain goes first, so piles don't lean to one side
     If(randomValue.lessThan(0.5), () => {
       fallOrSlide(cellA, cellC, cellD, randomValue.mul(2));

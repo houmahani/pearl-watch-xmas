@@ -2,6 +2,7 @@ import { TEAMWORK } from "../config/teamwork.js";
 import { inPixels } from "../world/view.js";
 import { groundScreenY } from "../world/screenMapping.js";
 import { drawLeaningLadder } from "./perch.js";
+import { context } from "../draw/overlay.js";
 import { crew } from "./crew.js";
 
 // The ladders standing against the tree: each one stays up a moment after use, for the next elf.
@@ -50,7 +51,14 @@ export function foldIdleLadders(seconds, crew) {
   }
 }
 const MIN_LADDER_HEIGHT = 30;   // elf units
-export function drawLadders() {
+// swayOf(elf): how far its ladder leans right now (radians), given by the storm (weather/stormLadders.js)
+export function drawLadders(swayOf = () => 0) {
   const ground = groundScreenY();
-  for (const ladder of ladders) drawLeaningLadder(ladder.x, ground, ladder.scale, ladder.facing, Math.max(MIN_LADDER_HEIGHT, (ground - ladder.topY) / ladder.scale));
+  for (const ladder of ladders) {
+    const sway = ladder.user ? swayOf(ladder.user) : 0;
+    context.save();
+    context.translate(ladder.x, ground); context.rotate(sway); context.translate(-ladder.x, -ground);   // leaning in the storm's wind round its foot
+    drawLeaningLadder(ladder.x, ground, ladder.scale, ladder.facing, Math.max(MIN_LADDER_HEIGHT, (ground - ladder.topY) / ladder.scale));
+    context.restore();
+  }
 }

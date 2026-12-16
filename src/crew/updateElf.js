@@ -39,6 +39,9 @@ import { workOf } from "./readWork.js";
 import { updateCatcher } from "./catchFalling.js";
 import { PASS_TASKS, answerPassRequest, updatePasser } from "../pearls/pearlTeam.js";
 import { keepWatch } from "./keepWatch.js";
+import { updateChaser } from "../pearlCatch/pearlCatch.js";
+import { stormKeepsLow, stormRush } from "../weather/stormLadders.js";
+import { LADDER_FALL } from "../config/ladderFall.js";
 
 const PROUD_FROM = 50;   // grains of its own in the tree before it boasts
 export const LADDER_TOP_GAP = 30;
@@ -66,6 +69,7 @@ export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows a
 export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
   if (PEARL_TASKS.has(elf.task)) { updatePearlElf(elf, deltaSeconds); return; }
+  if (elf.task === "chasePearl") { updateChaser(elf, deltaSeconds, clock.elapsedTime); return; }
   if (PASS_TASKS.has(elf.task)) { updatePasser(elf, walkTowards, deltaSeconds, clock.elapsedTime, elfScale(elf)); return; }
   if (elf.task === "starOffer") { updateStarOffer(elf, deltaSeconds, clock.elapsedTime); return; }
   // playing on the tree: if there is work, climb back down first
@@ -78,7 +82,7 @@ export function updateElf(elf, deltaSeconds) {
       return;
     }
   }
-  if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds, elfScale(elf)); return; }
+  if (elf.task === "toHold" || elf.task === "holding") { updateHolder(elf, walkTowards, deltaSeconds * (elf.task === "toHold" ? stormRush(clock.elapsedTime) : 1), elfScale(elf)); return; }
   if (CARRIER_TASKS.has(elf.task)) { updateCarrier(elf, walkTowards, deltaSeconds, clock.elapsedTime); return; }
   if (elf.task === "waitSand") { waitForSand(elf, deltaSeconds); return; }
   if (elf.task === "guard") { updateGuard(elf, walkTowards, deltaSeconds); return; }
@@ -178,8 +182,10 @@ export function updateElf(elf, deltaSeconds) {
       Object.assign(elf, { task: "climbUp", climb: 0, waitingFor: null });
     } else if (!elf.waitingFor.user && walkTowards(elf, elf.waitingFor.x, deltaSeconds)) startLadder(elf, holeScreen.y);
   } else if (elf.task === "climbUp") {
-    const ladderTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
+    const fullTop = Math.max(0, groundScreenY() - holeScreen.y - inPixels(LADDER_TOP_GAP)) / elfScale(elf);
+    const ladderTop = stormKeepsLow(elf, clock.elapsedTime) ? Math.min(fullTop, Math.max(elf.climb, LADDER_FALL.storm.lowRung)) : fullTop;   // in a storm, on the low rungs until someone holds it
     elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, elfScale(elf)) * deltaSeconds / elfScale(elf));
+    if (ladderTop < fullTop) return;
     if (elf.climb >= ladderTop && elf.awaitingSand) { elf.task = "waitSand"; elf.waited = 0; }
     else if (elf.climb >= ladderTop) { elf.task = "paint"; elf.timer = SETTINGS.paintTime * traitsOf(elf).paintBoost; }
   } else if (elf.task === "paint") {

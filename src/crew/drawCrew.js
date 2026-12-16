@@ -18,6 +18,9 @@ import { hideWalkerCard } from "../scene/walkerCard.js";
 import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { drawFootprints } from "../snow/footprints.js";
 import { drawBasket, drawCarriedPearl, drawTreePearls } from "../pearls/drawPearls.js";
+import { drawShards } from "../pearlCatch/drawShards.js";
+import { ladderSway } from "../weather/stormLadders.js";
+import { groundScreenY } from "../world/screenMapping.js";
 import { drawStar, drawStarInHand } from "../star/drawStar.js";
 import { drawSnowball } from "../play/drawSnowball.js";
 import { drawMagpies } from "../threats/magpie/drawMagpie.js";
@@ -35,6 +38,7 @@ export function drawCrew(seconds, deltaSeconds) {
   drawGeese(seconds);   // high in the sky, behind the crew
   drawFootprints(seconds);   // under everything the crew draws
   drawTreePearls(seconds);
+  drawShards(seconds);
   drawStar(seconds);
   drawBasket(seconds);
   const everyoneHome = crew.every((elf) => elf.helper || (REST_TASKS.has(elf.task) && !(elf.task === "rest" && elf.hole)));
@@ -44,11 +48,15 @@ export function drawCrew(seconds, deltaSeconds) {
   hideWalkerCard();
   if (ADDRESS_OPTIONS.orbit) drawOrbitRunner(seconds);
   foldIdleLadders(seconds, crew);
-  drawLadders();
+  drawLadders((elf) => ladderSway(elf, seconds));
   for (const elf of [...crew].sort((one, other) => Number(Boolean(one.onTower)) - Number(Boolean(other.onTower)))) {   // one on a friend's shoulders is drawn in front of it
     elf.surprise = gaspAmount(elf, seconds);
+    const sway = ladderSway(elf, seconds), ground = groundScreenY();
+    context.save();
+    if (sway) { context.translate(elf.x, ground); context.rotate(sway); context.translate(-elf.x, -ground); }   // up a ladder in the storm: it leans with it
     drawOneElf(elf, seconds);
     drawCarriedPearl(elf, seconds);
+    context.restore();
   }
   drawTossedGrain(seconds);
   drawTossedSand(seconds);

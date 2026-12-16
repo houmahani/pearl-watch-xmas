@@ -8,7 +8,8 @@ import { drawFirstMagpieHint } from "./firstMagpieHint.js";
 
 const FLAP_RATE = 7;          // wingbeats per second (faster as it dives or flees)
 const EYE_GLINT = "#FFD88E";  // the glint in its eye while it eyes its pearl
-const bursts = [];            // feathers flying where a magpie was shooed
+const bursts = [];
+const TUMBLE_TURNS = 7;     // radians a second a magpie caught in the storm turns over            // feathers flying where a magpie was shooed
 
 // The magpies: fine-line, a long tail, a white belly; a glint in the eye while it picks its pearl.
 export function drawMagpies(seconds) {
@@ -20,6 +21,11 @@ export function drawMagpies(seconds) {
     context.save();
     lightMagpieAtNight(magpie);
     if (magpie.variant.faint && (magpie.stage === "arrive" || magpie.stage === "eye")) context.globalAlpha = magpie.variant.faint;   // half hidden in the dark, only the glint of its eye
+    if (magpie.blownAt !== undefined) {   // tumbling in the wind
+      context.translate(magpie.x, magpie.y);
+      context.rotate((seconds - magpie.blownAt) * TUMBLE_TURNS * magpie.blownDirection);
+      context.translate(-magpie.x, -magpie.y);
+    }
     drawOneMagpie(magpie.x, magpie.y, towards, lift, magpie.stage === "eye", magpie.king ? MAGPIE.king.size : magpie.variant.size ?? 1);
     context.restore();
     if (magpie.carryingStar) drawStolenStar(magpie.x + towards * 18 * MAGPIE.king.size, magpie.y + 4, seconds);

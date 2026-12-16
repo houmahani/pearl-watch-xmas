@@ -20,6 +20,9 @@ import { coreElves } from "../../warmth/warmth.js";
 import { marvel } from "../../wonder/marvel.js";
 import { sendCatcher } from "../../crew/catchFalling.js";
 import { EXPERIENCE } from "../../config/experience.js";
+import { dropPearl } from "../../pearlCatch/pearlCatch.js";
+import { STORM } from "../../config/weather.js";
+import { blownOffset } from "../../weather/blownAway.js";
 
 const LOSS_WORDS = ["Our pearl!", "Not that one!", "Less light tonight…"];
 let lastLoss = 0;
@@ -35,6 +38,7 @@ export const magpies = [];
 
 const stageSeconds = (magpie, stage) => {
   if (magpie.king && kingStageSeconds(stage)) return kingStageSeconds(stage);   // its own charge (kingCharge.js)
+  if (stage === "flee" && magpie.blownAt !== undefined) return STORM.blowAway.magpieSeconds;   // carried off by the storm
   if (stage === "flee" && magpie.shooedAt !== null) return MAGPIE.shooedFleeSeconds;   // chased: gone at once, the first one too
   const quick = stage === "flee" ? 1 : 1 + (MAGPIE.paceAtMidnight - 1) * pressureNow();   // faster as midnight comes
   return MAGPIE[`${stage}Seconds`] * quick * (magpie.teach ? MAGPIE.teachSlower : 1) * (magpie.variant.pace ?? 1);
@@ -91,15 +95,22 @@ function moveMagpie(magpie, share, seconds) {
   if (magpie.stage === "arrive") moveBetween(magpie, magpie.from, lookout(magpie), ease(share));
   if (magpie.stage === "eye") { const spot = lookout(magpie); magpie.x = spot.x + Math.sin(seconds * 3) * 6; magpie.y = spot.y + Math.sin(seconds * 5) * 4; }
   if (magpie.stage === "dive") moveBetween(magpie, lookout(magpie), targetScreen(magpie), share * share);
-  if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, magpie.shooedAt === null ? share * share : ease(share));   // chased: off like a shot
+  if (magpie.stage === "flee" && magpie.blownAt !== undefined) {
+    const carried = blownOffset(magpie.blownAt, magpie.blownDirection, seconds);
+    Object.assign(magpie, { x: magpie.from.x + carried.x, y: magpie.from.y + carried.y });
+  } else if (magpie.stage === "flee") moveBetween(magpie, magpie.from, { x: magpie.side < 0 ? innerWidth + SCREEN_MARGIN : -SCREEN_MARGIN, y: -SCREEN_MARGIN }, magpie.shooedAt === null ? share * share : ease(share));   // chased: off like a shot
 }
 
 // the crash scares every other magpie off: they flee, with whatever they carry
 // king: midnight sends even the king away (in the rebuild it is the one that crashed)
-// A storm: every magpie about is blown away downwind (direction: 1 to the right), pearl and all; none flies against it.
+// A storm: every magpie about is blown away downwind (direction: 1 to the right), tumbling; the wind tears its pearl from its beak and the elves race for it.
 export function blowMagpiesAway(seconds, direction) {
-  for (const magpie of magpies) magpie.side = -direction;   // it flees to the side it did not come from: downwind
-  scatterMagpies(seconds);
+  for (const magpie of magpies) {
+    if (magpie.king && MAGPIE.king.unstoppable) continue;
+    if (magpie.carrying) { dropPearl(magpie.carrying, seconds); magpie.carrying = null; }
+    if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
+    Object.assign(magpie, { side: -direction, shooedAt: seconds, tapsLeft: 0, stage: "flee", stageStart: seconds, from: { x: magpie.x, y: magpie.y }, blownAt: seconds, blownDirection: direction });
+  }
 }
 
 // emptyHandedOnly: only those not carrying a pearl leave (the director's mercy)
@@ -201,7 +212,7 @@ export function shooMagpie(magpie, seconds) {
   if (magpie.carryingStar) { star.state = "up"; magpie.carryingStar = false; }
   magpie.brushedAt = -Infinity;
   if (brushTheTree(magpie, seconds, MAGPIE.scrambleRadius)) sendCatcher(screenToCell(magpie.x, magpie.y).x, seconds);   // it scrambles off the branches, grains rain
-  if (magpie.carrying) Object.assign(magpie.carrying, { state: "falling", carrier: null, speedX: 0, speedY: 0 });
+  if (magpie.carrying) dropPearl(magpie.carrying, seconds);   // it falls, and the elves decide who races for it
   if (magpie.target.pearl) magpie.target.pearl.eyedBy = null;
   magpie.carrying = null;
   magpie.shooedAt = seconds;

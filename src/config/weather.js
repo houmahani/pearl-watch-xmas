@@ -23,7 +23,15 @@ export const STORM = {
   from: 0.5,               // share of the evening before storms can come
   chance: 0.4,             // chance a gust after that is a storm
   duration: 13,            // seconds
-  knocks: 22,
+  knocks: 110,
+  knockRadius: inCells(6),   // each tear bigger than a gust's: the storm carries grains of the tree away
+  biteCells: inCells(10),    // how far into the tree a tear can reach from the windward edge (cells): it eats into the branches, not only the outer specks
+  // the tree bends with it (scene/stormSway.js): leanCells at the top, out at the tips, flutterCells of quick shivering on top, flutterSpeed (radians per second)
+  leanCells: 20, flutterCells: 4, flutterSpeed: 9,
+  // what flies is blown off downwind: push (px/s²) it is carried at, tumble (px) up and down, magpieSeconds before a magpie is gone
+  // the loose grains on the wind (sand/stepSand.js): the chance, at full strength, that a loose grain moves one cell downwind in a step; past the grid's edge it is gone
+  sandDrift: 0.7,
+  blowAway: { push: 1400, tumble: 26, spin: 9, magpieSeconds: 1.6 },
   flakes: 520,
   snowfall: 0.8,           // how much falling snow it adds at its height (0–1)
   windCells: 0.5,          // world units the falling snow is blown sideways at its height

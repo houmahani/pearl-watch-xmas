@@ -5,7 +5,17 @@ import { ADDRESS_OPTIONS } from "../helpers/addressOptions.js";
 import { playSound } from "../sound/sounds.js";
 import { lerp } from "../helpers/math.js";
 import { blowGrainsOff } from "./blowGrainsOff.js";
+import { sandWind } from "../sand/stepSand.js";
 import { blowMagpiesAway } from "../threats/magpie/magpies.js";
+import { blowBirdsAway } from "../bird/bird.js";
+import { blowGeeseAway } from "../wonders/geese.js";
+
+// the magpies, the little birds and the geese are all carried off downwind
+function blowEverythingAway(seconds, direction) {
+  blowMagpiesAway(seconds, direction);
+  blowBirdsAway(seconds, direction);
+  blowGeeseAway(seconds, direction);
+}
 
 const testing = () => ADDRESS_OPTIONS.gust || ADDRESS_OPTIONS.storm;
 const firstAfter = () => (testing() ? 1 : GUST.firstAfter);
@@ -23,7 +33,7 @@ export function startGust(seconds, storm = isStormNext()) {
   Object.assign(gust, { startedAt: seconds, direction: Math.random() < 0.5 ? 1 : -1, knocksDone: 0, storm, duration: kind.duration, knocks: kind.knocks, flakes: kind.flakes });
   gust.nextAt = seconds + gust.duration + nextWait();
   playSound("wind", gust.duration);
-  if (storm) blowMagpiesAway(seconds, gust.direction);   // no magpie flies against a storm
+  if (storm) blowEverythingAway(seconds, gust.direction);   // nothing flies against a storm
 }
 export const isBlowing = (seconds) => seconds - gust.startedAt < gust.duration;
 
@@ -31,10 +41,11 @@ export function stepGust(seconds, directed = false) {
   gust.nextAt ??= seconds + firstAfter();
   if (!directed && seconds >= gust.nextAt) startGust(seconds);
   stormWind.value = gust.storm ? gustStrength(seconds) * gust.direction : 0;
+  sandWind.value = stormWind.value;   // the loose grains go with it, on the GPU (sand/stepSand.js)
   const blowing = seconds - gust.startedAt;
   if (blowing > gust.duration) return;
   const due = Math.floor((blowing / gust.duration) * gust.knocks);
-  for (; gust.knocksDone < due; gust.knocksDone++) blowGrainsOff(gust.direction);
+  for (; gust.knocksDone < due; gust.knocksDone++) blowGrainsOff(gust.direction, gust.storm ? STORM.knockRadius : GUST.knockRadius, gust.storm ? STORM.biteCells : 0);
 }
 // 0 → 1 → 0 over the gust
 export function gustStrength(seconds) {
