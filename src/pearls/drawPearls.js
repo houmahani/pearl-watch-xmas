@@ -102,7 +102,7 @@ export function drawBasket(seconds) {
 
 // The pearl an elf is carrying, in its hand.
 export function drawCarriedPearl(elf, seconds) {
-  if (!elf.pearl || elf.pearl.state !== "carried") return;
+  if (!elf.pearl || elf.pearl.state !== "carried" || elf.pearl.carrier !== elf) return;   // in the hands of whoever carries it (a climber waiting for it has none)
   const scale = elfScale(elf);
   const handHeight = (ELF.legLength + ELF.bodyHeight * 0.7) * scale;
   const footY = elf.onLadder && elf.climb > 0 ? groundScreenY() - elf.climb * scale : elf.y;

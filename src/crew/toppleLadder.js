@@ -12,7 +12,7 @@ import { showTip } from "../game/tip.js";
 import { playSound } from "../sound/sounds.js";
 
 const REPAIR_CLIMBS = new Set(["climbUp", "paint", "waitSand"]);
-const PEARL_CLIMBS = new Set(["pearlClimb", "pearlHang"]);
+const PEARL_CLIMBS = new Set(["pearlClimb", "pearlWait", "pearlHang"]);
 const fallingLadders = [];
 const state = { gustTried: -Infinity, told: false };
 
@@ -22,7 +22,8 @@ const isUpALadder = (elf) => elf.climb >= LADDER_FALL.minClimb && (REPAIR_CLIMBS
 export function toppleLadder(elf, seconds, direction) {
   if (!isUpALadder(elf) || holderOf(elf)) return false;
   fallingLadders.push({ x: elf.x, height: elf.climb + ELF.bodyHeight * 2, scale: elfScale(elf), direction, start: seconds });
-  if (elf.pearl) {
+  if (elf.pearl && elf.pearl.carrier !== elf) { elf.pearl = null; Object.assign(elf, { task: "rest", awaitingPearl: false }); }   // up there waiting for it: the friend bringing it hangs it instead
+  else if (elf.pearl) {
     Object.assign(elf.pearl, { state: "falling", carrier: null, x: elf.x, y: groundScreenY() - elf.climb * elfScale(elf), speedX: direction * 60, speedY: -80 });
     elf.pearl = null;
     Object.assign(elf, { task: "rest", carrying: 0 });

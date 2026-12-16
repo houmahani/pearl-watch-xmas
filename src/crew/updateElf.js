@@ -37,6 +37,7 @@ import { staresAtTheHand } from "../visitor/crewWariness.js";
 import { speak } from "../speech/voice.js";
 import { workOf } from "./readWork.js";
 import { updateCatcher } from "./catchFalling.js";
+import { PASS_TASKS, answerPassRequest, updatePasser } from "../pearls/pearlTeam.js";
 
 const PROUD_FROM = 50;   // grains of its own in the tree before it boasts
 export const LADDER_TOP_GAP = 30;
@@ -64,6 +65,7 @@ export const elfScale = (elf) => ELF.scale * elf.size * view.scale;   // grows a
 export function updateElf(elf, deltaSeconds) {
   if (elf.task.startsWith("finale")) { updateFinaleElf(elf, deltaSeconds, clock.elapsedTime); return; }
   if (PEARL_TASKS.has(elf.task)) { updatePearlElf(elf, deltaSeconds); return; }
+  if (PASS_TASKS.has(elf.task)) { updatePasser(elf, walkTowards, deltaSeconds, clock.elapsedTime, elfScale(elf)); return; }
   if (elf.task === "starOffer") { updateStarOffer(elf, deltaSeconds, clock.elapsedTime); return; }
   // playing on the tree: if there is work, climb back down first
   if (elf.task === "toPerch" || elf.task === "climbPerch" || elf.task === "perched") {
@@ -89,7 +91,7 @@ export function updateElf(elf, deltaSeconds) {
   if (elf.task === "rest") {
     if (stepColdElf(elf, walkTowards, deltaSeconds)) return;   // ill at home, or going home for good
     if (game.phase === "won" || game.phase === "card") { walkTowards(elf, elf.home, deltaSeconds); return; }   // the night is over: no more work
-    if (answerHoldRequest(elf) || answerSandRequest(elf)) return;
+    if (answerHoldRequest(elf) || answerSandRequest(elf) || answerPassRequest(elf)) return;
     if (sensingIsLive()) {
       if (hasWork()) {
         if (!bowlsReadSince(elf.placedAt)) return;   // wait to know what is left in its bowl

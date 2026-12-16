@@ -7,7 +7,7 @@ import { learnFromHelp, learnFromSilence } from "./learning/lessons.js";
 import { speak } from "../speech/voice.js";
 import { nearestFriend } from "./nearestFriend.js";
 
-const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown", "waitSand", "waitLadder"]);
+const LADDER_TASKS = new Set(["toTree", "climbUp", "paint", "climbDown", "waitSand", "waitLadder", "pearlWalk", "pearlClimb", "pearlWait", "pearlHang"]);
 const ladderHeightOf = (elf, scale) => (groundScreenY() - cellToScreen(elf.hole.x, elf.hole.y).y) / scale;
 
 // On its way to a high gap, the elf asks for someone to hold its ladder.

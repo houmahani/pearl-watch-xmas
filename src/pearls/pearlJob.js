@@ -8,20 +8,23 @@ import { LADDER_TOP_GAP, elfScale, walkTowards } from "../crew/updateElf.js";
 import { basketScreenX, pearls } from "./pearls.js";
 import { sendPearlToTree } from "./pearlFlight.js";
 import { clock } from "../main.js";
+import { climbPace } from "../crew/holdLadder.js";
+import { askForPearlTeam, fetchIfNobodyPasses, highJobTaken, isHighSpot, isReserved, waitForPearl } from "./pearlTeam.js";
 
-export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlHang", "pearlToss"]);
+export const PEARL_TASKS = new Set(["pearlFetch", "pearlWalk", "pearlClimb", "pearlWait", "pearlHang", "pearlToss"]);
 
 // With nothing to repair, a free elf takes a pearl (from the snow first, else from the basket) to hang it on the tree.
+// A high one is a team job, and only one at a time, so the elves don't all crowd under the tip (pearlTeam.js).
 export function startPearlJob(elf, seconds) {
   if (elf.helper || seconds < elf.frozenUntil) return false;
   if (crew.filter((other) => PEARL_TASKS.has(other.task)).length >= PEARLS.workers) return false;
-  const free = pearls.filter((pearl) => !pearl.carrier && (pearl.state === "fallen" || pearl.state === "basket"));
+  const scale = elfScale(elf), highTaken = highJobTaken();
+  const free = pearls.filter((pearl) => !isReserved(pearl) && (pearl.state === "fallen" || pearl.state === "basket") && !(highTaken && isHighSpot(pearl, scale)));
   const pearl = free.find((candidate) => candidate.state === "fallen") ?? free.sort((first, second) => second.spot.y - first.spot.y)[0];   // from the bottom up, so the star crowns it
   if (!pearl) return false;
   pearl.carrier = elf;
-  elf.pearl = pearl;
-  elf.hole = { x: pearl.spot.x, y: pearl.spot.y };
-  elf.task = "pearlFetch";
+  Object.assign(elf, { pearl, hole: { x: pearl.spot.x, y: pearl.spot.y }, pearlHigh: false, awaitingPearl: false, task: "pearlFetch" });
+  if (isHighSpot(pearl, scale)) askForPearlTeam(elf);   // straight to the tree, empty-handed: a friend brings the pearl
   return true;
 }
 
@@ -35,6 +38,7 @@ export function updatePearlElf(elf, deltaSeconds) {
     elf.task = "pearlWalk";
   } else if (elf.task === "pearlWalk") {
     if (!walkTowards(elf, spotScreen.x - ELF.facing * 3 * scale, deltaSeconds)) return;
+    if (fetchIfNobodyPasses(elf)) return;
     const reach = (ELF.legLength + ELF.bodyHeight + ELF.armLength) * scale;
     elf.onLadder = groundScreenY() - spotScreen.y > reach;
     elf.climb = 0;
@@ -46,8 +50,10 @@ export function updatePearlElf(elf, deltaSeconds) {
     elf.task = elf.onLadder ? "pearlClimb" : "pearlHang";
   } else if (elf.task === "pearlClimb") {
     const ladderTop = Math.max(0, groundScreenY() - spotScreen.y - inPixels(LADDER_TOP_GAP)) / scale;
-    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * deltaSeconds / scale);
-    if (elf.climb >= ladderTop) elf.task = "pearlHang";
+    elf.climb = Math.min(ladderTop, elf.climb + inPixels(SETTINGS.climbSpeed) * elf.speed * climbPace(elf, scale) * deltaSeconds / scale);
+    if (elf.climb >= ladderTop) elf.task = elf.awaitingPearl ? "pearlWait" : "pearlHang";
+  } else if (elf.task === "pearlWait") {
+    waitForPearl(elf, deltaSeconds);
   } else if (elf.task === "pearlToss") {
     const since = clock.elapsedTime - elf.tossStart;
     if (pearl.state === "carried" && since >= PEARLS.toss.release) {

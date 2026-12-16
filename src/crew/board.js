@@ -13,4 +13,11 @@ export function closeRequestsFrom(elf) {
     requests.splice(index, 1);
   }
 }
+// one kind of request from this elf, done with (its others stay open)
+export function closeRequest(kind, from) {
+  const index = requests.findIndex((request) => request.kind === kind && request.from === from);
+  if (index < 0) return;
+  if (requests[index].takenBy) requests[index].takenBy.request = null;
+  requests.splice(index, 1);
+}
 export const openRequests = (kind) => requests.filter((request) => request.kind === kind && !request.takenBy);

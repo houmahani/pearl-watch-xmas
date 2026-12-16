@@ -185,7 +185,10 @@ export function drawOneElf(elf, seconds) {
     drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, ladderStandsAlone: Boolean(elf.ladder), prop: "ladder", ...react });   // still, on its rung
   } else if (elf.task === "pearlClimb" || (elf.task === "pearlHang" && elf.onLadder)) {
     drawElf(elf.x, ground, elf.task === "pearlHang" ? "paint" : "climb", elfSeconds, { climbHeight: elf.climb, ladderHeight, prop: elf.task === "pearlHang" ? null : "ladder", ...react });
+  } else if (elf.task === "pearlWait") {
+    drawElf(elf.x, ground, "climb", elf.phase, { climbHeight: elf.climb, ladderHeight, prop: "ladder", ...react });   // still at the top, waiting for the pearl
   } else if (elf.task === "pearlHang") drawElf(elf.x, elf.y, "paint", elfSeconds, { prop: null, ...react });
+  else if (elf.task === "pearlPassToss") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: PEARLS.toss.release, prop: null, ...react });
   else if (elf.task === "pearlToss") drawElf(elf.x, elf.y, "tossUp", seconds - elf.tossStart, { release: PEARLS.toss.release, prop: null, ...react });
   else if (elf.task === "starOffer") drawElf(elf.x, elf.y, star.offeredAt === null ? "walk" : "catch", elfSeconds, { reach: 1, ...react, emotion: null, facingUs: star.offeredAt !== null });   // holds the star up to the visitor
   else if (elf.task === "climbUp" || elf.task === "climbDown" || elf.task === "paint") {
