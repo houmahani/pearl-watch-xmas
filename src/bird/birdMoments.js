@@ -1,3 +1,4 @@
+import { briefingOn } from "../game/briefTheCrew.js";
 import { BIRD } from "../config/bird.js";
 import { crew } from "../crew/crew.js";
 import { totalMissing } from "../crew/senseSand.js";
@@ -13,7 +14,7 @@ const stageIsClear = (seconds) => !magpies.some((magpie) => magpie.stage !== "fl
 
 // Tonight's flocks (BIRD.moments): each waits inside its window for the best moment, a clear stage, or goes at the window's end whatever happens.
 export function stepBirdMoments(seconds) {
-  if (flight.flying || pressureNow() >= 1) return;
+  if (flight.flying || pressureNow() >= 1 || briefingOn(seconds)) return;   // never over the elves' briefing
   const share = pressureNow();
   BIRD.moments.windows.forEach((window, index) => {
     if (sent.has(index) || share < window.from) return;

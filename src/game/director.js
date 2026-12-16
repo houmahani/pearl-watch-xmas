@@ -1,3 +1,4 @@
+import { briefingOn } from "./briefTheCrew.js";
 import { DIRECTOR } from "../config/director.js";
 import { THREATS } from "../threats/threats.js";
 import { currentNight, run, nightLength } from "./chapter.js";
@@ -48,7 +49,7 @@ function sendEmptyHandedAway(seconds) {
 export function stepDirector(seconds) {
   if (isRebuilding()) return;   // the tree is a cloud flying home: nobody steals
   if (state.taughtNight !== run.nightIndex) {
-    if (game.nightHeld < DIRECTOR.teachAt) return;
+    if (game.nightHeld < DIRECTOR.teachAt || briefingOn(seconds)) return;   // the first magpie waits for the elves' briefing
     state.taughtNight = run.nightIndex;
     const night = currentNight();
     showTip(night.tip);
