@@ -6,8 +6,6 @@ export const INTRO = {
     pearl: { x: 162, y: 58, radius: 7, colour: "#D3A4F6", branchTop: 6 },
     ringPixels: 34,
     wordPixels: 19, wordY: 114,
-    stolenWordSeconds: 2.8,   // "too slow… it took it!" stays this long, through its return
-    shooWordSeconds: 1.8,     // "Like that!" stays this long after a tap
     eyeSeconds: 2.2,       // it eyes the pearl this long, then dives for it if not shooed
     diveSeconds: 0.45,
     stealSeconds: 0.6,     // flying off with the pearl

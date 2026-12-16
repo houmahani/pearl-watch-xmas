@@ -11,7 +11,7 @@ const now = () => performance.now() / 1000;
 // Either way it comes back to be tapped again.
 export function buildMagpieLesson() {
   const canvas = createElfCanvas(LESSON.width, LESSON.height, "magpie-lesson");
-  const lesson = { stage: "hover", since: now(), shoos: 0, stolen: false, branchEmpty: false, feathers: [], at: { ...LESSON.magpie }, said: null, saidUntil: 0 };
+  const lesson = { stage: "hover", since: now(), stolen: false, branchEmpty: false, feathers: [], at: { ...LESSON.magpie }, said: null };
   canvas.addEventListener("pointerdown", (event) => {
     const bounds = canvas.getBoundingClientRect();
     const scale = bounds.width / LESSON.width;   // the card may be zoomed on a phone
@@ -32,7 +32,7 @@ export function buildMagpieLesson() {
 function shoo(lesson) {
   burstFeathers(lesson.at.x, lesson.at.y, now(), lesson.feathers);
   playSound("flutter");
-  Object.assign(lesson, { stage: "flee", since: now(), from: { ...lesson.at }, shoos: lesson.shoos + 1, said: "shooed", saidUntil: now() + LESSON.shooWordSeconds });
+  Object.assign(lesson, { stage: "flee", since: now(), from: { ...lesson.at }, said: "shooed" });
 }
 
 const easeOut = (share) => 1 - (1 - share) ** 2;
@@ -46,7 +46,7 @@ function stepLesson(lesson) {
     if (elapsed > LESSON.eyeSeconds) Object.assign(lesson, { stage: "dive", since: now(), from: { ...lesson.at } });
   } else if (lesson.stage === "dive") {
     lesson.at = between(lesson.from, LESSON.pearl, Math.min(1, elapsed / LESSON.diveSeconds) ** 2);
-    if (elapsed > LESSON.diveSeconds) { playSound("stolen"); Object.assign(lesson, { stage: "steal", since: now(), from: { ...lesson.at }, stolen: true, branchEmpty: true, said: "stolen", saidUntil: now() + LESSON.stolenWordSeconds }); }
+    if (elapsed > LESSON.diveSeconds) { playSound("stolen"); Object.assign(lesson, { stage: "steal", since: now(), from: { ...lesson.at }, stolen: true, branchEmpty: true, said: "stolen" }); }
   } else if (lesson.stage === "steal") {
     lesson.at = between(lesson.from, LESSON.away, easeOut(Math.min(1, elapsed / LESSON.stealSeconds)));
     if (elapsed > LESSON.stealSeconds + LESSON.stolenAwaySeconds) Object.assign(lesson, { stage: "return", since: now(), stolen: false });   // the branch stays bare until it is back
@@ -55,6 +55,6 @@ function stepLesson(lesson) {
     if (elapsed > LESSON.fleeSeconds + LESSON.awaySeconds) Object.assign(lesson, { stage: "return", since: now() });
   } else if (lesson.stage === "return") {
     lesson.at = between(LESSON.away, home, easeOut(Math.min(1, elapsed / LESSON.returnSeconds)));
-    if (elapsed > LESSON.returnSeconds) Object.assign(lesson, { stage: "hover", since: now(), branchEmpty: false });   // a new pearl on the branch
+    if (elapsed > LESSON.returnSeconds) Object.assign(lesson, { stage: "hover", since: now(), branchEmpty: false, said: null });   // a new pearl on the branch, and "tap it to shoo!" again
   }
 }
