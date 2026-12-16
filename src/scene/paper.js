@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { uniform, vec2, hash, uv, color, float, mix, smoothstep, positionWorld, exp } from "three/tsl";
 import { PAPER } from "../config/look.js";
 import { skyWithStars } from "../evening/nightSky.js";
+import { addSkyWashes } from "./skyWashes.js";
 import { NIGHT_LIGHT } from "../config/evening.js";
 import { eveningLight } from "../evening/eveningLight.js";
 import { GRID, WORLD } from "../config/grid.js";
@@ -31,7 +32,7 @@ const fromTree = positionWorld.xy.div(PAPER_DEPTH_SCALE).sub(TREE_CENTRE).div(ve
 const halo = exp(fromTree.dot(fromTree).negate()).mul(PAPER.haloStrength);
 const dusk = smoothstep(float(PAPER.duskFrom), float(PAPER.duskTo), fromTree.length()).mul(PAPER.duskStrength);
 const lowRight = smoothstep(float(0.2), float(1.4), fromTree.x).mul(smoothstep(float(-0.2), float(0.9), fromTree.y.negate())).mul(PAPER.mistStrength);
-const air = mix(mix(mix(skyWithStars, color(PAPER.dusk), dusk), color(PAPER.mist), lowRight), color(PAPER.halo), halo);
+const air = mix(mix(mix(addSkyWashes(skyWithStars), color(PAPER.dusk), dusk), color(PAPER.mist), lowRight), color(PAPER.halo), halo);
 // at night the tree spreads a violet light on the sky behind it
 const nightFromTree = positionWorld.xy.div(PAPER_DEPTH_SCALE).sub(TREE_CENTRE).div(vec2(NIGHT_LIGHT.haloWidth, NIGHT_LIGHT.haloHeight));
 const nightHalo = exp(nightFromTree.dot(nightFromTree).negate()).mul(NIGHT_LIGHT.haloStrength).mul(eveningLight.glow);

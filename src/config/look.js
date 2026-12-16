@@ -28,6 +28,13 @@ export const DUST = {
   foreground: { count: 7, z: [1.4, 2.1], y: [-1.02, -0.94], x: 1.0, size: [0.04, 0.08], opacity: [0.15, 0.3], drift: 0.015, speed: 0.1 },
   ground: { count: 70, z: [-0.35, 0.35], x: 0.9, baseWidth: 0.55, nearBaseShare: 0.85, size: [0.003, 0.006], opacity: [0.4, 0.85] },
   falling: { count: 2, size: [0.8, 1.3], opacity: [0.6, 1], seconds: [16, 28], sway: 0.04 },
+  // sky: motes floating all over the scene (dust/kinds/skyDust.js): x / height: share of the world's width and height they spread over; lowBias: above 1, more of them low down;
+  // z: depth (world units); size (world units); drift (world units) and speed: how far and how fast each one wanders; softness: how blurred
+  sky: { count: 320, x: 1.25, height: 1.1, lowBias: 1.3, z: [-1.2, 1.2], size: [0.005, 0.014], opacity: [0.3, 0.75], drift: [0.03, 0.1], speed: [0.06, 0.18], softness: 0.3,
+    colours: ["#B97FA5", "#C9A3C8", "#9C88D6", "#E8A98A", "#8AA6CF", "#D693A8"] },
+  // bokeh: a few big soft out-of-focus motes far behind and close in front, for depth (same keys as sky)
+  bokeh: { count: 28, x: 1.4, height: 1.1, lowBias: 1, z: [-2.4, 1.9], size: [0.05, 0.14], opacity: [0.07, 0.18], drift: [0.05, 0.14], speed: [0.03, 0.08], softness: 0.5,
+    colours: ["#E9B8C9", "#C8B6EE", "#F6CDAF", "#B9D3E6"] },
   foregroundColours: ["#CA96B0", "#8B5E83", "#E6D1CF", "#F3AC9A", "#996B91"],
 };
 
@@ -43,7 +50,7 @@ export const ALIVE = { breathSeconds: 6, breathAmount: 0.18, twinkleShare: 0.012
 // turn…: the tree sways on its trunk (radians, seconds per sway), gazeTurn: how far the cursor turns it at the window's edge (radians), gazeFollow: how fast it follows (per second); exhale…: share of edge grains breathed out per cycle, their flight (cells, turns);
 // current…: the lace current along the tiers (cells, seconds per wave, waves along a branch, cells per tier of phase)
 // shimmer: how much each dot's ink breathes (0–1), shimmerSeconds: one breath; stir…: the hand over the tree parts the dots (cells) and lifts them towards the eye, over a radius; full at this pointer speed (px/s); how fast it follows, rises and settles back (per second) focus…: where the soft focus is, blur and fade at full
-export const MAGIC = { floatCells: 0.2, floatSpeed: 0.22, breezeCells: 0.9, breezeSeconds: 13, breezeClimb: 1.6, breezeTips: 1.2, breezeLift: 0.35, coneDepth: 0.8, swingAngle: 0.07, swingSeconds: 30, backFade: 0.15, backBlur: 0.3, depthSizing: 0.5,
+export const MAGIC = { floatCells: 0.45, floatSpeed: 0.35, breezeCells: 0.9, breezeSeconds: 13, breezeClimb: 1.6, breezeTips: 1.2, breezeLift: 0.35, coneDepth: 0.8, swingAngle: 0.07, swingSeconds: 30, backFade: 0.15, backBlur: 0.3, depthSizing: 0.5,
   shimmer: 0.2, shimmerSeconds: 9,
   lightShare: 0.004, lightCycleSeconds: 23, lightShareOfCycle: 0.22, lightRiseCells: 4, lightColour: "#FBFDFF", lightGrow: 0.6,
   turnAngle: 0.22, turnSeconds: 26, gazeTurn: 0.3, gazeFollow: 1.5,
@@ -56,5 +63,28 @@ export const COOL_EDGE = { strength: 1, dots: "#6E7DA3", mist: "#F4F7FB", mistLi
 // swirlCells: how far a dot turns round the hand at most (cells); lightRadiusCells: how far its light reaches; light: how much the dots light up at night (0–1; by day they are only carried along; parting, rings and light are for the night);
 // nightFlare: at night how far above white a dot under the hand goes (so it blooms); grow: how much bigger a lit dot gets;
 // ripple…: rings per second, how fast they travel (cells per second), how wide (cells), how far they go (cells), how much they push dots outward (cells) and light them
-export const HOVER = { wakeCells: 6, reachSpread: [0.35, 2.2], jostleCells: 3, jostleSpin: 0.6, swirlCells: 3, lightRadiusCells: 22, light: 0.85, nightFlare: 2.2, grow: 0.5,
-  ripplesPerSecond: 0.9, rippleSpeedCells: 70, rippleWidthCells: 5, rippleReachCells: 75, ripplePushCells: 1.6, rippleLight: 0.6 };
+export const HOVER = { wakeCells: 11, reachSpread: [0.35, 2.2], jostleCells: 7, jostleSpin: 0.9, swirlCells: 7, lightRadiusCells: 30, light: 1.3, nightFlare: 3, grow: 1.1, dayGrow: 0.8,   // dayGrow: by day the dots near the hand swell (no light: whitening read as a hole)
+ 
+  ripplesPerSecond: 0.9, rippleSpeedCells: 70, rippleWidthCells: 6, rippleReachCells: 90, ripplePushCells: 3, rippleLight: 0.9 };
+// The tree alive (scene/heartbeat.js, scene/tierFlow.js): it never loses its shape, each dot only swells, glows and drifts round its own place.
+// HEARTBEAT: the tree breathes from its heart, barely: it swells and settles round its centre (breathCells at its edge, one breath every breathSeconds), and every periodSeconds a faint ring
+// passes out from the heart to the edge (width: share of the radius), the dots it passes swelling a little (grow), nudged outwards (pushCells), a touch brighter at night (nightLight)
+export const HEARTBEAT = { periodSeconds: 4.6, width: 0.16, grow: 0.1, pushCells: 0.5, nightLight: 0.08, breathSeconds: 6.5, breathCells: 0.7 };
+// GRAIN_LIFE (scene/grainLife.js): each grain alive on its own: it swells and shrinks at its own pace (pulse: share of its size, pulseSeconds: slowest and quickest),
+// and now and then gives a little hop (hopShare: grains hopping at any moment, hopCells: how high, hopSeconds: one hop)
+export const GRAIN_LIFE = { pulse: 0.28, pulseSeconds: [1.6, 4.5], hopShare: 0.025, hopCells: 1.4, hopSeconds: 7 };
+// SKY_WASHES (scene/skyWashes.js): big soft watercolour blooms drifting slowly on the day sky so it is never flat, fading out by dusk;
+// each: colour, where it rests (share of the screen), its size (share of the screen), how far it drifts and how slowly (seconds per loop); strength: how much colour they give
+export const SKY_WASHES = { strength: 0.55, blooms: [
+  { colour: "#F4C6CF", at: [0.18, 0.7], size: [0.38, 0.32], drift: 0.08, seconds: 70 },
+  { colour: "#D9CBF1", at: [0.82, 0.78], size: [0.42, 0.34], drift: 0.07, seconds: 85 },
+  { colour: "#F9D9B8", at: [0.5, 0.35], size: [0.55, 0.3], drift: 0.05, seconds: 60 },
+  { colour: "#CFE3EE", at: [0.9, 0.25], size: [0.3, 0.3], drift: 0.09, seconds: 95 },
+  { colour: "#EBC9E2", at: [0.08, 0.2], size: [0.3, 0.26], drift: 0.08, seconds: 75 },
+] };
+// TIER_FLOW: the dots stream slowly out along each tier, each turning on a small loop round its place (cells), the loops in step along the branch so it reads as a current;
+// flowSeconds: one turn; flowLength: turns along a branch from trunk to tip; tierCells: rows per tier out of step; jitter: how far each dot is its own (0–1)
+export const TIER_FLOW = { cells: 0.9, flowSeconds: 6, flowLength: 4, tierCells: 45, jitter: 0.35 };
+// A magpie near (scene/heartbeatClock.js): the tree's heartbeat quickens with it, and the suspense sound beats with it (sound/suspense.js); tension 0 → 1 (coming: comingTension, eyeing or diving: 1), eased over easeSeconds;
+// comingSeconds / eyeSeconds: the beat's period while a magpie comes / eyes its pearl; boost: how much stronger each beat gets; edge: how dark the night closes in round the edges on each beat (0–1)
+export const HEART_ALARM = { comingTension: 0.45, easeSeconds: 0.6, comingSeconds: 0.95, eyeSeconds: 0.62, boost: 0.9, edge: 0.55, edgeFade: 5 };

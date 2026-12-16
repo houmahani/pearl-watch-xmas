@@ -25,8 +25,9 @@ export const SOUND = {
   // the music (sound/music.js): beats a minute, octave (1 = as written, 2 = an octave up: a music box's register), padLift: semitones the chords are lifted, padSwell: share of a bar they take to swell in, bassLift: semitones the bass (each chord's root, low and round) is lifted, transpose: semitones up, melody and chords together (7 = a fifth), rest between two playings (seconds), how far it dips under a magpie (× level) and how fast (seconds),
   // softenAbove: everything above this (Hz) is muffled, so it stays soft in the background
   music: { beatsPerMinute: 104, octave: 2, padLift: 12, padSwell: 0.15, bassLift: 0, transpose: 7, restSeconds: 9, duck: 0.25, duckSeconds: 0.6, softenAbove: 4000 },
-  // the suspense under a magpie (sound/suspense.js): seconds between two pulses while it comes, while it eyes its pearl; the low pulse and the high trembling pair (Hz)
-  suspense: { pulseSeconds: 0.62, eyePulseSeconds: 0.38, low: 98, high: [1245, 1319] },
+  // the suspense under a magpie (sound/suspense.js), beating with the tree's heartbeat: the low pulse and the high trembling pair (Hz), the second beat of each heartbeat (seconds after, how loud);
+  // boardSeconds: between two beats on the sound board
+  suspense: { low: 98, high: [1245, 1319], dubAfterSeconds: 0.17, dubLevel: 0.6, boardSeconds: 0.62 },
   // the hand stirring the dust cloud (sound/stirSound.js): an airy rush that rises with the hand's speed, and glints of grains;
   // level at full speed, the rush's band low → high (Hz), glints a second at full speed, their level, how quickly it follows the hand (seconds)
   stir: { level: 0.14, lowHertz: 450, highHertz: 2200, glintsPerSecond: 9, glint: 0.035, followSeconds: 0.08 },

@@ -93,6 +93,9 @@ import { drawGifts } from "./visitor/drawGifts.js";
 import { drawBelief } from "./visitor/drawBelief.js";
 import { stepBirds } from "./bird/bird.js";
 import { stepBirdTalk } from "./bird/birdTalk.js";
+import { stepPearlCatch } from "./pearlCatch/pearlCatch.js";
+import { stepStormLadders } from "./weather/stormLadders.js";
+import { stepHeartbeat } from "./scene/heartbeatClock.js";
 import { BIRD } from "./config/bird.js";
 import { drawBirds } from "./bird/drawBird.js";
 import { answerBirdShoo } from "./visitor/shooBirds.js";
@@ -105,6 +108,7 @@ import { checkForStar } from "./star/star.js";
 import { answerCatch } from "./play/catchThings.js";
 import { stepSnowball } from "./play/snowball.js";
 import { stepGame } from "./game/stepGame.js";
+import { game } from "./game/gameState.js";
 import { hideDebugBehindKey } from "./helpers/debugToggle.js";
 import { showTryButtons } from "./game/tryEvents.js";
 import { showSoundButtons } from "./sound/soundBoard.js";
@@ -172,6 +176,7 @@ renderer.setAnimationLoop(() => {
   stepTremor(clock.elapsedTime);
   stepWonderMoments(clock.elapsedTime);
   stepPearls(deltaSeconds, clock.elapsedTime);
+  stepPearlCatch(clock.elapsedTime);
   checkForStar(clock.elapsedTime);
   answerCatch(clock.elapsedTime);
   if (EXPERIENCE.handBreaks) stepSnowball(clock.elapsedTime, deltaSeconds);   // the naughty visitor's snowball
@@ -185,9 +190,11 @@ renderer.setAnimationLoop(() => {
     if (EXPERIENCE.ladderHolding) stepVisitorHold();
     landSnowballs(clock.elapsedTime);
     stepToppling(clock.elapsedTime);
+    stepStormLadders(clock.elapsedTime);
     stepProjectiles(clock.elapsedTime);
     stepBonding(clock.elapsedTime, deltaSeconds);
   } else if (isRebuilding()) stepMagpies(clock.elapsedTime);   // the night holds still in the rebuild, but the king and the scared ones fly off
+  stepHeartbeat(deltaSeconds);   // the tree's heartbeat never stops (quicker with a magpie near)
   stepPatchwork(clock.elapsedTime, deltaSeconds);
   stepFirstSnow(clock.elapsedTime);
   stepGeese(clock.elapsedTime);
@@ -226,7 +233,7 @@ renderer.setAnimationLoop(() => {
     if (statusLabel.textContent !== statusText) statusLabel.textContent = statusText;
   }
   trackWorkStart(clock.elapsedTime, hasWork());
-  checkForFinale(clock.elapsedTime);
+  if (game.phase === "playing" || game.phase === "try") checkForFinale(clock.elapsedTime);   // the last grain up to the tip: only while the night goes on, never under the end card
   grieveIfDevastated(clock.elapsedTime);
   fadeHitMemory(deltaSeconds);
   appointGuard(crew);

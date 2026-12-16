@@ -5,10 +5,11 @@ import { placeAroundDust } from "./kinds/aroundDust.js";
 import { placeForegroundDust } from "./kinds/foregroundDust.js";
 import { placeGroundDust } from "./kinds/groundDust.js";
 import { placeFallingDust } from "./kinds/fallingDust.js";
+import { placeBokehDust, placeSkyDust } from "./kinds/skyDust.js";
 
 // every kind of dust, one after the other in the same buffers
-const DUST_KINDS = [placeAroundDust, placeForegroundDust, placeGroundDust, placeFallingDust];
-const KIND_COUNTS = [DUST.around.count, DUST.foreground.count, DUST.ground.count, DUST.falling.count];
+const DUST_KINDS = [placeAroundDust, placeForegroundDust, placeGroundDust, placeFallingDust, placeSkyDust, placeBokehDust];
+const KIND_COUNTS = [DUST.around.count, DUST.foreground.count, DUST.ground.count, DUST.falling.count, DUST.sky.count, DUST.bokeh.count];
 
 export function buildDustLayout() {
   const count = KIND_COUNTS.reduce((total, kindCount) => total + kindCount, 0);

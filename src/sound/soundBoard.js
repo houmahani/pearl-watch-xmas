@@ -47,7 +47,7 @@ export function showSoundButtons() {
     addButton(`${name} gasps`, () => gaspSound(personality));
   }
   addButton("stir the cloud", playStir);
-  addButton("suspense", () => { for (let beat = 0; beat < SUSPENSE_BEATS; beat++) setTimeout(() => playSuspensePulse(beat >= SUSPENSE_BEATS / 2), beat * SOUND.suspense.pulseSeconds * 1000); });
+  addButton("suspense", () => { for (let beat = 0; beat < SUSPENSE_BEATS; beat++) setTimeout(() => playSuspensePulse(beat >= SUSPENSE_BEATS / 2), beat * SOUND.suspense.boardSeconds * 1000); });
   addButton("music dip", (button) => { state.ducked = !state.ducked; duckMusic(state.ducked); button.textContent = state.ducked ? "music back up" : "music dip"; });
   addButton("music off", (button) => { state.music = !state.music; setMusicOn(state.music); button.textContent = state.music ? "music off" : "music on"; });
   addButton("wind off", (button) => { state.ambience = !state.ambience; setAmbienceOn(state.ambience); button.textContent = state.ambience ? "wind off" : "wind on"; });
