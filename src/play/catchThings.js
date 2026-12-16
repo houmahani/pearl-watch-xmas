@@ -20,6 +20,15 @@ import { answerBonding, bondingAt } from "../bonding/bonding.js";
 const BASKET_REACH = 2;
 const BONDING_KINDS = new Set(["throwBack", "dropped", "cocoa", "giveCocoa", "dozer", "playBack"]);   // time with the elves (bonding/)   // × catchRadius round the basket
 
+// a falling pearl moves: the eye lags behind it, so a tap anywhere on the stretch it just fell through counts, with more reach
+function nearFallingPearl(pearl, x, y) {
+  const backX = pearl.x - pearl.speedX * PLAY.falling.lagSeconds, backY = pearl.y - pearl.speedY * PLAY.falling.lagSeconds;
+  const alongX = pearl.x - backX, alongY = pearl.y - backY;
+  const lengthSquared = alongX * alongX + alongY * alongY;
+  const share = lengthSquared ? Math.max(0, Math.min(1, ((x - backX) * alongX + (y - backY) * alongY) / lengthSquared)) : 1;
+  return Math.hypot(backX + alongX * share - x, backY + alongY * share - y) < PLAY.catchRadius * PLAY.falling.reach;
+}
+
 // What the visitor's hand can take here: a magpie to shoo, a pearl falling, tossed up to it or lying in the snow, the next one in the basket, or the star held out to it.
 export function catchableAt(x, y) {
   const magpie = magpieAt(x, y);
@@ -31,7 +40,7 @@ export function catchableAt(x, y) {
   const bonding = bondingAt(x, y);
   if (bonding) return bonding;
   if (offeredStarAt(x, y)) return { kind: "star" };
-  const near = (pearl) => Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius * (pearl.state === "falling" ? PLAY.fallingReach : 1);   // a falling pearl moves: a little more reach
+  const near = (pearl) => pearl.state === "falling" ? nearFallingPearl(pearl, x, y) : Math.hypot(pearl.x - x, pearl.y - y) < PLAY.catchRadius;
   const loose = pearls.find((pearl) => (pearl.state === "offered" || pearl.state === "fallen" || pearl.state === "falling") && near(pearl));
   if (loose) return { kind: "pearl", pearl: loose };
   const fromBasket = nextBasketPearl();
@@ -45,7 +54,7 @@ export function answerCatch(seconds) {
   const press = pointer.press;
   if (press?.intent !== "catch" || press.caught) return;
   press.caught = true;
-  const found = catchableAt(press.x, press.y);
+  const found = press.found ?? catchableAt(press.x, press.y);   // what was under the hand when it pressed (a falling pearl has moved since)
   if (!found) return;
   if (found.kind === "magpie") {
     burstFeathers(found.magpie.x, found.magpie.y, seconds);

@@ -13,7 +13,8 @@ export function updateHand() {
   // read even once released: a quick tap can begin and end within one frame
   if (press && !press.intent && !pointer.down && !press.readAfterRelease) {
     press.readAfterRelease = true;
-    if (catchableAt(press.x, press.y)) press.intent = "catch";
+    press.found = catchableAt(press.x, press.y);
+    if (press.found) press.intent = "catch";
     else if (birdNear(press.x, press.y)) press.intent = "shooBird";
   }
   if (press && !pointer.down && !press.missChecked) {   // a tap that caught nothing, near a magpie: show the miss
@@ -21,7 +22,8 @@ export function updateHand() {
     if (!press.intent || press.intent === "maybe") noteMiss(press.x, press.y);
   }
   if (!pointer.down || !press || !pointer.screen) { hand.breaking = false; return; }
-  press.intent ??= catchableAt(press.x, press.y) ? "catch" : birdNear(press.x, press.y) ? "shooBird" : "maybe";   // a quick tap never breaks: only a drag or a hold
+  if (!press.intent) press.found = catchableAt(press.x, press.y);   // decided as it presses: a falling pearl won't wait
+  press.intent ??= press.found ? "catch" : birdNear(press.x, press.y) ? "shooBird" : "maybe";   // a quick tap never breaks: only a drag or a hold
   if (press.intent === "maybe" && (press.travelled >= VISITOR.tapMove || nowSeconds() - press.time > VISITOR.tapTime)) press.intent = "break";
   hand.breaking = press.intent === "break";
 }
