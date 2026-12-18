@@ -4,6 +4,14 @@ A Christmas tree of luminous dust, looked after by three little line-drawn elves
 
 Made by Houmahani Kane for XmasXP 2026 (the WebGPU + agents edition). Every grain of the tree is simulated on the graphics card with WebGPU, and every elf is a small agent that senses what happens, chooses what to do and helps the others.
 
+**▶ Play it live: [xmasxp.com/2026/17/pearl-watch](https://xmasxp.com/2026/17/pearl-watch/)**
+
+![The tree of dust in the late afternoon, three elves at its foot](docs/day.webp)
+
+| Night | Midnight |
+| --- | --- |
+| ![The tree at night, every grain a fairy light](docs/night.webp) | ![At midnight the star goes up and the northern lights come](docs/midnight.webp) |
+
 ## Made with
 
 In the site:
@@ -73,10 +81,10 @@ npm run build
 
 This puts the finished site in `dist/`. Every link in it is relative, so the folder works at any address, including a sub-folder.
 
-**To put it on xmasxp.com**, for example at `https://xmasxp.com/2026/14/pearl-watch/`:
+**To put it on xmasxp.com**, where it lives at `https://xmasxp.com/2026/17/pearl-watch/`:
 
 1. Run `npm run build`.
-2. Upload **what is inside** `dist/` (`index.html`, `favicon.svg`, `assets/`, `img/`) into that folder on the server, so `index.html` sits at `/2026/14/pearl-watch/index.html`.
+2. Upload **what is inside** `dist/` (`index.html`, `favicon.svg`, `assets/`, `img/`) into that folder on the server, so `index.html` sits at `/2026/17/pearl-watch/index.html`.
 3. Open the address and check it plays.
 
 To check the build on your own computer first, run `npm run preview` and open the address it prints.
@@ -119,6 +127,7 @@ These only work with `npm run dev`.
 | `characters.html` | The elves' test page (development only). |
 | `public/` | Files copied as they are: favicon, home-screen icon, share image. |
 | `videos/` | The launch videos (not part of the site). |
+| `docs/` | The pictures shown in this README (not part of the site). |
 | `src/main.js` | Starts everything and runs the frame loop. |
 | `src/loader/` | The little tree of dots shown while the game loads. |
 | `src/config/` | Every number to tune, one file per subject (`game.js`, `pearls.js`, `magpies.js`, `evening.js`, `sound.js`…). |
