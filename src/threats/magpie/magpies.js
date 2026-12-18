@@ -23,6 +23,7 @@ import { EXPERIENCE } from "../../config/experience.js";
 import { dropPearl } from "../../pearlCatch/pearlCatch.js";
 import { STORM } from "../../config/weather.js";
 import { blownOffset } from "../../weather/blownAway.js";
+import { keepClearOfStamp } from "./keepClearOfStamp.js";
 
 const LOSS_WORDS = ["Our pearl!", "Not that one!", "Less light tonight…"];
 let lastLoss = 0;
@@ -66,7 +67,7 @@ export function launchMagpie(seconds, teach = false, king = false, fromSide = nu
 const targetScreen = (magpie) => cellToScreen(magpie.target.cell.x, magpie.target.cell.y);
 // where it hovers, kept inside the screen so its ring and its words show on a narrow phone
 const keepOnScreen = (value, size) => Math.min(Math.max(value, MAGPIE.lookoutMargin), size - MAGPIE.lookoutMargin);
-const lookout = (magpie) => ({ x: keepOnScreen(targetScreen(magpie).x + magpie.offset.x, innerWidth), y: keepOnScreen(targetScreen(magpie).y + magpie.offset.y, innerHeight) });
+const lookout = (magpie) => keepClearOfStamp({ x: keepOnScreen(targetScreen(magpie).x + magpie.offset.x, innerWidth), y: keepOnScreen(targetScreen(magpie).y + magpie.offset.y, innerHeight) });
 const ease = (share) => 1 - (1 - share) ** 2;
 
 export function stepMagpies(seconds) {
