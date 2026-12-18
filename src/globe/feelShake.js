@@ -19,8 +19,14 @@ addEventListener("devicemotion", (event) => {
   }
   phone.last = { x: acceleration.x, y: acceleration.y, z: acceleration.z };
 });
-// iPhones only let the page feel the motion once the visitor has touched it
-addEventListener("pointerdown", () => DeviceMotionEvent?.requestPermission?.().catch(() => {}), { once: true });
+// iPhones only let the page feel the motion once the visitor has tapped it: a touch's end counts as a tap, its start does not; asked again until it is granted
+const MOTION_ASKING_EVENTS = ["touchend", "click"];
+function askForMotion() {
+  if (typeof DeviceMotionEvent === "undefined" || !DeviceMotionEvent.requestPermission) return stopAskingForMotion();
+  DeviceMotionEvent.requestPermission().then((answer) => { if (answer === "granted") stopAskingForMotion(); }).catch(() => {});
+}
+function stopAskingForMotion() { for (const name of MOTION_ASKING_EVENTS) removeEventListener(name, askForMotion); }
+for (const name of MOTION_ASKING_EVENTS) addEventListener(name, askForMotion);
 
 export function feelShake(seconds, deltaSeconds) {
   const now = performance.now() / 1000;
